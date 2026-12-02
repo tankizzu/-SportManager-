@@ -32,6 +32,7 @@ Utenti: presidenza, segreteria, dirigenti, allenatori, altre figure, genitori, a
 | 2026-12-02 | Accesso alternativo a Google: codice di 6 cifre via email (Apps Script, gratuito). Avvisi via email facoltativi a un indirizzo scelto dalla persona |
 | 2026-12-02 | Dati a tre livelli: Drive per ciò che si condivide; file sensibili e archivio solo sul computer della società; a fine stagione archivio locale e Drive svuotato |
 | 2026-12-02 | IBAN e dati bancari inseriti da dirigente/segreteria nelle impostazioni; le famiglie li vedono accanto alle rate. Ogni modifica registrata e notificata al presidente (contro le truffe da cambio IBAN) |
+| 2026-12-02 | Grafica in stile iTunes (mockup approvato): testo di sistema, rosso lampone #FA2D48, copertine con il campo, palla che rimbalza nei caricamenti, animazioni con rispetto di "riduci movimento" |
 | 2026-12-02 | Statistiche squadra e giocatore sul modello di "Calendari Basket 2026/27" (vinte–perse, medie, forma, quarti, marcatori, tabella giocatori) |
 
 ## 3. Architettura proposta (versione Google)

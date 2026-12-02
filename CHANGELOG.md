@@ -1,5 +1,13 @@
 # CHANGELOG – Gestione Società (nome provvisorio)
 
+## [0.9.0-demo] – 2026-12-02
+### Modificato
+- Nuova grafica in stile iTunes (approvata dal mockup "Gestione Società – mockup stile iTunes"): testo di sistema, titoli grandi, sfondo bianco e gruppi grigio chiaro, rosso lampone come colore principale, barre semitrasparenti, pulsanti a pillola; tema scuro rifatto.
+- Prossimo impegno come copertina blu con il disegno del campo; categorie come copertine quadrate colorate; "Da fare" come fila di schede che scorrono; impegni con riquadro della data.
+### Aggiunto
+- Palla da basket che rimbalza durante i caricamenti (accesso, preparazione della squadra, aggiornamento statistiche).
+- Animazioni: campanella che oscilla quando ci sono cose da fare (anche "Avvisi" per le famiglie), numero che batte quando cresce, pulsanti che si abbassano al tocco, schermate che scorrono di lato, finestre che salgono con un piccolo rimbalzo, sezioni che si aprono scendendo, mese del calendario che scorre, spunta disegnata nei messaggi di conferma. Con "riduci movimento" attivo restano solo dissolvenze.
+
 ## [0.8.0-demo] – 2026-12-02
 ### Aggiunto
 - Dati bancari nelle impostazioni di dirigente e segreteria: intestatario, IBAN (con controllo di validità), banca, causale con {rata}, {ragazzo}, {categoria}. Modifica nel registro, email al presidente.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gestione Società – demo</title>
-<meta name="theme-color" content="#E8590C">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="description" content="Demo dell'app per la società di basket: calendario, risultati, statistiche, certificati e quote.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -14,32 +14,32 @@
 <meta name="apple-mobile-web-app-title" content="Società demo">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calmo e pratico, come la lavagnetta di un dirigente a bordo campo.
    IDEA: per lo staff le cose da fare oggi; per le famiglie un quadro da leggere.
    PICTURE: le schede "da fare" con il semaforo; i numeri grandi del "chi viene?".
-   COLOUR and TYPE: arancio pallone su grigio palestra; Barlow, Barlow Semi Condensed per numeri e titoli.
+   COLOUR and TYPE: stile iTunes: bianco, gruppi grigio chiaro, rosso lampone; testo di sistema, titoli grandi.
    LAYOUT: colonna da telefono, barra in basso a 4 schede (staff), pagina unica (famiglia). */
 :root{
-  --bg:#EEF1F5; --card:#FFFFFF; --ink:#14213D; --muted:#5B677D; --line:#D8DEE7;
-  --accent:#E8590C; --accent-ink:#FFFFFF; --accent-soft:#FDE9DC;
-  --ok:#2F9E44; --ok-soft:#E3F4E6; --warn:#B35C00; --warn-soft:#FFF1D6; --ko:#C92A2A; --ko-soft:#FCE4E4;
-  --fam:#1C5FB8; --fam-soft:#E2ECFA; --tr:#5B677D; --tr-soft:#E6EAF0;
-  --r:12px; --font:"Barlow",system-ui,sans-serif; --cond:"Barlow Semi Condensed","Barlow",system-ui,sans-serif;
+  --bg:#FFFFFF; --card:#F2F2F7; --card2:#FFFFFF; --ink:#1C1C1E; --muted:#6E6E73; --line:rgba(60,60,67,.2);
+  --accent:#FA2D48; --accent-ink:#FFFFFF; --accent-soft:#FFE4E8;
+  --ok:#248A3D; --ok-soft:#E3F5E8; --warn:#B35C00; --warn-soft:#FFF0DB; --ko:#D70015; --ko-soft:#FFE5E7;
+  --fam:#0A6CD6; --fam-soft:#E1EEFD; --tr:#8E8E93; --tr-soft:#E5E5EA; --hero:#1D2B53; --bar:rgba(249,249,249,.9);
+  --r:14px; --font:-apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif; --cond:var(--font);
   color-scheme:light;
 }
 :root[data-tema="scuro"]{
-  --bg:#0E1524; --card:#172034; --ink:#E9EEF6; --muted:#A3AEC2; --line:#2A3650;
-  --accent:#FF7A2E; --accent-ink:#1A0E05; --accent-soft:#3A2416;
-  --ok:#5CCB72; --ok-soft:#173222; --warn:#F5B64C; --warn-soft:#3A2C12; --ko:#FF7B7B; --ko-soft:#3B1C22;
-  --fam:#7EB0F5; --fam-soft:#1A2B48; --tr:#A3AEC2; --tr-soft:#222D44; color-scheme:dark;
+  --bg:#000000; --card:#1C1C1E; --card2:#2C2C2E; --ink:#F5F5F7; --muted:#98989D; --line:rgba(84,84,88,.55);
+  --accent:#FF375F; --accent-ink:#FFFFFF; --accent-soft:#3D1620;
+  --ok:#30D158; --ok-soft:#10301A; --warn:#FF9F0A; --warn-soft:#3A2508; --ko:#FF453A; --ko-soft:#3D1412;
+  --fam:#409CFF; --fam-soft:#0E2440; --tr:#98989D; --tr-soft:#2C2C2E; --hero:#1E2A4A; --bar:rgba(22,22,24,.88); color-scheme:dark;
 }
 @media (prefers-color-scheme:dark){:root:not([data-tema="chiaro"]){
-  --bg:#0E1524; --card:#172034; --ink:#E9EEF6; --muted:#A3AEC2; --line:#2A3650;
-  --accent:#FF7A2E; --accent-ink:#1A0E05; --accent-soft:#3A2416;
-  --ok:#5CCB72; --ok-soft:#173222; --warn:#F5B64C; --warn-soft:#3A2C12; --ko:#FF7B7B; --ko-soft:#3B1C22;
-  --fam:#7EB0F5; --fam-soft:#1A2B48; --tr:#A3AEC2; --tr-soft:#222D44; color-scheme:dark;}}
+  --bg:#000000; --card:#1C1C1E; --card2:#2C2C2E; --ink:#F5F5F7; --muted:#98989D; --line:rgba(84,84,88,.55);
+  --accent:#FF375F; --accent-ink:#FFFFFF; --accent-soft:#3D1620;
+  --ok:#30D158; --ok-soft:#10301A; --warn:#FF9F0A; --warn-soft:#3A2508; --ko:#FF453A; --ko-soft:#3D1412;
+  --fam:#409CFF; --fam-soft:#0E2440; --tr:#98989D; --tr-soft:#2C2C2E; --hero:#1E2A4A; --bar:rgba(22,22,24,.88); color-scheme:dark;}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.45}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -270,6 +270,120 @@ select.f{appearance:auto}
 .pv.chk{list-style:none;padding-left:0}
 .pv.chk li{padding-left:28px;position:relative}
 .pv.chk li::before{content:"";position:absolute;left:0;top:2px;width:18px;height:18px;border:2px solid var(--line);border-radius:5px}
+
+/* ===== Stile iTunes (dalla 0.9.0) ===== */
+h1,h2,h3,.when,.big,.score b,.mhead b,.sheet h2,.acch .tt,.allok b{letter-spacing:-0.02em}
+header{background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--line)}
+header h1{font-weight:800;font-size:26px}
+header h1 small{font-size:13px;font-weight:600}
+.ib{border:0;background:var(--card);border-radius:50%;min-width:40px;min-height:40px;width:40px;height:40px}
+h2.sec{font-size:22px;font-weight:700;margin:24px 2px 10px}
+.card,.task,.list,.acc,.tile{border:0}
+.card,.task{background:var(--card)}
+.list{background:var(--card)}
+.row{border-top:.5px solid var(--line)}
+.row>svg.chv{width:14px;height:14px;color:var(--tr);flex:none}
+.tick{border-top:.5px solid var(--line)}
+.btn{border:0;border-radius:999px;background:var(--card2);font-weight:600;min-height:46px}
+.task .btn:not(.pri),.card .btn:not(.pri){background:var(--card2)}
+.btn.pri{background:var(--accent);color:var(--accent-ink)}
+.btn.ko{background:var(--ko-soft);color:var(--ko)}
+input.f,select.f,textarea.f{border:0;background:var(--card);border-radius:10px}
+.score div{background:var(--card2)}
+.pill{font-weight:600}
+nav.tabs{background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line)}
+nav.tabs button{font-size:11px;font-weight:600}
+nav.tabs .badge,.ib.bell .badge{background:var(--accent);border:2px solid var(--bg)}
+.veil{background:rgba(0,0,0,.38)}
+.sheet{background:var(--bg);border-radius:14px 14px 0 0}
+.sheet::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:var(--tr-soft);margin:-8px auto 12px}
+.toast{border-radius:999px;display:flex;align-items:center;gap:8px;padding:12px 18px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.acch .tt{font-size:20px;font-weight:700}
+.acch .cnt{background:var(--card2)}
+.lnk{font-weight:500}
+/* copertine (prossimo impegno, categorie) */
+.cover{position:relative;overflow:hidden;background:var(--hero);color:#fff;border-radius:16px}
+.cover>svg.court{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cover>*:not(svg){position:relative}
+.hero{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-height:190px;padding:18px}
+.hero .muted{color:rgba(255,255,255,.8)!important}.hero b{color:#fff!important}
+.hero .pill{background:rgba(255,255,255,.16);color:#fff;align-self:flex-start}
+.hero .when{font-size:32px;font-weight:800;margin:6px 0 2px}
+.hero .btn.pri{background:#fff;color:var(--accent);flex:0 0 auto}
+.hero .btns .btn{flex:0 0 auto}
+.hero .btn.wide{width:auto;padding:0 22px}
+.hero .lnk{color:#fff;opacity:.85}
+.hero .who{background:rgba(255,255,255,.18)!important;color:#fff!important}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px}
+.tile{aspect-ratio:auto;background:none;padding:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px}
+.tile:hover{border:0}
+.tile .art{aspect-ratio:1;border-radius:12px;display:flex;align-items:flex-end;padding:10px;box-shadow:0 6px 14px rgba(0,0,0,.14);transition:transform .2s,box-shadow .2s}
+.tile:hover .art{transform:translateY(-2px);box-shadow:0 10px 20px rgba(0,0,0,.18)}
+.tile .cn{position:static;font-size:30px;font-weight:800;color:#fff;letter-spacing:-0.02em}
+.tile b{font-size:14px;margin-top:2px}
+.tile .muted{font-size:12px}
+.tile .mini{font-size:13px;gap:8px;margin-top:0}
+.tile .tag{top:8px;right:8px;font-size:11px;padding:2px 8px}
+/* fila "Da fare" */
+.shelf{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -12px;padding:0 12px 4px;scrollbar-width:none}
+.shelf::-webkit-scrollbar{display:none}
+.shelf .sc{scroll-snap-align:start;flex:0 0 74%;max-width:260px;min-height:104px;border:0;border-radius:14px;background:var(--card);padding:14px;display:flex;flex-direction:column;gap:4px;text-align:left;cursor:pointer;color:var(--ink)}
+.shelf .sc .k{font-size:12px;font-weight:600}
+.shelf .sc b{font-size:16px;font-weight:700;line-height:1.25}
+.shelf .sc span:last-child{font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.k-warn{color:var(--warn)}.k-ko{color:var(--ko)}.k-tr{color:var(--muted)}
+.shead{display:flex;align-items:baseline;justify-content:space-between}
+.shead .lnk{padding:0;min-height:0}
+/* data a riquadro negli elenchi */
+.dt{width:46px;height:46px;border-radius:10px;background:var(--card2);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;line-height:1}
+.dt small{font-size:10px;font-weight:700;color:var(--accent);margin-bottom:3px}
+.dt b{font-size:19px;font-weight:700}
+.dt.tr small{color:var(--muted)}
+.dt.x{opacity:.55}
+/* ===== Animazioni ===== */
+@keyframes suona{0%,58%,100%{transform:rotate(0)}62%{transform:rotate(16deg)}68%{transform:rotate(-14deg)}74%{transform:rotate(10deg)}80%{transform:rotate(-6deg)}86%{transform:rotate(3deg)}}
+.suona svg{transform-origin:50% 4px;animation:suona 3.2s ease-in-out infinite}
+@keyframes battito{0%{transform:scale(1)}35%{transform:scale(1.45)}70%{transform:scale(.9)}100%{transform:scale(1)}}
+.badge.batte{animation:battito .5s ease-out}
+button,.row,.tile,.sc,a.btn{transition:transform .12s ease,opacity .12s,background-color .2s}
+button:active,.row:active,.sc:active,a.btn:active{transform:scale(.97)}
+.tile:active .art{transform:scale(.96)}
+@keyframes daDx{from{transform:translateX(36px);opacity:0}to{transform:none;opacity:1}}
+@keyframes daSx{from{transform:translateX(-36px);opacity:0}to{transform:none;opacity:1}}
+@keyframes sali{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+main.in-dx{animation:daDx .28s cubic-bezier(.2,.8,.2,1)}
+main.in-sx{animation:daSx .28s cubic-bezier(.2,.8,.2,1)}
+main.in-su{animation:sali .3s ease-out}
+@keyframes foglio{0%{transform:translateY(100%)}70%{transform:translateY(-6px)}100%{transform:none}}
+.sheet{animation:foglio .38s cubic-bezier(.2,.8,.2,1)!important}
+@keyframes velo{from{opacity:0}to{opacity:1}}
+.veil{animation:velo .2s ease-out}
+@keyframes apri{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.accb{animation:apri .22s ease-out}
+.cal.vai-dx{animation:daDx .25s ease-out}.cal.vai-sx{animation:daSx .25s ease-out}
+@keyframes toastIn{0%{transform:translate(-50%,20px);opacity:0}100%{transform:translate(-50%,0);opacity:1}}
+.toast{animation:toastIn .3s cubic-bezier(.2,.8,.2,1)}
+.toast svg{width:20px;height:20px;flex:none}
+.toast svg path{stroke-dasharray:24;stroke-dashoffset:24;animation:disegna .4s .1s ease-out forwards}
+@keyframes disegna{to{stroke-dashoffset:0}}
+/* palla che rimbalza durante i caricamenti */
+.carica{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;animation:velo .2s}
+.carica.leggero{background:rgba(0,0,0,.28)}
+.carica .box{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 26px;border-radius:18px;background:var(--bg)}
+.palla{width:46px;height:46px;animation:rimbalzo .7s cubic-bezier(.5,0,.5,1) infinite alternate;transform-origin:50% 100%}
+.palla svg{width:100%;height:100%;animation:gira 1.4s linear infinite}
+@keyframes rimbalzo{0%{transform:translateY(-44px) scale(1,1)}82%{transform:translateY(0) scale(1,1)}100%{transform:translateY(0) scale(1.18,.8)}}
+@keyframes gira{to{transform:rotate(360deg)}}
+.ombra{width:40px;height:7px;border-radius:50%;background:rgba(0,0,0,.18);animation:ombra .7s cubic-bezier(.5,0,.5,1) infinite alternate}
+@keyframes ombra{0%{transform:scale(.45);opacity:.4}100%{transform:scale(1);opacity:1}}
+.carica p{margin:6px 0 0;color:var(--muted);font-size:15px;font-weight:500}
+@media (min-width:720px){nav.tabs button{font-size:12px}.shelf{margin:0;padding:0 0 4px}.shelf .sc{flex-basis:240px}}
+@media (min-width:1100px){nav.tabs button{font-size:16px;font-weight:500}nav.tabs button.on{font-weight:700}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .palla{animation:none}.palla svg{animation:none}.ombra{animation:none}
+  .carica .palla{animation:velo 1s ease-in-out infinite alternate!important;animation-duration:1s!important;animation-iteration-count:infinite!important}
+}
 </style>
 </head>
 <body>
@@ -393,10 +507,10 @@ const ico=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const TABS_STAFF=[["oggi","Oggi","oggi"],["calendario","Calendario","cal"],["squadra","Squadra","team"],["altro","Altro","more"]];
 const TABS_FAM=[["home","Home","oggi"],["calendario","Calendario","cal"],["stat","Statistiche","stat"],["avvisi","Avvisi","bell"]];
 const tabs=()=>ruolo()==="fam"?TABS_FAM:TABS_STAFF;
-function go(v,p){S.stack.push({v,p:p||{}});S.sheet=null;render();scrollTo(0,0)}
-function back(){S.stack.pop();render()}
-function tab(t){S.tab=t;S.stack=[];render();scrollTo(0,0)}
-function toast(t){S.toast=t;clearTimeout(toast.h);toast.h=setTimeout(()=>{S.toast=null;const el=document.querySelector(".toast");if(el)el.remove()},2800)}
+function go(v,p){S.stack.push({v,p:p||{}});S.sheet=null;S.anim="in-dx";render();scrollTo(0,0)}
+function back(){S.stack.pop();S.anim="in-sx";render()}
+function tab(t){S.tab=t;S.stack=[];S.anim="in-su";render();scrollTo(0,0)}
+function toast(t){S.toast=t;clearTimeout(toast.h);toast.h=setTimeout(()=>{S.toast=null;const el=document.querySelector(".toast");if(el){el.style.transition="opacity .25s";el.style.opacity="0";setTimeout(()=>el.remove(),260)}},2600)}
 function sheet(s){S.sheet=s}
 function log(cosa){D.registro.unshift(["adesso",ctx().nome,cosa])}
 function avvisa(k,t){D.avvisi.unshift({d:OGGI,k,t})}
@@ -426,12 +540,20 @@ function daFare(){const r=ruolo();let t=[];
     if(cs.length) t.push(["ko",`${cs.length} certificati da sistemare`,"Le famiglie ricevono l'avviso in automatico.",B("Apri le categorie",'data-tab="squadra"')]);
   }
   return t}
+const PALLA='<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#E8590C"/><g fill="none" stroke="#1C1C1E" stroke-width="2.2" stroke-linecap="round"><circle cx="24" cy="24" r="22"/><path d="M2 24h44M24 2v44M8.5 8.5c8 7 8 24 0 31M39.5 8.5c-8 7-8 24 0 31"/></g></svg>';
+const CAMPO='<svg class="court" viewBox="0 0 350 190" preserveAspectRatio="xMaxYMid meet" aria-hidden="true" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="2"><rect x="214" y="-2" width="138" height="194"/><rect x="262" y="55" width="90" height="80"/><circle cx="262" cy="95" r="28"/><path d="M352 15a120 120 0 0 0 0 160"/><circle cx="214" cy="95" r="40"/></svg>';
+const CAMPO_Q='<svg class="court" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="2"><rect x="30" y="-2" width="40" height="44"/><circle cx="50" cy="42" r="14"/><path d="M8 -2v40a42 42 0 0 0 84 0V-2"/></svg>';
+const COL_CAT={"Under 15":"#1D2B53","Under 13":"#0B6E4F","Under 12":"#6B2D5C"};
+const CHV='<svg class="chv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const MESE3=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
+const dtile=(d,cl="")=>`<span class="dt ${cl}" aria-hidden="true"><small>${MESE3[+d.slice(5,7)-1]}</small><b>${+d.slice(8)}</b></span>`;
+function caricamento(msg,ms,poi,leggero){const w=document.createElement("div");w.className="carica"+(leggero?" leggero":"");w.setAttribute("role","status");w.setAttribute("aria-live","polite");w.innerHTML=`<div class="box"><div class="palla">${PALLA}</div><div class="ombra"></div><p>${esc(msg)}</p></div>`;document.body.appendChild(w);setTimeout(()=>{w.remove();if(poi)poi();render()},ms)}
 const daFareHtml=()=>primoSolo(daFare().map(x=>task(...x))).join("");
 function prossimoCard(staff){const e=agenda().find(x=>x.d>=OGGI&&!x.x.annullato&&!x.x.annullata);if(!e)return'<div class="card muted">Niente in programma.</div>';
   if(e.k==="p"){const p=e.x;const act=!staff?"":p.conv.length?B("Distinta gara",`data-go="distinta" data-id="${p.id}"`,"wide"):B("Scegli convocati",`data-go="convoca" data-id="${p.id}"`);
-    return `<article class="card hero"><span class="pill p-match">Partita</span><p class="when">${quando(p.data)}, ${p.ora}</p><div class="muted">${p.casa?"In casa":"In trasferta"} contro <b style="color:var(--ink)">${esc(p.avv)}</b>. Ritrovo alle ${p.rit}.</div>${act?`<div class="btns">${act}</div>`:""}<button class="lnk" data-go="partita" data-id="${p.id}">Dettagli</button></article>`}
+    return `<article class="cover hero">${CAMPO}<span class="pill">Partita, Under 15</span><p class="when">${quando(p.data)}, ${p.ora}</p><div class="muted">${p.casa?"In casa":"In trasferta"} contro <b style="color:var(--ink)">${esc(p.avv)}</b>. Ritrovo alle ${p.rit}.</div>${act?`<div class="btns">${act}</div>`:""}<button class="lnk" data-go="partita" data-id="${p.id}">Dettagli</button></article>`}
   const s=e.x;const act=staff&&s.data===OGGI&&!s.pres?B("Segna presenze",`data-go="seduta" data-id="${s.id}"`):"";
-  return `<article class="card hero"><span class="pill p-train">Allenamento</span><p class="when">${quando(s.data)}, ${s.ora}–${s.fine}</p><div class="muted">${esc(s.pal)}: ${esc(s.ob)}</div>${act?`<div class="btns">${act}</div>`:""}${staff?`<button class="lnk" data-go="seduta" data-id="${s.id}">Dettagli</button>`:""}</article>`}
+  return `<article class="cover hero">${CAMPO}<span class="pill">Allenamento, Under 15</span><p class="when">${quando(s.data)}, ${s.ora}–${s.fine}</p><div class="muted">${esc(s.pal)}: ${esc(s.ob)}</div>${act?`<div class="btns">${act}</div>`:""}${staff?`<button class="lnk" data-go="seduta" data-id="${s.id}">Dettagli</button>`:""}</article>`}
 const ibanFmt=i=>i.replace(/\s/g,"").toUpperCase().replace(/(.{4})/g,"$1 ").trim();
 function ibanOk(i){i=i.replace(/\s/g,"").toUpperCase();if(!/^IT\d{2}[A-Z]\d{10}[0-9A-Z]{12}$/.test(i))return false;const r=(i.slice(4)+i.slice(0,4)).replace(/[A-Z]/g,c=>c.charCodeAt(0)-55);let m=0;for(const d of r)m=(m*10+ +d)%97;return m===1}
 const causale=(a,i)=>D.banca.causale.replace("{rata}",D.rate[i][0]).replace("{ragazzo}",a.n).replace("{categoria}",a.cat);
@@ -443,19 +565,20 @@ V.oggi=()=>{const r=ruolo(),t=daFare(),n=t.length;
   const daf=`<div class="list"><button class="row" data-act="notifiche"><span class="dot d-${n?"warn":"ok"}" style="margin-top:0" aria-hidden="true"></span><span class="t"><b>${n?n+(n===1?" cosa da fare":" cose da fare"):"Niente da fare"}</b><span>${n?t.map(x=>x[1]).slice(0,2).join(" · ")+(n>2?" e altro":""):"Tutto a posto per ora."}</span></span>${n?'<span class="pill p-warn">Apri</span>':""}</button></div>`;
   const pross=agenda().filter(e=>e.d>OGGI||(e.d===OGGI)).slice(0,4);
   const ult=giocate()[0];
-  let h=`<h2 class="sec" style="margin-top:4px">Da fare</h2>${daf}`;
-  if(r==="dir") h=`<h2 class="sec" style="margin-top:4px">Prossimo impegno</h2>${prossimoCard(true)}`+h+`
-  <h2 class="sec">Questa settimana</h2><div class="list">${pross.map(e=>rigaAgenda(e)).join("")}</div>
+  const fila=n?`<div class="shelf">${t.map(x=>`<button class="sc" data-act="notifiche"><span class="k k-${x[0]}">${x[0]==="ko"?"Urgente":x[0]==="warn"?"Da fare":"Da preparare"}</span><b>${x[1]}</b><span>${x[2]}</span></button>`).join("")}</div>`:daf;
+  let h=`<div class="shead"><h2 class="sec" style="margin-top:4px">Da fare</h2>${n?'<button class="lnk" data-act="notifiche">Vedi tutto</button>':""}</div>${fila}`;
+  if(r==="dir") h=`${prossimoCard(true)}`+h.replace('style="margin-top:4px"','')+`
+  <div class="shead"><h2 class="sec">Questa settimana</h2><button class="lnk" data-tab="calendario">Calendario</button></div><div class="list">${pross.map(e=>rigaAgenda(e)).join("")}</div>
   <h2 class="sec">La tua squadra</h2><div class="list"><button class="row" data-go="categoria" data-id="Under 15"><span class="t"><b>Under 15</b><span>${rosa().length} ragazzi</span></span>${semaforoRiga(rosa())}</button></div>
   ${ult?`<h2 class="sec">Ultima partita</h2><div class="list"><button class="row" data-go="partita" data-id="${ult.id}"><span class="t"><b>${quando(ult.data)} contro ${esc(ult.avv)}</b><span>${ult.ris[0]>ult.ris[1]?"Vinta":"Persa"}</span></span><span class="pill ${ult.ris[0]>ult.ris[1]?"p-ok":"p-ko"}">${ult.ris[0]}–${ult.ris[1]}</span></button></div>`:""}`;
   if(r==="seg") h+=`<h2 class="sec">Categorie</h2><div class="list">${ctx().cats.map(c=>`<button class="row" data-go="categoria" data-id="${c}"><span class="t"><b>${c}</b><span>${rosa(c).length} ragazzi</span></span>${semaforoRiga(rosa(c))}</button>`).join("")}</div>`;
   return {t:"Oggi",sub:giorno(OGGI)+", "+ctx().soc,h}};
 function chiE(e){if(ruolo()!=="fam"||IDS().length<2)return"";const a=IDS().map(atleta).find(a=>a.cat===e.x.cat);return a?`<span class="who w${IDS().indexOf(a.id)}">${primo(a.n)}</span>`:""}
 function rigaAgenda(e,ro){
-  if(e.k==="p"){const p=e.x;const st=p.ris?`<span class="pill ${p.ris[0]>p.ris[1]?"p-ok":"p-ko"}">${p.ris[0]}–${p.ris[1]}</span>`:p.annullata?'<span class="pill p-ko">Annullata</span>':(p.data<OGGI&&!ro)?'<span class="pill p-warn">Risultato?</span>':"";
-    return `<button class="row" data-go="partita" data-id="${p.id}"><span class="pill p-match">Partita</span><span class="t"><b class="${p.annullata?"xed":""}">${quando(p.data)}, ${p.ora}${chiE(e)}</b><span>${p.casa?"In casa":"In trasferta"} contro ${esc(p.avv)}</span></span>${st}</button>`}
-  const s=e.x;const st=s.annullato?'<span class="pill p-ko">Annullato</span>':(s.pres&&!ro)?`<span class="pill p-ok">${Object.values(s.pres).filter(Boolean).length} presenti</span>`:"";
-  return `<button class="row" ${ro?"":`data-go="seduta" data-id="${s.id}"`} ${ro?'style="cursor:default"':""}><span class="pill p-train">Allenam.</span><span class="t"><b class="${s.annullato?"xed":""}">${quando(s.data)}, ${s.ora}${chiE(e)}</b><span>${s.annullato?esc(s.annullato):esc(s.pal)}</span></span>${st}</button>`;
+  if(e.k==="p"){const p=e.x;const st=p.ris?`<span class="pill ${p.ris[0]>p.ris[1]?"p-ok":"p-ko"}">${p.ris[0]}–${p.ris[1]}</span>`:p.annullata?'<span class="pill p-ko">Annullata</span>':(p.data<OGGI&&!ro)?'<span class="pill p-warn">Risultato?</span>':CHV;
+    return `<button class="row" data-go="partita" data-id="${p.id}">${dtile(p.data,p.annullata?"x":"")}<span class="t"><b class="${p.annullata?"xed":""}">${quando(p.data)===giorno(p.data)?"Partita":quando(p.data)+", partita"}, ${p.ora}${chiE(e)}</b><span>${p.casa?"In casa":"In trasferta"} contro ${esc(p.avv)}</span></span>${st}</button>`}
+  const s=e.x;const st=s.annullato?'<span class="pill p-ko">Annullato</span>':(s.pres&&!ro)?`<span class="pill p-ok">${Object.values(s.pres).filter(Boolean).length} presenti</span>`:(ro?"":CHV);
+  return `<button class="row" ${ro?"":`data-go="seduta" data-id="${s.id}"`} ${ro?'style="cursor:default"':""}>${dtile(s.data,"tr"+(s.annullato?" x":""))}<span class="t"><b class="${s.annullato?"xed":""}">${quando(s.data)===giorno(s.data)?"Allenamento":quando(s.data)+", allenamento"}, ${s.ora}${chiE(e)}</b><span>${s.annullato?esc(s.annullato):esc(s.pal)}</span></span>${st}</button>`;
 }
 
 /* ================= CALENDARIO (tutti) ================= */
@@ -466,10 +589,11 @@ V.calendario=()=>{const ro=ruolo()==="fam";const [y,m]=S.mese.split("-").map(Num
   for(let i=0;i<celle;i++){const d=new Date(y,m-1,1-off+i),k=iso(d),es=by[k]||[];
     const lab=d.getDate()+" "+MESI[d.getMonth()]+(es.length?", "+es.map(e=>(e.k==="p"?"partita":"allenamento")+((e.x.annullato||e.x.annullata)?" annullato":"")).join(", "):"");
     g+=`<button class="c${d.getMonth()!==m-1?" out":""}${k===OGGI?" today":""}" data-giorno="${k}" aria-label="${lab}"><span class="n">${d.getDate()}</span><span class="dots">${es.map(e=>`<i class="${e.k}${(e.x.annullato||e.x.annullata)?" x":""}${ro&&IDS().length>1&&SEL().length>1?" w"+IDS().findIndex(i=>atleta(i).cat===e.x.cat):""}"></i>`).join("")}</span></button>`}
+  const cd=S.calDir;setTimeout(()=>{if(S.calDir===cd)S.calDir=null});
   const pr=l.filter(e=>e.d>=OGGI),pa=agenda(cats).filter(e=>e.k==="p"&&e.d<OGGI).reverse();
   return {t:"Calendario",sub:ro?cats.join(" e "):ctx().cat+(ruolo()==="seg"?"":", la tua squadra"),h:`
   ${ro?figliBar():""}<div class="card calbox"><div class="mhead"><button class="ib" data-mese="-1" aria-label="Mese precedente">${ico("back")}</button><b>${MESI[m-1]} ${y}</b><button class="ib" data-mese="1" aria-label="Mese successivo">${ico("fwd")}</button></div>
-  <div class="cal">${g}</div>
+  <div class="cal ${S.calDir||""}">${g}</div>
   <div class="legend tog"><button data-vedi="p" aria-pressed="${S.vedi.p}"><i class="p"></i>Partite</button><button data-vedi="a" aria-pressed="${S.vedi.a}"><i class="a"></i>Allenamenti</button><span class="small muted"><i class="x"></i>Annullato</span></div></div>
   ${acc("cal:arrivo","In arrivo",pr.length,`<div class="list">${pr.map(e=>rigaAgenda(e,ro)).join("")||'<div class="row static muted">Niente in programma.</div>'}</div>`)}
   ${acc("cal:giocate","Partite giocate",pa.length,`<div class="list">${pa.map(e=>rigaAgenda(e,ro)).join("")||'<div class="row static muted">Ancora nessuna partita.</div>'}</div>`)}
@@ -521,7 +645,7 @@ V.seduta=({id})=>{const s=seduta(id),p=s.pres||{};return {t:"Allenamento",sub:qu
 
 /* ================= SQUADRA ================= */
 V.squadra=()=>({t:"Squadra",sub:ctx().soc,h:`<p class="muted" style="margin-top:0">Tocca una categoria per vedere i ragazzi.</p>
-  <div class="tiles">${ctx().cats.map(c=>{const l=rosa(c),n=k=>l.filter(a=>semaforo(a)===k).length;return `<button class="tile" data-go="categoria" data-id="${c}"><span class="cn">${c.replace("Under ","U")}</span><b>${c}</b><span class="muted">${l.length} ragazzi</span><span class="mini"><span title="Non possono giocare"><i class="dot d-ko"></i>${n("ko")}</span><span title="Da controllare"><i class="dot d-warn"></i>${n("warn")}</span><span title="A posto"><i class="dot d-ok"></i>${n("ok")}</span></span>${ruolo()==="dir"&&c===ctx().cat?'<span class="pill p-ok tag">La tua</span>':""}</button>`}).join("")}</div>
+  <div class="tiles">${ctx().cats.map(c=>{const l=rosa(c),n=k=>l.filter(a=>semaforo(a)===k).length;return `<button class="tile" data-go="categoria" data-id="${c}"><span class="art cover" style="background:${COL_CAT[c]||"var(--hero)"}">${CAMPO_Q}<span class="cn">${c.replace("Under ","U")}</span>${ruolo()==="dir"&&c===ctx().cat?'<span class="pill p-ok tag">La tua</span>':""}</span><b>${c}</b><span class="muted">${l.length} ragazzi</span><span class="mini"><span title="Non possono giocare"><i class="dot d-ko"></i>${n("ko")}</span><span title="Da controllare"><i class="dot d-warn"></i>${n("warn")}</span><span title="A posto"><i class="dot d-ok"></i>${n("ok")}</span></span></button>`}).join("")}</div>
   <div class="legend leg2"><span><i class="dot d-ko"></i>Non possono giocare</span><span><i class="dot d-warn"></i>Da controllare</span><span><i class="dot d-ok"></i>A posto</span></div>`});
 V.categoria=({id})=>{const l=rosa(id);
   const why=a=>{const c=cert(a),r=rateScadute(a);if(c.c==="ko")return c.t;const x=[];if(c.c==="warn")x.push(c.t.toLowerCase());if(r)x.push(r+" rata scaduta");return x.length?x.join(", ").replace(/^./,m=>m.toUpperCase()):"Certificato e quote in regola"};
@@ -599,7 +723,7 @@ function situazione(a,io){const c=cert(a),r=rateScadute(a);
   ${task(r?"warn":"ok",r?D.rate[[0,1].find(i=>!a.rate[i])][0]+" da pagare":"Quote in regola",D.rate.map((x,i)=>`${x[0]} (${x[1]} €): ${a.rate[i]?"pagata":"scade il "+x[2]}`).join(", ")+(r?". Paga in segreteria o con bonifico.":""),"",r?bonifico(a,[0,1].find(i=>!a.rate[i])):"")}</div>`}
 function bonifico(a,i){const c=causale(a,i);return `<div class="bon"><div><span class="k">Intestato a</span><b>${esc(D.banca.intest)}</b></div><div><span class="k">IBAN</span><b class="mono">${ibanFmt(D.banca.iban)}</b><button class="btn sm" data-copia="${D.banca.iban}">Copia</button></div><div><span class="k">Causale</span><b>${esc(c)}</b><button class="btn sm" data-copia="${esc(c)}">Copia</button></div><div><span class="k">Importo</span><b>${D.rate[i][1]} €</b></div></div>`}
 function prossimoFam(cats){const e=agenda(cats).find(x=>x.d>=OGGI&&!x.x.annullato&&!x.x.annullata);if(!e)return'<div class="card muted">Niente in programma.</div>';
-  return `<article class="card">${e.k==="p"?`<div class="muted small">Prossima partita${chiE(e)}</div><p class="when">${quando(e.d)}, ritrovo alle ${e.x.rit}</p><div class="muted">${e.x.casa?"In casa":"In trasferta"} contro ${esc(e.x.avv)}, ${esc(e.x.sede)}</div>`:`<div class="muted small">Prossimo allenamento${chiE(e)}</div><p class="when">${quando(e.d)}, ${e.o}–${e.x.fine}</p><div class="muted">${esc(e.x.pal)}</div>`}</article>`}
+  return `<article class="cover hero" style="min-height:150px">${CAMPO}${e.k==="p"?`<div class="muted small">Prossima partita${chiE(e)}</div><p class="when">${quando(e.d)}, ritrovo alle ${e.x.rit}</p><div class="muted">${e.x.casa?"In casa":"In trasferta"} contro ${esc(e.x.avv)}, ${esc(e.x.sede)}</div>`:`<div class="muted small">Prossimo allenamento${chiE(e)}</div><p class="when">${quando(e.d)}, ${e.o}–${e.x.fine}</p><div class="muted">${esc(e.x.pal)}</div>`}</article>`}
 V.home=()=>{const io=ctx().io,sel=SEL().map(atleta),multi=sel.length>1;
   if(multi) return {t:"Home",sub:ctx().soc,h:`${figliBar()}
   <h2 class="sec">Prossimo impegno</h2>${prossimoFam([...new Set(sel.map(a=>a.cat))])}
@@ -668,10 +792,11 @@ function onbHtml(){const o=S.onb,c=o.ctx!=null?D.contesti[o.ctx]:null,fam=c&&c.t
   if(o.s===5)h=fam?`<h1>Tutto pronto</h1><p class="lead">Trovi il prossimo impegno, il calendario, le statistiche e gli avvisi.</p><div class="btns"><button class="btn pri wide" data-onb="fine">Entra nell'app</button></div>`
     :`<h1>Tutto pronto</h1><p class="lead">${c.tipo==="dir"?"Per partire bene con la tua squadra:":"Per partire:"}</p><div class="list">${(c.tipo==="dir"?["Controlla la rosa dei ragazzi","Carica il calendario delle partite","Indica palestre e orari","Invita le famiglie con un link"]:["Controlla categorie e staff","Inserisci le quote della stagione","Carica i certificati consegnati"]).map((x,i)=>`<div class="row static"><span class="num">${i+1}</span><span class="t">${x}</span></div>`).join("")}</div><p class="muted small">Li ritrovi in Altro, alla voce "${c.tipo==="dir"?"Prepara la squadra":"Società e stagioni"}".</p><div class="btns"><button class="btn pri wide" data-onb="fine">Entra nell'app</button></div>`;
   return `<div class="demo">Demo con dati finti: niente viene salvato</div><main class="onb">${o.s&&o.s<5?`<button class="lnk back" data-onb="indietro">${ico("back")}Indietro</button>`:""}${dots}${h}</main>${sheetHtml()}${S.toast?`<div class="toast" role="status">${esc(S.toast)}</div>`:""}`}
-const ONB={google:()=>{S.onb.s=1;S.onb.mail=0},mail:()=>{S.onb.mail=1},annullaMail:()=>{S.onb.mail=0},manda:()=>{S.onb.mail=2;toast("Codice inviato")},priv:()=>{sheet({k:"privOnb"})},avanti:()=>{S.onb.s++},indietro:()=>{if(S.onb.s===2&&S.onb.inviata){S.onb.inviata=false;return}S.onb.s--},invia:()=>{S.onb.inviata=true},
-  fine:()=>{D.contesto=S.onb.ctx;S.fsel="tutti";S.onb=null;S.stack=[];S.tab=tabs()[0][0];toast("Benvenuto: sei "+ctx().nome.toLowerCase())}};
+const ONB={google:()=>{caricamento("Accesso in corso",900,()=>{S.onb.s=1;S.onb.mail=0});return "wait"},mail:()=>{S.onb.mail=1},annullaMail:()=>{S.onb.mail=0},manda:()=>{S.onb.mail=2;toast("Codice inviato")},priv:()=>{sheet({k:"privOnb"})},avanti:()=>{S.onb.s++},indietro:()=>{if(S.onb.s===2&&S.onb.inviata){S.onb.inviata=false;return}S.onb.s--},invia:()=>{S.onb.inviata=true},
+  fine:()=>{const c=S.onb.ctx;caricamento("Carico la squadra",1300,()=>{D.contesto=c;S.fsel="tutti";S.onb=null;S.stack=[];S.tab=tabs()[0][0];S.anim="in-su";toast("Benvenuto: sei "+ctx().nome.toLowerCase())});return "wait"}};
 
 /* ================= DISEGNO ================= */
+const toastHtml=()=>S.toast?`<div class="toast" role="status">${/salvat|inviat|aggiunt|copiat|accettat|caricat/i.test(S.toast)?'<svg viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>':""}${esc(S.toast)}</div>`:"";
 function render(){
   if(S.onb){$("#app").className="app onb-wrap";$("#app").innerHTML=onbHtml();return}
   const fam=ruolo()==="fam";const T=tabs();if(!T.some(t=>t[0]===S.tab)){S.tab=T[0][0];S.stack=[]}
@@ -680,10 +805,11 @@ function render(){
   $("#app").className="app"+(fam?" fam-page":"");
   $("#app").innerHTML=`<div class="demo">Demo con dati finti: niente viene salvato</div>
   <header>${top?`<button class="ib" data-back="1" aria-label="Indietro">${ico("back")}</button>`:""}<h1>${esc(view.t)}${view.sub?`<small>${esc(view.sub)}</small>`:""}</h1>
-  <button class="ib" data-act="ruolo" aria-label="Cambia ruolo (solo demo)">${ico("swap")}</button>${fam?(top?"":`<button class="ib" data-go="profilo" aria-label="Profilo e impostazioni">${ico("user")}</button>`):`<button class="ib bell" data-act="notifiche" aria-label="Da fare: ${nf}">${ico("bell")}${nf?`<span class="badge">${nf}</span>`:""}</button>`}</header>
-  <main>${view.h}</main>
-  <nav class="tabs">${T.map(t=>{const b=fam&&t[0]==="avvisi"&&nf;return `<button class="${S.tab===t[0]&&!top?"on":""}" data-tab="${t[0]}" aria-current="${S.tab===t[0]?"page":"false"}">${ico(t[2])}<span>${t[1]}</span>${b?`<span class="badge">${nf}</span>`:""}</button>`}).join("")}</nav>
-  ${sheetHtml()}${S.toast?`<div class="toast" role="status">${esc(S.toast)}</div>`:""}`;
+  <button class="ib" data-act="ruolo" aria-label="Cambia ruolo (solo demo)">${ico("swap")}</button>${fam?(top?"":`<button class="ib" data-go="profilo" aria-label="Profilo e impostazioni">${ico("user")}</button>`):`<button class="ib bell${nf?" suona":""}" data-act="notifiche" aria-label="Da fare: ${nf}">${ico("bell")}${nf?`<span class="badge${nf>S.ultimoNf?" batte":""}">${nf}</span>`:""}</button>`}</header>
+  <main class="${S.anim||""}">${view.h}</main>
+  <nav class="tabs">${T.map(t=>{const b=fam&&t[0]==="avvisi"&&nf;return `<button class="${S.tab===t[0]&&!top?"on":""}${b?" suona":""}" data-tab="${t[0]}" aria-current="${S.tab===t[0]?"page":"false"}">${ico(t[2])}<span>${t[1]}</span>${b?`<span class="badge">${nf}</span>`:""}</button>`}).join("")}</nav>
+  ${sheetHtml()}${toastHtml()}`;
+  S.anim=null;S.ultimoNf=nf;
   const c=document.getElementById("chk");if(c)controllo();
 }
 function controllo(){const c=document.getElementById("chk");if(!c)return;let pt=0,fa=0;document.querySelectorAll("[data-tp]").forEach(x=>{pt+=+x.value||0;const f=document.querySelector(`[data-tf="${x.dataset.tp}"]`);fa+=+f.value||0});
@@ -703,7 +829,7 @@ const A={
   annullaAll:b=>{const s=seduta(b.dataset.id);pending=()=>{s.annullato=($("#cfm")||{}).value||"Annullato";avvisa("cal",`Allenamento di ${quando(s.data).toLowerCase()} annullato${s.annullato!=="Annullato"?": "+s.annullato.toLowerCase():""}.`);log("Allenamento annullato");toast("Annullato: avviso inviato a tutte le famiglie")};sheet({k:"conferma",titolo:"Annullare l'allenamento?",testo:"Tutte le famiglie della categoria ricevono subito un avviso.",campo:"Motivo (facoltativo)",ph:"Palestra chiusa",ok:"Annulla e avvisa"})},
   salvaConv:b=>{const p=partita(b.dataset.id);p.conv=[...document.querySelectorAll("[data-conv]:checked")].map(x=>+x.dataset.conv);log("Convocati salvati");S.stack.pop();if(!S.stack.length||S.stack[S.stack.length-1].v!=="partita")S.stack.push({v:"partita",p:{id:p.id}});toast(p.conv.length+" convocati salvati")},
   salvaRis:b=>{const p=partita(b.dataset.id);const q=[0,1,2,3].map(i=>[document.querySelector(`[data-qa="${i}"]`).value.trim(),document.querySelector(`[data-qb="${i}"]`).value.trim()]);if(q.some(x=>x[0]===""||x[1]==="")){$("#rerr").hidden=false;return false}
-    p.parz=q.map(x=>[+x[0],+x[1]]);p.ris=[p.parz.reduce((s,x)=>s+x[0],0),p.parz.reduce((s,x)=>s+x[1],0)];const t={};document.querySelectorAll("[data-tp]").forEach(x=>{const f=document.querySelector(`[data-tf="${x.dataset.tp}"]`).value;if(x.value!==""||f!=="")t[x.dataset.tp]=[+x.value||0,+f||0]});p.tab=t;log("Risultato contro "+p.avv+" salvato");S.stack.pop();if(!S.stack.length||S.stack[S.stack.length-1].v!=="partita")S.stack.push({v:"partita",p:{id:p.id}});toast("Risultato salvato: statistiche aggiornate")},
+    p.parz=q.map(x=>[+x[0],+x[1]]);p.ris=[p.parz.reduce((s,x)=>s+x[0],0),p.parz.reduce((s,x)=>s+x[1],0)];const t={};document.querySelectorAll("[data-tp]").forEach(x=>{const f=document.querySelector(`[data-tf="${x.dataset.tp}"]`).value;if(x.value!==""||f!=="")t[x.dataset.tp]=[+x.value||0,+f||0]});p.tab=t;log("Risultato contro "+p.avv+" salvato");caricamento("Aggiorno le statistiche",900,null,true);S.stack.pop();if(!S.stack.length||S.stack[S.stack.length-1].v!=="partita")S.stack.push({v:"partita",p:{id:p.id}});toast("Risultato salvato: statistiche aggiornate")},
   referto:()=>toast("In sviluppo: dalla foto o dal PDF l'app propone punti e falli, tu confermi"),
   pdf:()=>toast("Nella versione vera si crea il PDF"),
   aggiungi:()=>sheet({k:"azioni",titolo:"Aggiungi",voci:[["Partita",'data-act="nuovo"'],["Allenamento",'data-act="nuovo"'],["Importa calendario federale (PDF o foto)",'data-act="nuovo"']]}),
@@ -743,10 +869,10 @@ document.addEventListener("click",e=>{
   if(el.classList.contains("veil")){if(e.target===el){S.sheet=null;render()}return}
   if(d.close&&!d.go&&!d.tab&&!d.act){S.sheet=null;render();return}
   if(d.close)S.sheet=null;
-  if(d.onb){ONB[d.onb]();render();scrollTo(0,0);return}
+  if(d.onb){if(ONB[d.onb]()!=="wait")render();scrollTo(0,0);return}
   if(d.scegli!==undefined){S.onb.ctx=+d.scegli;S.onb.inviata=false;S.onb.s=2;render();return}
   if(d.temaset){const r=document.documentElement;if(d.temaset==="auto")r.removeAttribute("data-tema");else r.setAttribute("data-tema",d.temaset);render();return}
-  if(d.mese){const [y,m]=S.mese.split("-").map(Number);S.mese=iso(new Date(y,m-1+(+d.mese),1)).slice(0,7);render();return}
+  if(d.mese){const [y,m]=S.mese.split("-").map(Number);S.mese=iso(new Date(y,m-1+(+d.mese),1)).slice(0,7);S.calDir=+d.mese>0?"vai-dx":"vai-sx";render();return}
   if(d.apri){const k=d.apri;S.open[k]=!(k in S.open?S.open[k]:d.def==="true");render();return}
   if(d.copia){const v=d.copia;try{navigator.clipboard.writeText(v).then(()=>{toast("Copiato");render()},()=>{toast("Copia non riuscita: tieni premuto sul testo");render()})}catch(err){toast("Copia non riuscita: tieni premuto sul testo");render()}return}
   if(d.figlio){S.fsel=d.figlio==="tutti"?"tutti":+d.figlio;render();return}

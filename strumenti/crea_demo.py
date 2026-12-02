@@ -7,7 +7,7 @@ radice = pathlib.Path(__file__).resolve().parent.parent
 versione = sys.argv[1]
 s = (radice / "prototipo/index.html").read_text(encoding="utf-8")
 testa = '''<title>Gestione Società – demo</title>
-<meta name="theme-color" content="#E8590C">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="description" content="Demo dell'app per la società di basket: calendario, risultati, statistiche, certificati e quote.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">

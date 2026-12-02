@@ -1,5 +1,17 @@
 # CHANGELOG – Gestione Società (nome provvisorio)
 
+## [0.7.0-demo] – 2026-12-02
+### Aggiunto
+- Genitori con più figli: selettore Tutti / nome del figlio in Home, Calendario e Statistiche; calendario unico con il nome del figlio su ogni impegno; avvisi con il nome del figlio. Dati finti: Luca (Under 15) e Nicolò (Under 13), eventi Under 13.
+- Più genitori o tutori per ragazzo (genitori separati): scheda del ragazzo con "Famiglia e persone collegate", referente per le quote, "Sospendi / Riattiva" con conferma.
+- Delegati (nonni, chi accompagna): li aggiunge il genitore da solo, vedono solo calendario e convocazioni.
+- Accesso con codice via email, in alternativa a Google.
+- Avvisi anche via email (facoltativi), a un indirizzo scelto dalla persona: nella configurazione iniziale e nel Profilo.
+- Pagina "Dove sono i dati": cosa sta su Drive, cosa solo sul computer della società, archiviazione a fine stagione, copia con Google Drive per desktop.
+- Richiesta di accesso del secondo genitore; nella richiesta "Genitore / Tutore legale" e "Aggiungi un altro figlio".
+### Note
+- Sconto fratelli: da decidere con le società, quote ancora per ragazzo.
+
 ## [0.6.0-demo] – 2026-12-02
 ### Aggiunto
 - Schermata di accesso all'apertura ("Continua con Google", sintesi privacy) e prima configurazione guidata in 5 passi: chi sei, codice invito (staff) o richiesta di accesso (famiglie), avvisi, aspetto, "tutto pronto" con i primi passi.

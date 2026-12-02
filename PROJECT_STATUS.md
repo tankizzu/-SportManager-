@@ -20,6 +20,7 @@ Fase attuale: **0 – Prototipo cliccabile con dati finti** (in corso)
 Vedi PROJECT_ARCHITECTURE.md §8.
 
 ## Decisioni in sospeso
+- Sconto fratelli e quote per famiglia (da discutere con le società).
 - Età per l'accesso autonomo degli atleti (ipotesi 14 anni).
 - Accesso per chi non ha Google (ipotesi: codice via email, più avanti).
 - Creare l'account Google della società (a carico dell'utente).

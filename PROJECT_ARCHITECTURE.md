@@ -28,6 +28,9 @@ Utenti: presidenza, segreteria, dirigenti, allenatori, altre figure, genitori, a
 | 2026-12-02 | Accesso famiglie: entrano col proprio Google, chiedono l'accesso, email al dirigente della categoria che accetta e collega (genitore → figlio, atleta ≥14 → sé stesso) |
 | 2026-12-02 | Avvisi automatici alle famiglie solo per: certificato mancante/in scadenza, rate, partite o allenamenti annullati o spostati. Inviati a tutti nello stesso momento |
 | 2026-12-02 | All'apertura: accesso con Google e configurazione guidata. Staff con codice invito; famiglie con richiesta al dirigente |
+| 2026-12-02 | Collegamenti persona ↔ ragazzo molti-a-molti: genitore, tutore legale, delegato, sé stesso. Genitori e tutori approvati dal dirigente o dai gestori; i delegati li aggiunge il genitore in autonomia (vedono solo calendario e convocazioni) |
+| 2026-12-02 | Accesso alternativo a Google: codice di 6 cifre via email (Apps Script, gratuito). Avvisi via email facoltativi a un indirizzo scelto dalla persona |
+| 2026-12-02 | Dati a tre livelli: Drive per ciò che si condivide; file sensibili e archivio solo sul computer della società; a fine stagione archivio locale e Drive svuotato |
 | 2026-12-02 | Statistiche squadra e giocatore sul modello di "Calendari Basket 2026/27" (vinte–perse, medie, forma, quarti, marcatori, tabella giocatori) |
 
 ## 3. Architettura proposta (versione Google)
@@ -63,6 +66,7 @@ societa · stagioni · categorie · gruppi · persone (staff) · ruoli (persona,
 Dati minimi: niente documenti d'identità, indirizzi, diagnosi, referti medici, altezza/peso.
 
 ## 6. Ruoli (sintesi)
+Casi previsti: più figli (stessa o diverse categorie o società), genitori separati (accesso sospendibile), ruoli multipli (dirigente e genitore), ragazzo in due categorie, 14 anni (account proprio), 18 anni (decide l'atleta), delegati, senza Google (codice via email), trasferimento (collegamento archiviato).
 Presidente/vice: tutto · Segreteria: iscrizioni, quote, documenti, carica certificati · Dirigente e allenatore: la propria categoria, accetta le richieste d'accesso, carica certificati, annulla/sposta, risultati · Genitore: sola lettura sul figlio · Atleta (≥14): sola lettura su sé stesso. Nel tabellino le famiglie vedono gli altri ragazzi solo col numero di maglia.
 
 ## 7. Navigazione (prototipo v3, 2026-12-02)

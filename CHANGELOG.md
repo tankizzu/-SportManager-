@@ -1,5 +1,17 @@
 # CHANGELOG – Gestione Società (nome provvisorio)
 
+## [0.11.0-demo] – 2026-12-02
+### Aggiunto (da Calendari Basket 2026/27)
+- Scheda partita: Ritrovo modificabile (orario e luogo), Incarichi (segnapunti, cronometrista, addetto al campo; una persona per incarico a partita), Borsa pre-gara da spuntare, Foto del referto per le partite giocate.
+- Incarichi ai genitori: chi viene scelto riceve un avviso; le famiglie vedono "I tuoi incarichi" in Home e nella partita; nuova scelta "Incarichi alle partite" negli avvisi.
+- Calendario: loghi (iniziali) degli avversari nei giorni di partita; per chi segue più categorie, filtro "le mie squadre"; nel + "Messaggio della settimana per WhatsApp" e "Importa o aggiorna il calendario federale" (con differenze prima di salvare).
+- Incroci (Altro): conflitti di orario tra le tue squadre e giorni con più impegni, anche di altre società (solo per te). I conflitti compaiono anche in "Da fare", insieme agli incarichi da assegnare.
+- Prepara le squadre → Calendario → "Pause e regole": pause degli allenamenti (si annullano da soli con avviso alle famiglie) e regola "annulla l'allenamento nei giorni di partita".
+- Palestre e orari: palestra di casa per categoria e vincolo da controllare.
+- Impostazioni: "Promemoria delle gare" per lo staff (giorni prima per organizzare, poi a ridosso); "Calendario sul telefono" con scelta delle squadre per Google Calendar.
+### Non incluso
+- Partita in diretta: rimandata, manca il personale per gestirla.
+
 ## [0.10.1-demo] – 2026-12-02
 ### Corretto
 - Gesto "indietro" del telefono (e tasto Indietro di Android e del browser): chiude un livello alla volta dentro l'app (finestra aperta → schermata precedente → scheda iniziale "Oggi"/"Home"); solo dalla schermata iniziale chiude l'app. Funziona anche nei passi della configurazione iniziale; dopo l'accesso il gesto non riporta alla configurazione.

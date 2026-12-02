@@ -34,6 +34,7 @@ Utenti: presidenza, segreteria, dirigenti, allenatori, altre figure, genitori, a
 | 2026-12-02 | IBAN e dati bancari inseriti da dirigente/segreteria nelle impostazioni; le famiglie li vedono accanto alle rate. Ogni modifica registrata e notificata al presidente (contro le truffe da cambio IBAN) |
 | 2026-12-02 | Grafica in stile iTunes (mockup approvato): testo di sistema, rosso lampone #FA2D48, copertine con il campo, palla che rimbalza nei caricamenti, animazioni con rispetto di "riduci movimento" |
 | 2026-12-02 | Configurazione mai "chiusa": categorie aggiungibili, rinominabili e archiviabili in qualsiasi momento; ogni passo (rosa, calendario, palestre, famiglie, staff) sempre modificabile, stato calcolato dai dati |
+| 2026-12-02 | Calendari Basket confluisce in Gestione Società (mappa approvata): scheda partita (ritrovo, incarichi, borsa, referto), incroci, pause e regole, palestra di casa, promemoria staff, Google Calendar per squadra. Partita in diretta rimandata. Le famiglie ricevono anche l'avviso degli incarichi assegnati |
 | 2026-12-02 | Statistiche squadra e giocatore sul modello di "Calendari Basket 2026/27" (vinte–perse, medie, forma, quarti, marcatori, tabella giocatori) |
 
 ## 3. Architettura proposta (versione Google)

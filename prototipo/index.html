@@ -202,6 +202,11 @@ select.f{appearance:auto}
 .leg2{margin-top:12px;flex-wrap:wrap}.leg2 span{display:inline-flex;align-items:center;gap:6px}
 .sw{display:flex;gap:10px;flex-wrap:wrap}.sw button{width:40px;height:40px;border-radius:50%;border:3px solid transparent;cursor:pointer}.sw button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--bg)}
 .legend.tog.figli button svg{width:16px;height:16px}
+.logo{width:22px;height:22px;border-radius:50%;color:#fff;font-size:9px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;letter-spacing:0;flex:none;box-shadow:0 0 0 2px var(--card)}
+.cal .dots .logo{width:18px;height:18px;font-size:8px}.cal .dots .logo+.logo{margin-left:-6px}
+.cal .dots{align-items:center;min-height:18px}
+.row>.logo{width:34px;height:34px;font-size:12px}
+.card.hi{background:var(--fam-soft)}.card.hi b{color:var(--fam)}
 .mono{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em}
 /* ===== Tablet e PC: barra laterale al posto della barra in basso ===== */
 @media (min-width:720px){
@@ -462,21 +467,30 @@ const D={
   avvisi:[
     {d:"2026-11-29",k:"cal",t:"Allenamento di venerdì 4 dic annullato: palestra chiusa."},
     {d:"2026-11-16",k:"pag",id:1,t:"La 2ª rata (125 €) è scaduta il 15 nov. Puoi pagare in segreteria o con bonifico."},
+    {d:"2026-11-30",k:"inc",id:1,t:"Domenica 6 dicembre sei cronometrista alla partita contro Polisportiva Est. Ritrovo alle 09:45."},
     {d:"2026-11-27",k:"cert",id:14,t:"Manca il certificato medico. Consegnalo al dirigente: senza non può giocare."},
     {d:"2026-11-20",k:"cert",id:1,t:"Il certificato medico scade il 20 dic. Consegna il nuovo al dirigente."}
   ],
   palestre:[["Lun","17:30–19:00","Palestra 1","Under 15",0],["Mar","17:00–18:30","Palestra 1","Under 12",0],["Mer","19:00–20:00","Palestra 2","Under 15",1],["Mer","19:00–20:30","Palestra 2","Under 13",1],["Ven","18:30–20:00","Palestra 2","Under 15",0]],
   registro:[["oggi 15:02","Segreteria","2ª rata di Marco B. segnata pagata"],["ieri 19:40","Dirigente","Allenamento di ven 4 dic annullato"]],
-  prefs:{cert:true,pag:true,cal:true}
+  prefs:{cert:true,pag:true,cal:true,inc:true}
 };
 D.atleti.forEach(a=>a.cat="Under 15");
 [["Under 13",["Edoardo G.","Lorenzo T.","Filippo A.","Nicolò R.","Samuele D.","Jacopo M.","Leonardo B.","Mattia C."]],["Under 12",["Giulio P.","Andrea S.","Christian L.","Diego F.","Elia V.","Francesco Z."]]].forEach(([c,l],k)=>l.forEach((n,i)=>D.atleti.push({id:11+k*10+i,n,m:4+i,cat:c,cert:["2027-03-01","2026-12-12","2027-05-10","","2027-08-20","2027-02-02","2027-04-04","2027-06-06"][(i+k*3)%8],rate:[1,(i+k)%3?1:0,0],pres:[1,1,0,1,1,1,0,1],tes:"FIP 12"+(40+k*10+i)+"00",gen:i%2===0})));
-D.partite.forEach(p=>p.cat="Under 15");D.allen.forEach(s=>s.cat="Under 15");
-D.partite.push({id:"u13a",cat:"Under 13",data:"2026-12-06",ora:"16:00",rit:"15:15",avv:"Pallacanestro Lago",casa:true,sede:"Palestra comunale",conv:[]},{id:"u13b",cat:"Under 13",data:"2026-11-29",ora:"11:00",avv:"Junior Valle",casa:false,sede:"Palestra Valle",conv:[11,12,13,14,15,16],ris:[38,41],parz:[[10,9],[8,12],[12,10],[8,10]],tab:{11:[8,2],12:[6,1],13:[10,3],15:[9,2],16:[5,1]}});
-D.allen.push({id:"u13x",cat:"Under 13",data:"2026-12-01",ora:"17:00",fine:"18:30",pal:"Palestra 1",ob:"Palleggio e arresto",es:[],pres:null},{id:"u13y",cat:"Under 13",data:"2026-12-03",ora:"17:00",fine:"18:30",pal:"Palestra 1",ob:"Tiro piazzato",es:[],pres:null});
+D.partite.forEach(p=>{p.cat="Under 15";p.inc={};p.borsa={}});D.allen.forEach(s=>s.cat="Under 15");
+D.partite.find(p=>p.id==="p1").inc={cron:"Paolo R."};
+D.partite.push({id:"u13a",inc:{},borsa:{},cat:"Under 13",data:"2026-12-06",ora:"16:00",rit:"15:15",avv:"Pallacanestro Lago",casa:true,sede:"Palestra comunale",conv:[]},{id:"u13b",inc:{},borsa:{},cat:"Under 13",data:"2026-11-29",ora:"11:00",avv:"Junior Valle",casa:false,sede:"Palestra Valle",conv:[11,12,13,14,15,16],ris:[38,41],parz:[[10,9],[8,12],[12,10],[8,10]],tab:{11:[8,2],12:[6,1],13:[10,3],15:[9,2],16:[5,1]}});
+D.allen.push({id:"u13z",cat:"Under 13",data:"2026-12-13",ora:"10:00",fine:"11:30",pal:"Palestra 1",ob:"Recupero",es:[],pres:null},{id:"u13x",cat:"Under 13",data:"2026-12-01",ora:"17:00",fine:"18:30",pal:"Palestra 1",ob:"Palleggio e arresto",es:[],pres:null},{id:"u13y",cat:"Under 13",data:"2026-12-03",ora:"17:00",fine:"18:30",pal:"Palestra 1",ob:"Tiro piazzato",es:[],pres:null});
 D.atleti.forEach(a=>{a.tutori=a.gen?[{n:"Genitore di "+a.n.split(" ")[0],r:"Genitore",q:true}]:[]});
 Object.assign(D.atleti[0],{tutori:[{n:"Paolo R.",r:"Genitore",q:true}],deleg:[{n:"Nonna Maria",r:"Delegata"}]});
 D.emailAvvisi="";
+D.INCARICHI=[["seg","Segnapunti"],["cron","Cronometrista"],["campo","Addetto al campo"]];
+D.BORSA=["Distinta firmata e tessere","Referto e penne","Palloni per il riscaldamento","Divise chiare e scure","Borsa del primo soccorso e ghiaccio","Acqua e borracce"];
+D.pause=[{n:"Vacanze di Natale",da:"2026-12-23",a:"2027-01-06"}];
+D.regole={annullaInGara:true,casa:{"Under 15":"Palestra comunale, via dello Sport 1","Under 13":"Palestra comunale, via dello Sport 1","Under 12":"Palestra 2"},vincolo:"Under 15 in casa nel weekend solo se gioca anche l'Under 13"};
+D.promemoria={org:10,vicino:"il giorno prima"};
+D.gcal={"Under 15":true,"Under 13":false};
+D.esterni=[{soc:"Società B",cat:"Under 12",data:"2026-12-06",ora:"15:00",cosa:"Partita contro Basket Collina"}];
 D.staff={"Under 15":["Paolo R., allenatore","Marco T., dirigente"],"Under 13":["Paolo R., assistente"],"Under 12":["Sara L., allenatrice"]};
 const CATEGORIE=["Minibasket","Under 11","Under 12","Under 13","Under 14","Under 15","Under 16","Under 17","Under 19","Senior","Amatori"];
 const COLORI=["#1D2B53","#0B6E4F","#6B2D5C","#8A3B12","#1F5F8B","#5B3E96"];
@@ -545,6 +559,7 @@ function toast(t){S.toast=t;clearTimeout(toast.h);toast.h=setTimeout(()=>{S.toas
 function sheet(s){S.sheet=s}
 function log(cosa){D.registro.unshift(["adesso",ctx().nome,cosa])}
 function avvisa(k,t){D.avvisi.unshift({d:OGGI,k,t})}
+function avvisaId(k,id,t){D.avvisi.unshift({d:OGGI,k,id,t})}
 const task=(c,tit,sub,btn,extra="")=>`<article class="task"><div class="head"><span class="dot d-${c}" aria-hidden="true"></span><div><h3>${tit}</h3>${sub?`<p>${sub}</p>`:""}</div></div>${btn?`<div class="go">${btn}</div>`:""}${extra}</article>`;
 const B=(txt,attrs,cls="pri wide")=>`<button class="btn ${cls}" ${attrs}>${txt}</button>`;
 const primoSolo=arr=>arr.map((x,i)=>i?x.replace(/class="btn (pri|fam) wide"/,'class="btn wide"'):x);
@@ -553,13 +568,17 @@ const primoSolo=arr=>arr.map((x,i)=>i?x.replace(/class="btn (pri|fam) wide"/,'cl
 const V={};
 function daFare(){const r=ruolo();let t=[];
   if(r==="dir"){
-    if(D.richieste.length) t.push(["warn",`${D.richieste.length} richieste di accesso`,D.richieste.map(x=>esc(x.chi)+" ("+x.tipo.toLowerCase()+")").join(", ")+". Controlla e collega ognuno al ragazzo giusto.",B("Controlla",'data-go="richieste"')]);
+    if(D.richieste.length) t.push(["warn",`${D.richieste.length} richieste di accesso`,D.richieste.map(x=>esc(x.chi)+", "+x.tipo.toLowerCase().replace(/ \(.*\)/,"")).join("; ")+". Controlla e collega ognuno al ragazzo giusto.",B("Controlla",'data-go="richieste"')]);
     const sed=D.allen.find(s=>s.cat==="Under 15"&&s.data===OGGI&&!s.pres&&!s.annullato);
     if(sed) t.push(["warn",`Presenze di oggi alle ${sed.ora}`,`${sed.pal}. Segna chi c'è.`,B("Segna presenze",`data-go="seduta" data-id="${sed.id}"`)]);
     const sr=D.partite.find(p=>p.cat==="Under 15"&&p.data<OGGI&&!p.ris);
     if(sr) t.push(["warn",`Risultato contro ${esc(sr.avv)}`,`${quando(sr.data)}: risultato, parziali e tabellino.`,B("Inserisci risultato",`data-go="risultato" data-id="${sr.id}"`)]);
     const p=future().find(x=>!x.annullata);
     if(p&&!p.conv.length) t.push(["tr",`Convocati per ${quando(p.data).toLowerCase()}`,`Contro ${esc(p.avv)}. Servono per la distinta gara.`,B("Scegli convocati",`data-go="convoca" data-id="${p.id}"`)]);
+    const cf=conflitti();
+    if(cf.length) t.push(["ko",`${cf.length} conflitto di orario`,`${giorno(cf[0][0].d)}: ${cf[0][0].x.cat} e ${cf[0][1].x.cat} quasi alla stessa ora.`,B("Vedi incroci",'data-go="incroci"')]);
+    const pi=future().find(x=>!x.annullata&&D.INCARICHI.some(k=>!x.inc[k[0]]));
+    if(pi) t.push(["tr",`Incarichi per ${quando(pi.data).toLowerCase()}`,`Contro ${esc(pi.avv)}: ${D.INCARICHI.filter(k=>!pi.inc[k[0]]).map(k=>k[1].toLowerCase()).join(", ")} da assegnare.`,B("Assegna",`data-go="partita" data-id="${pi.id}"`)]);
     const bl=rosa().filter(a=>!puoGiocare(a));
     if(bl.length) t.push(["ko",`${bl.length} ragazzi non possono giocare`,bl.map(a=>esc(a.n)).join(" e ")+": certificato scaduto o mancante. L'app avvisa le famiglie ogni settimana.",B("Vedi chi",'data-go="categoria" data-id="Under 15"')]);
   }
@@ -580,6 +599,13 @@ const CHV='<svg class="chv" viewBox="0 0 24 24" fill="none" stroke="currentColor
 const MESE3=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
 const dtile=(d,cl="")=>`<span class="dt ${cl}" aria-hidden="true"><small>${MESE3[+d.slice(5,7)-1]}</small><b>${+d.slice(8)}</b></span>`;
 function caricamento(msg,ms,poi,leggero){const w=document.createElement("div");w.className="carica"+(leggero?" leggero":"");w.setAttribute("role","status");w.setAttribute("aria-live","polite");w.innerHTML=`<div class="box"><div class="palla">${PALLA}</div><div class="ombra"></div><p>${esc(msg)}</p></div>`;document.body.appendChild(w);setTimeout(()=>{w.remove();if(poi)poi();render()},ms)}
+const LOGO_COL=["#B42318","#1849A9","#027A48","#7A2E0E","#5925DC","#B54708","#0E7090"];
+const logoAvv=n=>{const w=n.split(" ").filter(x=>x.length>2);const ini=(w[0]||n)[0]+((w[1]||"")[0]||"");let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%997;return `<span class="logo" style="background:${LOGO_COL[h%LOGO_COL.length]}" aria-hidden="true">${ini.toUpperCase()}</span>`};
+const mieCats=()=>{const c=ctx().cats||[ctx().cat];if(!S.mie)S.mie=[ctx().cat];S.mie=S.mie.filter(x=>c.includes(x));if(!S.mie.length)S.mie=[c[0]];return S.mie};
+const tutoriCat=c=>[...new Set(rosa(c).flatMap(a=>a.tutori.filter(t=>!t.sosp).map(t=>t.n)))];
+const minuti=o=>{const [h,m]=o.split(":").map(Number);return h*60+m};
+function conflitti(){const c=ctx().cats||[];const ev=agenda(c).filter(e=>!e.x.annullato&&!e.x.annullata&&e.d>=OGGI);const out=[];
+  for(let i=0;i<ev.length;i++)for(let j=i+1;j<ev.length;j++){const a=ev[i],b=ev[j];if(a.d!==b.d||a.x.cat===b.x.cat)continue;if(Math.abs(minuti(a.o)-minuti(b.o))<120)out.push([a,b])}return out}
 const daFareHtml=()=>primoSolo(daFare().map(x=>task(...x))).join("");
 function prossimoCard(staff){const e=agenda().find(x=>x.d>=OGGI&&!x.x.annullato&&!x.x.annullata);if(!e)return'<div class="card muted">Niente in programma.</div>';
   if(e.k==="p"){const p=e.x;const act=!staff?"":p.conv.length?B("Distinta gara",`data-go="distinta" data-id="${p.id}"`,"wide"):B("Scegli convocati",`data-go="convoca" data-id="${p.id}"`);
@@ -615,16 +641,16 @@ function rigaAgenda(e,ro){
 
 /* ================= CALENDARIO (tutti) ================= */
 V.calendario=()=>{const ro=ruolo()==="fam";const [y,m]=S.mese.split("-").map(Number);
-  const cats=ro?[...new Set(SEL().map(i=>atleta(i).cat))]:["Under 15"];const ok=e=>(e.k==="p"?S.vedi.p:S.vedi.a);const l=agenda(cats).filter(ok);const by={};l.forEach(e=>(by[e.d]=by[e.d]||[]).push(e));
+  const cats=ro?[...new Set(SEL().map(i=>atleta(i).cat))]:mieCats();const ok=e=>(e.k==="p"?S.vedi.p:S.vedi.a);const l=agenda(cats).filter(ok);const by={};l.forEach(e=>(by[e.d]=by[e.d]||[]).push(e));
   const off=(new Date(y,m-1,1).getDay()+6)%7,giorni=new Date(y,m,0).getDate(),celle=Math.ceil((off+giorni)/7)*7;
   let g=["lun","mar","mer","gio","ven","sab","dom"].map(w=>`<div class="wd">${w}</div>`).join("");
   for(let i=0;i<celle;i++){const d=new Date(y,m-1,1-off+i),k=iso(d),es=by[k]||[];
     const lab=d.getDate()+" "+MESI[d.getMonth()]+(es.length?", "+es.map(e=>(e.k==="p"?"partita":"allenamento")+((e.x.annullato||e.x.annullata)?" annullato":"")).join(", "):"");
-    g+=`<button class="c${d.getMonth()!==m-1?" out":""}${k===OGGI?" today":""}" data-giorno="${k}" aria-label="${lab}"><span class="n">${d.getDate()}</span><span class="dots">${es.map(e=>`<i class="${e.k}${(e.x.annullato||e.x.annullata)?" x":""}${ro&&IDS().length>1&&SEL().length>1?" w"+IDS().findIndex(i=>atleta(i).cat===e.x.cat):""}"></i>`).join("")}</span></button>`}
+    g+=`<button class="c${d.getMonth()!==m-1?" out":""}${k===OGGI?" today":""}" data-giorno="${k}" aria-label="${lab}"><span class="n">${d.getDate()}</span><span class="dots">${es.filter(e=>e.k==="p"&&!e.x.annullata).map(e=>logoAvv(e.x.avv)).slice(0,2).join("")}${es.filter(e=>!(e.k==="p"&&!e.x.annullata)).map(e=>`<i class="${e.k}${(e.x.annullato||e.x.annullata)?" x":""}${ro&&IDS().length>1&&SEL().length>1?" w"+IDS().findIndex(i=>atleta(i).cat===e.x.cat):""}"></i>`).join("")}</span></button>`}
   const cd=S.calDir;setTimeout(()=>{if(S.calDir===cd)S.calDir=null});
   const pr=l.filter(e=>e.d>=OGGI),pa=agenda(cats).filter(e=>e.k==="p"&&e.d<OGGI).reverse();
-  return {t:"Calendario",sub:ro?cats.join(" e "):ctx().cat+(ruolo()==="seg"?"":", la tua squadra"),h:`
-  ${ro?figliBar():""}<div class="card calbox"><div class="mhead"><button class="ib" data-mese="-1" aria-label="Mese precedente">${ico("back")}</button><b>${MESI[m-1]} ${y}</b><button class="ib" data-mese="1" aria-label="Mese successivo">${ico("fwd")}</button></div>
+  return {t:"Calendario",sub:cats.join(" e "),h:`
+  ${ro?figliBar():(ctx().cats||[]).length>1?`<div class="legend tog figli">${ctx().cats.map(c=>`<button data-mia="${c}" aria-pressed="${mieCats().includes(c)}"><i style="background:${COL_CAT[c]||"var(--hero)"}"></i>${c}</button>`).join("")}</div>`:""}<div class="card calbox"><div class="mhead"><button class="ib" data-mese="-1" aria-label="Mese precedente">${ico("back")}</button><b>${MESI[m-1]} ${y}</b><button class="ib" data-mese="1" aria-label="Mese successivo">${ico("fwd")}</button></div>
   <div class="cal ${S.calDir||""}">${g}</div>
   <div class="legend tog"><button data-vedi="p" aria-pressed="${S.vedi.p}"><i class="p"></i>Partite</button><button data-vedi="a" aria-pressed="${S.vedi.a}"><i class="a"></i>Allenamenti</button><span class="small muted"><i class="x"></i>Annullato</span></div></div>
   ${acc("cal:arrivo","In arrivo",pr.length,`<div class="list">${pr.map(e=>rigaAgenda(e,ro)).join("")||'<div class="row static muted">Niente in programma.</div>'}</div>`)}
@@ -638,7 +664,17 @@ V.partita=({id})=>{const p=partita(id),ro=ruolo()==="fam",past=p.data<OGGI;
   if(p.ris) main=riepilogo(p);
   else if(past) main=ro?'<div class="card muted">Il risultato arriverà a breve.</div>':`<div class="card"><h3 style="margin:0 0 4px">Com'è andata?</h3><p class="muted" style="margin:0">Risultato, parziali e punti dei ragazzi: le statistiche si aggiornano da sole.</p><div class="btns">${B("Inserisci risultato",`data-go="risultato" data-id="${p.id}"`)}</div></div>`;
   else if(!ro&&!p.annullata) main=p.conv.length?`<div class="card"><h3 style="margin:0">${p.conv.length} convocati</h3><p class="muted small" style="margin:4px 0 0">${p.conv.map(i=>"#"+atleta(i).m).join(", ")}</p><div class="btns">${B("Distinta gara",`data-go="distinta" data-id="${p.id}"`)}</div></div>`:`<div class="card"><h3 style="margin:0 0 4px">Chi porti?</h3><p class="muted" style="margin:0">Scegli i convocati per la distinta gara.</p><div class="btns">${B("Scegli convocati",`data-go="convoca" data-id="${p.id}"`)}</div></div>`;
-  return {t:"Partita",sub:"contro "+p.avv,h:`${info}${main}${ro||p.annullata?"":`<div class="btns"><button class="btn wide" data-act="altroPartita" data-id="${p.id}">Altre azioni</button></div>`}`};
+  const mioInc=ro?D.INCARICHI.filter(k=>{const n=p.inc[k[0]];return n&&IDS().some(i=>atleta(i).tutori.some(t=>t.n===n))}):[];
+  const incBox=mioInc.length?`<div class="card hi"><b>Il tuo incarico: ${mioInc.map(k=>k[1].toLowerCase()).join(" e ")}</b><p class="muted" style="margin:4px 0 0">Presentati al tavolo 20 minuti prima della gara.</p></div>`:"";
+  let extra="";
+  if(!ro&&!p.annullata){
+    if(!past) extra+=acc("p:"+p.id+":rit","Ritrovo",p.rit,`<div class="list"><button class="row" data-act="ritrovo" data-id="${p.id}"><span class="t"><b>Alle ${p.rit}</b><span>${esc(p.sede)}</span></span><span class="pill p-ne">Modifica</span></button></div>`);
+    const fatti=D.INCARICHI.filter(k=>p.inc[k[0]]).length;
+    extra+=acc("p:"+p.id+":inc","Incarichi",fatti+" di "+D.INCARICHI.length,`<div class="list">${D.INCARICHI.map(k=>`<button class="row" data-act="incarico" data-id="${p.id}" data-k="${k[0]}"><span class="t"><b>${k[1]}</b><span>${p.inc[k[0]]?esc(p.inc[k[0]]):"Da assegnare"}</span></span><span class="pill ${p.inc[k[0]]?"p-ne":"p-warn"}">${p.inc[k[0]]?"Cambia":"Assegna"}</span></button>`).join("")}</div>`,!past&&fatti<D.INCARICHI.length);
+    if(!past){const b=D.BORSA.filter((x,i)=>p.borsa[i]).length;extra+=acc("p:"+p.id+":borsa","Borsa pre-gara",b+" di "+D.BORSA.length,`<div class="list">${D.BORSA.map((x,i)=>`<label class="tick"><input type="checkbox" data-borsa="${p.id}" data-i="${i}" ${p.borsa[i]?"checked":""}><b>${x}</b></label>`).join("")}</div>`)}
+    if(past) extra+=acc("p:"+p.id+":ref","Foto del referto",p.referto?"1":"0",`<div class="list"><button class="row" data-act="fotoReferto" data-id="${p.id}"><span class="t"><b>${p.referto?"Referto caricato":"Aggiungi la foto del referto"}</b><span>${p.referto?"Lo vedono solo lo staff e la segreteria":"Dalla fotocamera o dalla galleria"}</span></span><span class="pill p-ne">${p.referto?"Sostituisci":"Aggiungi"}</span></button></div>`);
+  }
+  return {t:"Partita",sub:"contro "+p.avv,h:`${info}${incBox}${main}${extra}${ro||p.annullata?"":`<div class="btns"><button class="btn wide" data-act="altroPartita" data-id="${p.id}">Altre azioni</button></div>`}`};
 };
 function riepilogo(p){const w=p.ris[0]>p.ris[1];const mie=ruolo()==="fam"?IDS():[];const me=-1;
   const tab=Object.keys(p.tab).map(k=>({a:atleta(k),v:p.tab[k]})).sort((x,y)=>y.v[0]-x.v[0]);
@@ -706,13 +742,13 @@ V.statistiche=()=>({t:"Statistiche",sub:"Under 15, stagione 2026-27",h:statsHtml
 
 /* ================= ALTRO (staff) ================= */
 V.altro=()=>{const seg=ruolo()==="seg";
-  const v=seg?[["registro","Registro modifiche","Chi ha cambiato cosa"],["societa","Società e stagioni","Categorie, staff, ruoli"]]:[["richieste","Richieste di accesso",D.richieste.length+" in attesa"],["statistiche","Statistiche di squadra","Partite, quarti, marcatori"],["esercizi","Esercizi e schemi","Archivio e Creator Diagrammi"],["palestre","Palestre e orari","Chi usa quale campo"]];
+  const v=seg?[["registro","Registro modifiche","Chi ha cambiato cosa"],["societa","Società e stagioni","Categorie, staff, ruoli"]]:[["richieste","Richieste di accesso",D.richieste.length+" in attesa"],["incroci","Incroci","Giorni con più impegni e conflitti"],["statistiche","Statistiche di squadra","Partite, quarti, marcatori"],["esercizi","Esercizi e schemi","Archivio e Creator Diagrammi"],["palestre","Palestre e orari","Chi usa quale campo"]];
   return {t:"Altro",sub:ctx().nome+", "+ctx().soc,h:`<div class="list">${v.map(x=>`<button class="row" data-go="${x[0]}"><span class="t"><b>${x[1]}</b><span>${x[2]}</span></span></button>`).join("")}</div>
-  <h2 class="sec">Impostazioni</h2><div class="list"><button class="row" data-go="banca"><span class="t"><b>Dati bancari</b><span>IBAN e causale per le quote</span></span></button><button class="row" data-go="setup"><span class="t"><b>Prepara le squadre</b><span>Categorie, rosa, calendario, palestre, famiglie, staff</span></span></button><button class="row" data-act="abbonati"><span class="t"><b>Calendario sul telefono</b><span>Aggiungi partite e allenamenti a Google Calendar</span></span></button><button class="row" data-act="aspetto"><span class="t"><b>Aspetto</b><span>Tema chiaro o scuro</span></span></button><button class="row" data-go="privacy"><span class="t"><b>Privacy e sicurezza</b><span>Cosa raccogliamo, chi vede cosa</span></span></button><button class="row" data-go="installa"><span class="t"><b>Installa l'app</b><span>Telefono, tablet o computer</span></span></button><button class="row" data-go="dati"><span class="t"><b>Dove sono i dati</b><span>Drive, computer della società, backup</span></span></button><button class="row" data-go="segnala"><span class="t"><b>Segnala un problema</b></span></button><button class="row" data-act="esci"><span class="t"><b>Esci</b></span></button></div>`}};
+  <h2 class="sec">Impostazioni</h2><div class="list"><button class="row" data-act="promemoria"><span class="t"><b>Promemoria delle gare</b><span>${D.promemoria.org} giorni prima per organizzare, poi ${D.promemoria.vicino}</span></span></button><button class="row" data-go="banca"><span class="t"><b>Dati bancari</b><span>IBAN e causale per le quote</span></span></button><button class="row" data-go="setup"><span class="t"><b>Prepara le squadre</b><span>Categorie, rosa, calendario, palestre, famiglie, staff</span></span></button><button class="row" data-act="abbonati"><span class="t"><b>Calendario sul telefono</b><span>Aggiungi partite e allenamenti a Google Calendar</span></span></button><button class="row" data-act="aspetto"><span class="t"><b>Aspetto</b><span>Tema chiaro o scuro</span></span></button><button class="row" data-go="privacy"><span class="t"><b>Privacy e sicurezza</b><span>Cosa raccogliamo, chi vede cosa</span></span></button><button class="row" data-go="installa"><span class="t"><b>Installa l'app</b><span>Telefono, tablet o computer</span></span></button><button class="row" data-go="dati"><span class="t"><b>Dove sono i dati</b><span>Drive, computer della società, backup</span></span></button><button class="row" data-go="segnala"><span class="t"><b>Segnala un problema</b></span></button><button class="row" data-act="esci"><span class="t"><b>Esci</b></span></button></div>`}};
 V.richieste=()=>({t:"Richieste di accesso",sub:ctx().cat,h:`<p class="muted">Chi entra con il suo account Google chiede l'accesso. Ricevi un'email per ogni richiesta della tua categoria.</p>
   ${D.richieste.map(x=>`<article class="card"><b>${esc(x.chi)}</b><div class="muted small">${esc(x.email)}</div><p style="margin:8px 0 0">${x.tipo} di <b>${esc(x.di)}</b>, ${x.cat}</p>
   <div class="btns"><button class="btn" data-act="rifiutaReq" data-id="${x.id}">Rifiuta</button><button class="btn pri" data-act="accettaReq" data-id="${x.id}">Accetta e collega a ${esc(x.di)}</button></div></article>`).join("")||'<div class="card allok"><b>Nessuna richiesta</b><span class="muted">Le nuove arrivano anche per email.</span></div>'}`});
-V.palestre=()=>({t:"Palestre e orari",sub:"Tocca un orario per toglierlo",h:`${D.palestre.some(p=>p[4])?'<div class="note">Mercoledì in Palestra 2 si sovrappongono Under 15 e Under 13.</div>':""}<div class="list">${D.palestre.map((p,i)=>`<button class="row" data-act="togliOrario" data-i="${i}"><span class="t"><b>${p[0]}, ${p[1]}</b><span>${p[2]}</span></span><span class="pill ${p[4]?"p-warn":"p-ne"}">${p[3]}</span></button>`).join("")||'<div class="row static muted">Nessun orario.</div>'}</div>
+V.palestre=()=>({t:"Palestre e orari",sub:"Tocca un orario per toglierlo",h:`<h2 class="sec" style="margin-top:4px">Palestra di casa</h2><div class="list">${(ctx().cats||[]).map(c=>`<button class="row" data-act="casa" data-c="${c}"><span class="t"><b>${c}</b><span>${esc(D.regole.casa[c]||"Non indicata: le gare in casa restano senza sede")}</span></span><span class="pill ${D.regole.casa[c]?"p-ne":"p-warn"}">${D.regole.casa[c]?"Modifica":"Indica"}</span></button>`).join("")}<button class="row" data-act="vincolo"><span class="t"><b>Vincolo</b><span>${esc(D.regole.vincolo||"Nessuno")}</span></span><span class="pill p-ne">Modifica</span></button></div><h2 class="sec">Orari degli allenamenti</h2>${D.palestre.some(p=>p[4])?'<div class="note">Mercoledì in Palestra 2 si sovrappongono Under 15 e Under 13.</div>':""}<div class="list">${D.palestre.map((p,i)=>`<button class="row" data-act="togliOrario" data-i="${i}"><span class="t"><b>${p[0]}, ${p[1]}</b><span>${p[2]}</span></span><span class="pill ${p[4]?"p-warn":"p-ne"}">${p[3]}</span></button>`).join("")||'<div class="row static muted">Nessun orario.</div>'}</div>
   <div class="fabspace"></div><button class="fab" data-act="nuovoOrario" aria-label="Aggiungi un orario">${ico("plus")}</button>`});
 V.esercizi=()=>({t:"Esercizi e schemi",sub:"Da Basket Archive",h:`<div class="list">${D.archivio.map(e=>`<div class="row static"><span class="t">${esc(e)}</span></div>`).join("")}</div>`});
 V.registro=()=>({t:"Registro modifiche",h:`<div class="list">${D.registro.map(r=>`<div class="row static"><span class="t"><b>${esc(r[2])}</b><span>${r[0]}, ${esc(r[1])}</span></span></div>`).join("")}</div>`});
@@ -733,6 +769,14 @@ V.banca=()=>({t:"Dati bancari",sub:"Per le quote delle famiglie",h:`<div class="
   <div class="btns">${B("Salva dati bancari",'data-act="salvaBanca"')}</div></div>
   <div class="note">Le famiglie vedono questi dati accanto a ogni rata da pagare. Ogni modifica finisce nel registro e il presidente riceve un'email, per evitare cambi non autorizzati.</div>
   <p class="muted small">Ultima modifica: ${dataLunga(D.banca.agg)}.</p>`});
+V.incroci=()=>{const c=ctx().cats||[ctx().cat];const ev=agenda(c).filter(e=>e.d>=OGGI);const g={};ev.forEach(e=>(g[e.d]=g[e.d]||[]).push(e));D.esterni.forEach(x=>{if(x.data>=OGGI)(g[x.data]=g[x.data]||[]).push({est:x,d:x.data,o:x.ora})});
+  const giorni=Object.keys(g).filter(d=>g[d].length>1).sort();const cf=conflitti();
+  return {t:"Incroci",sub:"Le tue squadre, anche di altre società",h:`
+  ${cf.length?`<h2 class="sec">Conflitti di orario</h2><div class="list">${cf.map(([a,b])=>`<div class="row static"><span class="dot d-ko" style="margin-top:0" aria-hidden="true"></span><span class="t"><b>${giorno(a.d)}</b><span>${a.x.cat} alle ${a.o}, ${b.x.cat} alle ${b.o}: meno di due ore di distanza</span></span></div>`).join("")}</div>`:""}
+  <h2 class="sec">Giorni con più impegni</h2>${giorni.map(d=>`<div class="card" style="margin-bottom:10px"><b>${giorno(d)}</b><div class="list" style="margin-top:8px">${g[d].sort((a,b)=>a.o<b.o?-1:1).map(e=>e.est?`<div class="row static"><span class="logo" style="background:#5B3E96" aria-hidden="true">B</span><span class="t"><b>${e.o}, ${esc(e.est.soc)}</b><span>${esc(e.est.cat)}: ${esc(e.est.cosa)}</span></span></div>`:rigaAgenda(e)).join("")}</div></div>`).join("")||'<div class="card muted">Nessun giorno con più impegni.</div>'}
+  <p class="muted small">Gli impegni di altre società compaiono solo a te: ogni società tiene i suoi dati separati.</p>`}};
+V.pause=()=>({t:"Pause e regole",sub:"Calendario degli allenamenti",h:`<h2 class="sec">Pause degli allenamenti</h2><div class="list">${D.pause.map((x,i)=>`<button class="row" data-act="togliPausa" data-i="${i}"><span class="t"><b>${esc(x.n)}</b><span>Dal ${dataLunga(x.da)} al ${dataLunga(x.a)}</span></span><span class="pill p-ne">Togli</span></button>`).join("")||'<div class="row static muted">Nessuna pausa.</div>'}<button class="row" data-act="nuovaPausa"><span class="t"><b>Aggiungi una pausa</b><span>Gli allenamenti si annullano da soli e le famiglie vengono avvisate</span></span>${ico("plus")}</button></div>
+  <h2 class="sec">Regole</h2><div class="list"><label class="tick"><input type="checkbox" data-regola="annullaInGara" ${D.regole.annullaInGara?"checked":""}><b>Annulla l'allenamento nei giorni di partita della stessa categoria</b></label></div>`});
 /* ================= PRIVACY E SICUREZZA ================= */
 V.privacy=()=>{const staff=ruolo()!=="fam";const sez=(t,righe)=>`<h2 class="sec">${t}</h2><div class="card"><ul class="pv">${righe.map(r=>`<li>${r}</li>`).join("")}</ul></div>`;
   return {t:"Privacy e sicurezza",sub:ctx().soc,h:`
@@ -756,15 +800,17 @@ function situazione(a,io){const c=cert(a),r=rateScadute(a);
   return `<div class="tasks">${task(c.c,c.t,a.cert?"Scadenza: "+dataLunga(a.cert)+(c.c!=="ok"?". Consegna il nuovo certificato al dirigente.":""):"Consegna il certificato al dirigente: senza non si può giocare.","")}
   ${task(r?"warn":"ok",r?D.rate[[0,1].find(i=>!a.rate[i])][0]+" da pagare":"Quote in regola",D.rate.map((x,i)=>`${x[0]} (${x[1]} €): ${a.rate[i]?"pagata":"scade il "+x[2]}`).join(", ")+(r?". Paga in segreteria o con bonifico.":""),"",r?bonifico(a,[0,1].find(i=>!a.rate[i])):"")}</div>`}
 function bonifico(a,i){const c=causale(a,i);return `<div class="bon"><div><span class="k">Intestato a</span><b>${esc(D.banca.intest)}</b></div><div><span class="k">IBAN</span><b class="mono">${ibanFmt(D.banca.iban)}</b><button class="btn sm" data-copia="${D.banca.iban}">Copia</button></div><div><span class="k">Causale</span><b>${esc(c)}</b><button class="btn sm" data-copia="${esc(c)}">Copia</button></div><div><span class="k">Importo</span><b>${D.rate[i][1]} €</b></div></div>`}
+function incarichiFam(){const nomi=IDS().flatMap(i=>atleta(i).tutori.map(t=>t.n));const l=D.partite.filter(p=>p.data>=OGGI&&!p.annullata).flatMap(p=>D.INCARICHI.filter(k=>nomi.includes(p.inc[k[0]])).map(k=>[p,k[1]]));
+  return l.length?`<h2 class="sec">I tuoi incarichi</h2><div class="list">${l.map(([p,k])=>`<button class="row" data-go="partita" data-id="${p.id}">${dtile(p.data)}<span class="t"><b>${k}</b><span>${quando(p.data)}, contro ${esc(p.avv)}. Ritrovo alle ${p.rit}</span></span>${CHV}</button>`).join("")}</div>`:""}
 function prossimoFam(cats){const e=agenda(cats).find(x=>x.d>=OGGI&&!x.x.annullato&&!x.x.annullata);if(!e)return'<div class="card muted">Niente in programma.</div>';
   return `<article class="cover hero" style="min-height:150px">${CAMPO}${e.k==="p"?`<div class="muted small">Prossima partita${chiE(e)}</div><p class="when">${quando(e.d)}, ritrovo alle ${e.x.rit}</p><div class="muted">${e.x.casa?"In casa":"In trasferta"} contro ${esc(e.x.avv)}, ${esc(e.x.sede)}</div>`:`<div class="muted small">Prossimo allenamento${chiE(e)}</div><p class="when">${quando(e.d)}, ${e.o}–${e.x.fine}</p><div class="muted">${esc(e.x.pal)}</div>`}</article>`}
 V.home=()=>{const io=ctx().io,sel=SEL().map(atleta),multi=sel.length>1;
   if(multi) return {t:"Home",sub:ctx().soc,h:`${figliBar()}
-  <h2 class="sec">Prossimo impegno</h2>${prossimoFam([...new Set(sel.map(a=>a.cat))])}
+  <h2 class="sec">Prossimo impegno</h2>${prossimoFam([...new Set(sel.map(a=>a.cat))])}${incarichiFam()}
   ${sel.map(a=>`<h2 class="sec grp"><i class="wdot w${IDS().indexOf(a.id)}" aria-hidden="true"></i>${esc(a.n)} <span class="muted">${a.cat}</span></h2>${situazione(a)}`).join("")}`};
   const a=sel[0],nome=primo(a.n),st=statsGiocatore(a.id),ult=giocate(a.cat)[0];
   return {t:io?"Ciao "+nome:a.n,sub:a.cat+", "+ctx().soc,h:`${figliBar()}
-  ${prossimoFam([a.cat])}
+  ${prossimoFam([a.cat])}${incarichiFam()}
   <h2 class="sec">${io?"La tua situazione":"Situazione di "+nome}</h2>${situazione(a)}
   ${ult?`<h2 class="sec">Ultima partita</h2><div class="list"><button class="row" data-go="partita" data-id="${ult.id}"><span class="t"><b>${quando(ult.data)} contro ${esc(ult.avv)}</b><span>${ult.tab[a.id]?(io?"Hai segnato ":nome+" ha segnato ")+ult.tab[a.id][0]+" punti":"Non in campo"}</span></span><span class="pill ${ult.ris[0]>ult.ris[1]?"p-ok":"p-ko"}">${ult.ris[0]}–${ult.ris[1]}</span></button></div>`:""}
   <div class="score"><div><b>${st.pres}%</b><span>presenze</span></div><div><b>${st.n}</b><span>partite</span></div><div><b>${st.pt}</b><span>punti</span></div><div><b>${st.n?f1(st.pt/st.n):"–"}</b><span>media</span></div></div>`}};
@@ -773,13 +819,13 @@ V.stat=()=>{const a=IO(),st=statsGiocatore(a.id),io=ctx().io,u15=a.cat==="Under 
   ${S.sf==="squadra"?(u15?statsHtml(a.id):'<div class="card muted">Le statistiche di squadra dell\''+a.cat+' arrivano quando il dirigente inserisce i tabellini.</div>'):`<div class="score"><div><b>${st.n}</b><span>partite</span></div><div><b>${st.pt}</b><span>punti</span></div><div><b>${st.n?f1(st.pt/st.n):"–"}</b><span>media</span></div><div><b>${st.mx}</b><span>record</span></div></div>
   <div class="score" style="grid-template-columns:repeat(2,1fr)"><div><b>${st.pres}%</b><span>presenze agli allenamenti</span></div><div><b>${st.fa}</b><span>falli in stagione</span></div></div>
   <h2 class="sec">Partita per partita</h2><div class="list">${giocate(a.cat).map(p=>`<button class="row" data-go="partita" data-id="${p.id}"><span class="t"><b>${quando(p.data)} contro ${esc(p.avv)}</b><span>${p.tab[a.id]?p.tab[a.id][0]+" punti, "+p.tab[a.id][1]+" falli":"Non in campo"}</span></span><span class="pill ${p.ris[0]>p.ris[1]?"p-ok":"p-ko"}">${p.ris[0]}–${p.ris[1]}</span></button>`).join("")}</div>`}`}};
-V.avvisi=()=>{const L={cert:"Certificato",pag:"Pagamenti",cal:"Calendario"};return {t:"Avvisi",h:`
-  <div class="list">${D.avvisi.filter(x=>D.prefs[x.k]&&(!x.id||IDS().includes(x.id))).sort((a,b)=>a.d<b.d?1:-1).map(x=>`<div class="av"><span class="dot d-${x.k==="cal"?"tr":x.k==="cert"?"ko":"warn"}" aria-hidden="true"></span><div><div class="k">${L[x.k]}${x.id&&IDS().length>1?" di "+primo(atleta(x.id).n):""}, ${quando(x.d).toLowerCase()}</div>${esc(x.t)}</div></div>`).join("")||'<div class="row static muted">Nessun avviso.</div>'}</div>
-  <p class="muted small">Ricevi avvisi solo per certificato, pagamenti e partite o allenamenti annullati o spostati.${D.emailAvvisi?" Li ricevi anche su "+esc(D.emailAvvisi)+".":" Puoi riceverli anche per email: Profilo, Avvisi via email."}</p>`}};
+V.avvisi=()=>{const L={cert:"Certificato",pag:"Pagamenti",cal:"Calendario",inc:"Incarico"};return {t:"Avvisi",h:`
+  <div class="list">${D.avvisi.filter(x=>D.prefs[x.k]&&(!x.id||IDS().includes(x.id))).sort((a,b)=>a.d<b.d?1:-1).map(x=>`<div class="av"><span class="dot d-${x.k==="cal"||x.k==="inc"?"tr":x.k==="cert"?"ko":"warn"}" aria-hidden="true"></span><div><div class="k">${L[x.k]}${x.id&&IDS().length>1?" di "+primo(atleta(x.id).n):""}, ${quando(x.d).toLowerCase()}</div>${esc(x.t)}</div></div>`).join("")||'<div class="row static muted">Nessun avviso.</div>'}</div>
+  <p class="muted small">Ricevi avvisi solo per certificato, pagamenti, partite o allenamenti annullati o spostati e incarichi alle partite.${D.emailAvvisi?" Li ricevi anche su "+esc(D.emailAvvisi)+".":" Puoi riceverli anche per email: Profilo, Avvisi via email."}</p>`}};
 V.profilo=()=>({t:"Profilo",sub:ctx().nome,h:`<div class="list"><button class="row" data-act="modifica"><span class="t"><b>Nome e contatti</b><span>Accesso con Google</span></span></button></div>
   <h2 class="sec">Impostazioni</h2><div class="list"><button class="row" data-act="abbonati"><span class="t"><b>Calendario sul telefono</b><span>Aggiungi partite e allenamenti a Google Calendar</span></span></button><button class="row" data-act="aspetto"><span class="t"><b>Aspetto</b><span>Tema chiaro o scuro</span></span></button></div>
   <h2 class="sec">Persone collegate</h2><div class="list">${IDS().map(atleta).map(a=>`<div class="row static"><span class="t"><b>${esc(a.n)}</b><span>${[...a.tutori.map(t=>t.r.toLowerCase()+": "+t.n+(t.q?" (quote)":"")),...(a.deleg||[]).map(d=>"delegato: "+d.n)].join(", ")||"Nessuno"}</span></span></div>`).join("")}<button class="row" data-act="delegato"><span class="t"><b>Aggiungi un delegato</b><span>Nonni, chi accompagna: vede solo calendario e convocazioni</span></span>${ico("plus")}</button></div>
-  <h2 class="sec">Avvisi da ricevere</h2><div class="list">${[["cert","Certificato"],["pag","Pagamenti"],["cal","Partite e allenamenti annullati o spostati"]].map(x=>`<label class="tick"><input type="checkbox" data-pref="${x[0]}" ${D.prefs[x[0]]?"checked":""}><b>${x[1]}</b></label>`).join("")}<button class="row" data-act="emailAvvisi"><span class="t"><b>Avvisi via email</b><span>${D.emailAvvisi?esc(D.emailAvvisi):"Non attivi: aggiungi un indirizzo"}</span></span></button></div>
+  <h2 class="sec">Avvisi da ricevere</h2><div class="list">${[["cert","Certificato"],["pag","Pagamenti"],["cal","Partite e allenamenti annullati o spostati"],["inc","Incarichi alle partite (segnapunti, cronometrista)"]].map(x=>`<label class="tick"><input type="checkbox" data-pref="${x[0]}" ${D.prefs[x[0]]?"checked":""}><b>${x[1]}</b></label>`).join("")}<button class="row" data-act="emailAvvisi"><span class="t"><b>Avvisi via email</b><span>${D.emailAvvisi?esc(D.emailAvvisi):"Non attivi: aggiungi un indirizzo"}</span></span></button></div>
   <h2 class="sec">Privacy</h2><div class="list"><button class="row" data-go="privacy"><span class="t"><b>Privacy e sicurezza</b><span>Cosa raccogliamo, chi vede cosa</span></span></button><button class="row" data-go="installa"><span class="t"><b>Installa l'app</b><span>Telefono, tablet o computer</span></span></button><button class="row" data-act="scarica"><span class="t"><b>Scarica i miei dati</b></span></button><button class="row" data-go="segnala"><span class="t"><b>Segnala un problema</b></span></button><button class="row" data-act="elimina"><span class="t"><b style="color:var(--ko)">Elimina account</b></span></button><button class="row" data-act="esci"><span class="t"><b>Esci</b></span></button></div>`});
 function passi(c){const l=rosa(c),np=D.partite.filter(p=>p.cat===c).length+D.allen.filter(x=>x.cat===c).length,pal=D.palestre.filter(x=>x[3]===c).length,fam=l.filter(a=>a.gen).length,st=(D.staff[c]||[]).length;
   return [["rosa","Rosa dei ragazzi",l.length,l.length?l.length+" ragazzi":"Nessun ragazzo: aggiungili o importa un foglio"],
@@ -805,6 +851,9 @@ function sheetHtml(){const s=S.sheet;if(!s)return"";let h="";
   <label class="f">Colore della copertina</label><div class="sw">${COLORI.map(x=>`<button data-col="${x}" aria-label="Colore ${x}" aria-pressed="${x===s.col}" style="background:${x}"></button>`).join("")}</div>
   <p class="err" id="cnerr" hidden>Scegli un nome che non c'è già.</p><div class="btns"><button class="btn" data-close="1">Annulla</button><button class="btn pri" data-act="salvaCat">${s.nuova?"Crea categoria":"Salva"}</button></div>`}
   if(s.k==="staff"){const c=S.scat;h=`<h2>Staff ${c}</h2><div class="list">${(D.staff[c]||[]).map((x,i)=>`<div class="row static"><span class="t"><b>${esc(x)}</b></span><button class="btn sm" data-act="togliStaff" data-i="${i}">Togli</button></div>`).join("")||'<div class="row static muted">Nessuno.</div>'}</div><label class="f" for="stn">Invita qualcuno</label><input class="f" id="stn" placeholder="Nome e ruolo, per esempio Luca B., assistente"><div class="btns"><button class="btn pri wide" data-act="invitaStaffCat">Manda codice invito</button></div>`}
+  if(s.k==="gcal")h=`<h2>Google Calendar</h2><p class="muted" style="margin-top:0">Scegli quali squadre mandare nel tuo Google Calendar. Si aggiornano da sole quando cambia qualcosa.</p><div class="list">${(ctx().cats||[]).map(c=>`<label class="tick"><input type="checkbox" data-gcal="${c}" ${D.gcal[c]?"checked":""}><b>${c}</b></label>`).join("")}</div><div class="btns"><button class="btn pri wide" data-close="1">Fatto</button></div>`;
+  if(s.k==="promemoria")h=`<h2>Promemoria delle gare</h2><label class="f" for="pmo">Per organizzare la trasferta</label><select class="f" id="pmo">${[7,10,15].map(n=>`<option value="${n}" ${D.promemoria.org===n?"selected":""}>${n} giorni prima</option>`).join("")}</select><label class="f" for="pmv">A ridosso della gara</label><select class="f" id="pmv">${["il giorno prima","3 ore prima","nessuno"].map(n=>`<option ${D.promemoria.vicino===n?"selected":""}>${n}</option>`).join("")}</select><p class="muted small">Solo per lo staff. Le famiglie ricevono solo gli avvisi che hanno scelto.</p><div class="btns"><button class="btn pri wide" data-act="salvaPromemoria">Salva</button></div>`;
+  if(s.k==="incarico"){const p=partita(s.id),nomi=[...tutoriCat(p.cat),...(D.staff[p.cat]||[]).map(x=>x.split(",")[0])];h=`<h2>${D.INCARICHI.find(k=>k[0]===s.key)[1]}</h2><p class="muted" style="margin-top:0">${quando(p.data)} contro ${esc(p.avv)}. Chi scegli riceve un avviso.</p><div class="list">${[...new Set(nomi)].map(n=>{const altro=D.INCARICHI.find(k=>k[0]!==s.key&&p.inc[k[0]]===n);return altro?`<div class="row static" style="opacity:.55"><span class="t"><b>${esc(n)}</b><span>Già ${altro[1].toLowerCase()} in questa partita</span></span></div>`:`<button class="row" data-act="assegna" data-n="${esc(n)}"><span class="t"><b>${esc(n)}</b></span>${p.inc[s.key]===n?'<span class="pill p-ok">Scelto</span>':""}</button>`}).join("")}${p.inc[s.key]?`<button class="row" data-act="assegna" data-n=""><span class="t"><b style="color:var(--ko)">Togli l'incarico</b></span></button>`:""}</div>`}
   if(s.k==="notifiche")h=`<h2>Da fare</h2>${daFare().length?`<div class="ntf">${daFareHtml()}</div>`:'<p class="muted">Niente da fare. Ottimo lavoro.</p>'}`;
   if(s.k==="giorno"){const es=agenda(ruolo()==="fam"?[...new Set(SEL().map(i=>atleta(i).cat))]:["Under 15"]).filter(e=>e.d===s.d);h=`<h2>${giorno(s.d)}</h2><div class="list">${es.map(e=>rigaAgenda(e,ruolo()==="fam")).join("")||'<div class="row static muted">Niente in programma.</div>'}</div>${ruolo()==="fam"?"":`<div class="btns"><button class="btn" data-act="aggiungi">Aggiungi in questo giorno</button></div>`}`}
   if(s.k==="aspetto"){const t=document.documentElement.getAttribute("data-tema")||"auto";h=`<h2>Aspetto</h2><div class="seg3">${[["auto","Automatico"],["chiaro","Chiaro"],["scuro","Scuro"]].map(x=>`<button data-temaset="${x[0]}" aria-pressed="${t===x[0]}">${x[1]}</button>`).join("")}</div><p class="muted small">Automatico segue l'impostazione del telefono.</p>`}
@@ -832,7 +881,7 @@ function onbHtml(){const o=S.onb,c=o.ctx!=null?D.contesti[o.ctx]:null,fam=c&&c.t
     <label class="f" for="o3">${c.io?"Il tuo nome":"Nome di tuo figlio"}</label><input class="f" id="o3" value="${c.io?"Marco B.":"Luca R."}">${c.io?"":`<label class="f" for="o4">Sei</label><select class="f" id="o4"><option>Genitore</option><option>Tutore legale</option></select><button class="lnk" data-act="altroFiglio">${ico("plus")}Aggiungi un altro figlio</button>`}
     <div class="btns"><button class="btn pri wide" data-onb="invia">Invia richiesta</button></div>`;
   if(o.s===2&&fam&&o.inviata)h=`<h1>Richiesta inviata</h1><p class="lead">Abbiamo scritto al dirigente dell'Under 15. Ricevi un'email appena ti accetta.</p><div class="card allok"><b>Nella demo è già accettata</b><span class="muted">Nella versione vera aspetti la conferma.</span></div><div class="btns"><button class="btn pri wide" data-onb="avanti">Continua</button></div>`;
-  if(o.s===3){const v=fam?[["cert","Certificato mancante o in scadenza"],["pag","Rate da pagare"],["cal","Partite e allenamenti annullati o spostati"]]:[["req","Nuove richieste di accesso"],["cert","Certificati in scadenza della squadra"],["ris","Promemoria per il risultato dopo la partita"]];const pr=fam?D.prefs:S.sprefs;
+  if(o.s===3){const v=fam?[["cert","Certificato mancante o in scadenza"],["pag","Rate da pagare"],["cal","Partite e allenamenti annullati o spostati"],["inc","Incarichi alle partite"]]:[["req","Nuove richieste di accesso"],["cert","Certificati in scadenza della squadra"],["ris","Promemoria per il risultato dopo la partita"]];const pr=fam?D.prefs:S.sprefs;
     h=`<h1>Avvisi</h1><p class="lead">Scegli cosa vuoi ricevere. Puoi cambiarlo dopo nelle impostazioni.</p><div class="list">${v.map(x=>`<label class="tick"><input type="checkbox" data-${fam?"pref":"spref"}="${x[0]}" ${pr[x[0]]?"checked":""}><b>${x[1]}</b></label>`).join("")}</div>
     <label class="f" for="emA">Ricevili anche per email (facoltativo)</label><input class="f" id="emA" type="email" placeholder="nome@esempio.it" value="${esc(D.emailAvvisi)}" data-emailavv="1"><p class="muted small">Gli avvisi li trovi sempre nell'app. Le notifiche sul telefono arriveranno con una prossima versione.</p><div class="btns"><button class="btn pri wide" data-onb="avanti">Avanti</button></div>`}
   if(o.s===4){const t=document.documentElement.getAttribute("data-tema")||"auto";h=`<h1>Aspetto</h1><p class="lead">Scegli il tema. Automatico segue il telefono.</p><div class="seg3">${[["auto","Automatico"],["chiaro","Chiaro"],["scuro","Scuro"]].map(x=>`<button data-temaset="${x[0]}" aria-pressed="${t===x[0]}">${x[1]}</button>`).join("")}</div>
@@ -900,9 +949,10 @@ const A={
     p.parz=q.map(x=>[+x[0],+x[1]]);p.ris=[p.parz.reduce((s,x)=>s+x[0],0),p.parz.reduce((s,x)=>s+x[1],0)];const t={};document.querySelectorAll("[data-tp]").forEach(x=>{const f=document.querySelector(`[data-tf="${x.dataset.tp}"]`).value;if(x.value!==""||f!=="")t[x.dataset.tp]=[+x.value||0,+f||0]});p.tab=t;log("Risultato contro "+p.avv+" salvato");caricamento("Aggiorno le statistiche",900,null,true);S.stack.pop();if(!S.stack.length||S.stack[S.stack.length-1].v!=="partita")S.stack.push({v:"partita",p:{id:p.id}});toast("Risultato salvato: statistiche aggiornate")},
   referto:()=>toast("In sviluppo: dalla foto o dal PDF l'app propone punti e falli, tu confermi"),
   pdf:()=>toast("Nella versione vera si crea il PDF"),
-  aggiungi:()=>sheet({k:"azioni",titolo:"Aggiungi",voci:[["Partita",'data-act="nuovo"'],["Allenamento",'data-act="nuovo"'],["Importa calendario federale (PDF o foto)",'data-act="nuovo"']]}),
+  aggiungi:()=>sheet({k:"azioni",titolo:"Aggiungi",voci:[["Partita",'data-act="nuovo"'],["Allenamento",'data-act="nuovo"'],["Importa o aggiorna il calendario federale",'data-act="importaCal"'],["Messaggio della settimana per WhatsApp",'data-act="msgSettimana"']]}),
+  msgSettimana:()=>{const fine=iso(new Date(new Date(OGGI+"T12:00").getTime()+7*864e5));const l=agenda(mieCats()).filter(e=>e.d>=OGGI&&e.d<=fine);sheet({k:"msg",titolo:"Messaggio della settimana",testo:"🏀 Questa settimana ("+mieCats().join(", ")+"):\n"+l.map(e=>"• "+giorno(e.d)+", "+e.o+": "+(e.k==="p"?(e.x.annullata?"ANNULLATA ":"")+"partita "+(e.x.casa?"in casa":"in trasferta")+" contro "+e.x.avv+(e.x.rit?" (ritrovo "+e.x.rit+")":""):(e.x.annullato?"allenamento ANNULLATO":"allenamento, "+e.x.pal))).join("\n")})},
   nuovo:()=>toast("Si apre un modulo breve: giorno, ora, dove"),
-  abbonati:()=>toast("Partite e allenamenti compaiono in Google Calendar e si aggiornano da soli"),
+  abbonati:()=>ruolo()==="fam"?toast("Partite e allenamenti compaiono in Google Calendar e si aggiornano da soli"):sheet({k:"gcal"}),
   salvaPres:b=>{const s=seduta(b.dataset.id);s.pres={};document.querySelectorAll("[data-pres]").forEach(x=>s.pres[x.dataset.pres]=x.checked);log("Presenze salvate");back();toast("Presenze salvate")},
   aggEs:b=>sheet({k:"esercizio",s:b.dataset.id}),
   nuovoGioc:()=>toast("Si apre un modulo breve: nome, maglia, categoria"),
@@ -920,6 +970,16 @@ const A={
   elimina:()=>{pending=()=>toast("Nella demo l'account non viene eliminato");sheet({k:"conferma",titolo:"Eliminare l'account?",testo:"Perdi l'accesso all'app. I dati del ragazzo restano alla società secondo le regole sulla privacy.",ok:"Elimina account",scrivi:"elimina"})},
   installa:()=>{const p=window.__bip;if(!p)return;p.prompt();p.userChoice.finally(()=>{window.__bip=null;render()});return false},
   notifiche:()=>sheet({k:"notifiche"}),
+  ritrovo:b=>{const p=partita(b.dataset.id);pending=()=>{const v=(($("#cfm")||{}).value||"").trim();if(!v)return;const [o,...l]=v.split(",");if(/^\d{1,2}[:.]\d{2}$/.test(o.trim()))p.rit=o.trim().replace(".",":");if(l.length)p.sede=l.join(",").trim();log("Ritrovo cambiato");toast("Ritrovo salvato")};sheet({k:"conferma",titolo:"Ritrovo",testo:"Orario e luogo. Compaiono nella scheda, nei promemoria e nei messaggi per WhatsApp.",campo:"Orario e luogo",ph:p.rit+", "+p.sede,ok:"Salva"})},
+  incarico:b=>sheet({k:"incarico",id:b.dataset.id,key:b.dataset.k}),
+  assegna:b=>{const sh=S.sheet,p=partita(sh.id),n=b.dataset.n,nome=D.INCARICHI.find(k=>k[0]===sh.key)[1];if(n){p.inc[sh.key]=n;const a=rosa(p.cat).find(a=>a.tutori.some(t=>t.n===n));if(a)avvisaId("inc",a.id,`${giorno(p.data)} sei ${nome.toLowerCase()} alla partita contro ${p.avv}. Ritrovo alle ${p.rit}.`);log(n+": "+nome.toLowerCase()+" contro "+p.avv);toast("Avviso inviato a "+n)}else{delete p.inc[sh.key];toast("Incarico tolto")}S.sheet=null},
+  fotoReferto:b=>{partita(b.dataset.id).referto=true;log("Foto del referto caricata");toast("Foto del referto caricata")},
+  salvaPromemoria:()=>{D.promemoria={org:+$("#pmo").value,vicino:$("#pmv").value};S.sheet=null;toast("Promemoria salvati")},
+  nuovaPausa:()=>{pending=()=>{const v=(($("#cfm")||{}).value||"").trim();if(!v)return;D.pause.push({n:v,da:"2027-04-01",a:"2027-04-07"});log("Pausa "+v+" aggiunta");toast("Pausa aggiunta: avviso inviato alle famiglie")};sheet({k:"conferma",titolo:"Nuova pausa",testo:"Nella versione vera scegli le date dal calendario. Gli allenamenti in quei giorni si annullano da soli.",campo:"Nome",ph:"Vacanze di Pasqua",ok:"Aggiungi"})},
+  togliPausa:b=>{const x=D.pause.splice(+b.dataset.i,1)[0];log("Pausa "+x.n+" tolta");toast("Pausa tolta: gli allenamenti tornano in calendario")},
+  casa:b=>{const c=b.dataset.c;pending=()=>{const v=(($("#cfm")||{}).value||"").trim();D.regole.casa[c]=v;toast("Palestra di casa salvata")};sheet({k:"conferma",titolo:"Palestra di casa "+c,testo:"Vale per le gare in casa che nel calendario federale non hanno la sede. Per una singola gara usa il Ritrovo.",campo:"Palestra",ph:D.regole.casa[c]||"Palestra comunale",ok:"Salva"})},
+  vincolo:()=>{pending=()=>{D.regole.vincolo=(($("#cfm")||{}).value||"").trim();toast("Vincolo salvato")};sheet({k:"conferma",titolo:"Vincolo",testo:"Una regola da controllare quando arriva il calendario. L'app ti avvisa se non è rispettata.",campo:"Regola",ph:D.regole.vincolo,ok:"Salva"})},
+  promemoria:()=>sheet({k:"promemoria"}),
   salvaBanca:()=>{const iban=$("#bn").value;if(!ibanOk(iban)){$("#bnerr").hidden=false;return false}Object.assign(D.banca,{intest:$("#bi").value.trim(),iban:iban.replace(/\s/g,"").toUpperCase(),banca:$("#bb").value.trim(),causale:$("#bc").value.trim()||"{rata} – {ragazzo}",agg:OGGI});log("Dati bancari aggiornati");toast("Salvati: le famiglie vedono i nuovi dati")},
   altroFiglio:()=>toast("Nella versione vera aggiungi nome e categoria: ogni figlio va al suo dirigente"),
   delegato:()=>{pending=()=>{const v=($("#cfm")||{}).value||"Nonna Maria";const a=IO();a.deleg=a.deleg||[];a.deleg.push({n:v,r:"Delegato"});toast("Invito mandato a "+v+": vede solo calendario e convocazioni")};sheet({k:"conferma",titolo:"Aggiungi un delegato per "+primo(IO().n),testo:"Nonni o chi accompagna i ragazzi. Vedono solo calendario e convocazioni: niente quote, niente certificati. Puoi toglierli quando vuoi.",campo:"Nome e email",ph:"Nonna Maria, maria@esempio.it",ok:"Manda invito"})},
@@ -932,9 +992,9 @@ const A={
     if(k==="pal"){go("palestre");return false}
     if(k==="fam")return sheet({k:"msg",titolo:"Invito per le famiglie "+c,testo:"Ciao! La squadra "+c+" usa un'app per calendario, risultati e avvisi. Entra da questo link e chiedi l'accesso: https://esempio.app/"+sigla(c).toLowerCase()+" . Il dirigente ti collegherà a tuo figlio."});
     if(k==="staff")return sheet({k:"staff"});
-    if(k==="cal")return sheet({k:"azioni",titolo:"Calendario "+c,voci:[["Importa il calendario federale (PDF o foto)",'data-act="importaCal"'],["Aggiungi una partita",'data-act="nuovo"'],["Aggiungi un allenamento",'data-act="nuovo"'],["Apri il calendario",'data-tab="calendario"']]})},
+    if(k==="cal")return sheet({k:"azioni",titolo:"Calendario "+c,voci:[["Importa il calendario federale (PDF o foto)",'data-act="importaCal"'],["Aggiungi una partita",'data-act="nuovo"'],["Aggiungi un allenamento",'data-act="nuovo"'],["Pause e regole degli allenamenti",'data-go="pause"'],["Apri il calendario",'data-tab="calendario"']]})},
   importaRosa:()=>toast("Scegli un foglio con nome, cognome, anno e maglia: l'app ti fa controllare prima di salvare"),
-  importaCal:()=>toast("L'app legge le partite dal file e te le fa controllare prima di salvarle"),
+  importaCal:()=>toast("L'app legge il calendario e ti mostra le differenze (nuove gare, orari cambiati) prima di salvare"),
   nuovaCat:()=>sheet({k:"cat",nuova:true,nome:"",col:COLORI.find(x=>!Object.values(COL_CAT).includes(x))||COLORI[0]}),
   rinominaCat:()=>sheet({k:"cat",nuova:false,nome:S.scat,col:COL_CAT[S.scat]||COLORI[0]}),
   salvaCat:()=>{const sh=S.sheet,sel=$("#cn").value,nome=(sel==="altro"?$("#cn2").value:($("#cn2").value.trim()||sel)).trim();const staffCtx=D.contesti.filter(x=>x.cats);
@@ -951,7 +1011,7 @@ const A={
 };
 
 document.addEventListener("click",e=>{
-  const el=e.target.closest("[data-tab],[data-go],[data-act],[data-back],[data-filtro],[data-sqf],[data-sf],[data-ctx],[data-addes],[data-close],[data-onb],[data-scegli],[data-temaset],[data-mese],[data-vedi],[data-giorno],[data-figlio],[data-apri],[data-copia],[data-scat],[data-col]");
+  const el=e.target.closest("[data-tab],[data-go],[data-act],[data-back],[data-filtro],[data-sqf],[data-sf],[data-ctx],[data-addes],[data-close],[data-onb],[data-scegli],[data-temaset],[data-mese],[data-vedi],[data-giorno],[data-figlio],[data-apri],[data-copia],[data-scat],[data-col],[data-mia]");
   if(!el)return;const d=el.dataset;
   if(el.classList.contains("veil")){if(e.target===el){S.sheet=null;render()}return}
   if(d.close&&!d.go&&!d.tab&&!d.act){S.sheet=null;render();return}
@@ -960,6 +1020,7 @@ document.addEventListener("click",e=>{
   if(d.scegli!==undefined){S.onb.ctx=+d.scegli;S.onb.inviata=false;S.onb.s=2;render();return}
   if(d.temaset){const r=document.documentElement;if(d.temaset==="auto")r.removeAttribute("data-tema");else r.setAttribute("data-tema",d.temaset);render();return}
   if(d.mese){const [y,m]=S.mese.split("-").map(Number);S.mese=iso(new Date(y,m-1+(+d.mese),1)).slice(0,7);S.calDir=+d.mese>0?"vai-dx":"vai-sx";render();return}
+  if(d.mia){const m=mieCats();S.mie=m.includes(d.mia)?(m.length>1?m.filter(x=>x!==d.mia):m):[...m,d.mia];render();return}
   if(d.scat){S.scat=d.scat;render();return}
   if(d.col){S.sheet.col=d.col;const cn=$("#cn")&&$("#cn").value,cn2=$("#cn2")&&$("#cn2").value;render();if(cn)$("#cn").value=cn;if(cn2!=null)$("#cn2").value=cn2;return}
   if(d.apri){const k=d.apri;S.open[k]=!(k in S.open?S.open[k]:d.def==="true");render();return}
@@ -977,7 +1038,7 @@ document.addEventListener("click",e=>{
   if(d.addes!==undefined){seduta(S.sheet.s).es.push(D.archivio[+d.addes]);S.sheet=null;toast("Esercizio aggiunto");render();return}
   if(d.act&&A[d.act]){const r=A[d.act](el);if(r!==false)render()}
 });
-document.addEventListener("change",e=>{const t=e.target;if(t.dataset.pref){D.prefs[t.dataset.pref]=t.checked;if(!S.onb){toast("Preferenze salvate");render()}}if(t.dataset.spref)S.sprefs[t.dataset.spref]=t.checked;if(t.dataset.emailavv)D.emailAvvisi=t.value.trim()});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.pref){D.prefs[t.dataset.pref]=t.checked;if(!S.onb){toast("Preferenze salvate");render()}}if(t.dataset.spref)S.sprefs[t.dataset.spref]=t.checked;if(t.dataset.borsa){partita(t.dataset.borsa).borsa[t.dataset.i]=t.checked;render()}if(t.dataset.gcal){D.gcal[t.dataset.gcal]=t.checked;toast(t.checked?t.dataset.gcal+" in Google Calendar":t.dataset.gcal+" tolta da Google Calendar");render()}if(t.dataset.regola){D.regole[t.dataset.regola]=t.checked;toast("Regola salvata");render()}if(t.dataset.emailavv)D.emailAvvisi=t.value.trim()});
 document.addEventListener("input",e=>{if(e.target.matches("[data-tp],[data-tf],[data-qa]"))controllo();const m={sg:"sgerr",cf:"cferr",bn:"bnerr"};const er=m[e.target.id]&&document.getElementById(m[e.target.id]);if(er)er.hidden=true;if(e.target.matches("[data-qa],[data-qb]")){const r=document.getElementById("rerr");if(r)r.hidden=true}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.sheet){S.sheet=null;render()}});
 let ultimoY=0;window.addEventListener("scroll",()=>{const n=document.querySelector("nav.tabs");if(!n)return;const y=scrollY;if(y>ultimoY+6&&y>80)n.classList.add("ridotta");else if(y<ultimoY-6)n.classList.remove("ridotta");ultimoY=y},{passive:true});

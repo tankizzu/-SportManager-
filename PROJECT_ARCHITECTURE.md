@@ -31,6 +31,7 @@ Utenti: presidenza, segreteria, dirigenti, allenatori, altre figure, genitori, a
 | 2026-12-02 | Collegamenti persona ↔ ragazzo molti-a-molti: genitore, tutore legale, delegato, sé stesso. Genitori e tutori approvati dal dirigente o dai gestori; i delegati li aggiunge il genitore in autonomia (vedono solo calendario e convocazioni) |
 | 2026-12-02 | Accesso alternativo a Google: codice di 6 cifre via email (Apps Script, gratuito). Avvisi via email facoltativi a un indirizzo scelto dalla persona |
 | 2026-12-02 | Dati a tre livelli: Drive per ciò che si condivide; file sensibili e archivio solo sul computer della società; a fine stagione archivio locale e Drive svuotato |
+| 2026-12-02 | IBAN e dati bancari inseriti da dirigente/segreteria nelle impostazioni; le famiglie li vedono accanto alle rate. Ogni modifica registrata e notificata al presidente (contro le truffe da cambio IBAN) |
 | 2026-12-02 | Statistiche squadra e giocatore sul modello di "Calendari Basket 2026/27" (vinte–perse, medie, forma, quarti, marcatori, tabella giocatori) |
 
 ## 3. Architettura proposta (versione Google)

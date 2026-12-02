@@ -1,5 +1,14 @@
 # CHANGELOG – Gestione Società (nome provvisorio)
 
+## [0.8.0-demo] – 2026-12-02
+### Aggiunto
+- Dati bancari nelle impostazioni di dirigente e segreteria: intestatario, IBAN (con controllo di validità), banca, causale con {rata}, {ragazzo}, {categoria}. Modifica nel registro, email al presidente.
+- Per le famiglie, accanto a ogni rata da pagare: intestatario, IBAN, causale già compilata, importo, pulsanti "Copia".
+### Modificato
+- Calendario: "In arrivo" e "Partite giocate" (prima "Già fatti", ora solo partite) diventano sezioni che si aprono e chiudono.
+- Squadra: categorie come riquadri quadrati affiancati (2 su telefono, 3 su tablet, 4 su computer) con i numeri del semaforo.
+- Categoria: "Non possono giocare", "Da controllare", "A posto" si aprono e chiudono (aperta di partenza solo "Non possono giocare").
+
 ## [0.7.0-demo] – 2026-12-02
 ### Aggiunto
 - Genitori con più figli: selettore Tutti / nome del figlio in Home, Calendario e Statistiche; calendario unico con il nome del figlio su ogni impegno; avvisi con il nome del figlio. Dati finti: Luca (Under 15) e Nicolò (Under 13), eventi Under 13.

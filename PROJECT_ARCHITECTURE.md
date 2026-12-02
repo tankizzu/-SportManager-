@@ -27,6 +27,7 @@ Utenti: presidenza, segreteria, dirigenti, allenatori, altre figure, genitori, a
 | 2026-12-02 | **Solo i dirigenti (e la segreteria) caricano file e modificano dati.** Genitori e atleti in sola lettura |
 | 2026-12-02 | Accesso famiglie: entrano col proprio Google, chiedono l'accesso, email al dirigente della categoria che accetta e collega (genitore → figlio, atleta ≥14 → sé stesso) |
 | 2026-12-02 | Avvisi automatici alle famiglie solo per: certificato mancante/in scadenza, rate, partite o allenamenti annullati o spostati. Inviati a tutti nello stesso momento |
+| 2026-12-02 | All'apertura: accesso con Google e configurazione guidata. Staff con codice invito; famiglie con richiesta al dirigente |
 | 2026-12-02 | Statistiche squadra e giocatore sul modello di "Calendari Basket 2026/27" (vinte–perse, medie, forma, quarti, marcatori, tabella giocatori) |
 
 ## 3. Architettura proposta (versione Google)
@@ -65,7 +66,8 @@ Dati minimi: niente documenti d'identità, indirizzi, diagnosi, referti medici, 
 Presidente/vice: tutto · Segreteria: iscrizioni, quote, documenti, carica certificati · Dirigente e allenatore: la propria categoria, accetta le richieste d'accesso, carica certificati, annulla/sposta, risultati · Genitore: sola lettura sul figlio · Atleta (≥14): sola lettura su sé stesso. Nel tabellino le famiglie vedono gli altri ragazzi solo col numero di maglia.
 
 ## 7. Navigazione (prototipo v3, 2026-12-02)
-- Staff: Oggi · Calendario · Squadra · Altro. "Oggi" del dirigente include le richieste di accesso; partita con Altre azioni (sposta/annulla = avviso automatico a tutte le famiglie).
+- Apertura: Accesso → Chi sei → Codice invito / Richiesta di accesso → Avvisi → Aspetto → Pronto.
+- Staff: Oggi (sezioni: prossimo impegno, da fare, settimana, squadra, ultima partita) · Calendario (mese + In arrivo / Già fatti, pulsante +) · Squadra (categorie → ragazzi per stato) · Altro (strumenti + Impostazioni). Campanella "Da fare" in alto. Sposta/annulla = avviso automatico a tutte le famiglie.
 - Famiglia e atleta (sola lettura): Home (prossimo impegno, certificato, rate, ultima partita) · Calendario (con annullati barrati) · Statistiche (mie / squadra) · Avvisi. Profilo dall'icona in alto con scelta degli avvisi.
 - Partita giocata: risultato, parziali per quarto, grafico andamento, tabellino.
 - Regole: un solo pulsante principale per schermata; semaforo verde/giallo/rosso.

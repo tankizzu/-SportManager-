@@ -1,5 +1,20 @@
 # CHANGELOG – Gestione Società (nome provvisorio)
 
+## [0.6.0-demo] – 2026-12-02
+### Aggiunto
+- Schermata di accesso all'apertura ("Continua con Google", sintesi privacy) e prima configurazione guidata in 5 passi: chi sei, codice invito (staff) o richiesta di accesso (famiglie), avvisi, aspetto, "tutto pronto" con i primi passi.
+- Campanella "Da fare" in alto per lo staff: tutte le cose ancora da fare in una finestra a comparsa.
+- Calendario mensile come in Calendari Basket (pallini per partite e allenamenti, annullati vuoti in rosso, tocco sul giorno = impegni del giorno), sotto "In arrivo" e "Già fatti".
+- Pulsante tondo "+" (calendario e categoria) al posto di "Aggiungi".
+- Squadra divisa per categorie; nella categoria i ragazzi sono raggruppati in "Non possono giocare", "Da controllare", "A posto".
+- "Prepara la squadra" (dirigente): lista dei passi per partire.
+- Impostazioni: "Calendario sul telefono", "Aspetto" (automatico, chiaro, scuro), "Esci".
+- Dati finti per Under 13 e Under 12.
+### Modificato
+- "Oggi" alleggerita in sezioni: prossimo impegno, da fare (una riga), questa settimana, la tua squadra, ultima partita. La segreteria vede da fare e categorie.
+- Tolti i filtri a pulsanti in Squadra e Calendario: in calendario la legenda Partite/Allenamenti accende e spegne i pallini.
+- Il tema si cambia da Impostazioni, non più dall'intestazione.
+
 ## [0.5.0-demo] – 2026-12-02
 ### Aggiunto
 - Versione per tablet e computer: da 720 px la barra in basso diventa una barra laterale; da 1100 px barra laterale con nomi e titolo, contenuto più largo. Le schede "da fare" si affiancano su 2 colonne (tablet) o 3 (computer). I fogli in basso diventano finestre al centro.

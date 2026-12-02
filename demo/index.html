@@ -853,8 +853,27 @@ const ONB={google:()=>{caricamento("Accesso in corso",900,()=>{S.onb.s=1;S.onb.m
 
 /* ================= DISEGNO ================= */
 const toastHtml=()=>S.toast?`<div class="toast" role="status">${/salvat|inviat|aggiunt|copiat|accettat|caricat/i.test(S.toast)?'<svg viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>':""}${esc(S.toast)}</div>`:"";
+/* ===== Indietro: gesto del telefono, tasto Indietro, pulsante dell'app =====
+   Ogni livello aperto (schermata, finestra, scheda diversa da quella iniziale, passo della configurazione)
+   corrisponde a una voce nella cronologia. Il gesto "indietro" chiude un livello alla volta;
+   dalla schermata iniziale il gesto esce dall'app come al solito. */
+let hDepth=0,hIgnora=0;
+function livello(){const sh=S.sheet?1:0;if(S.onb)return S.onb.s+(S.onb.mail?1:0)+sh;return sh+S.stack.length+(S.tab!==tabs()[0][0]?1:0)}
+function syncHist(){const d=livello();if(d>hDepth){for(let i=hDepth;i<d;i++)history.pushState({liv:i+1},"");hDepth=d}else if(d<hDepth){hIgnora++;history.go(d-hDepth);hDepth=d}}
+function unPasso(){if(S.sheet){S.sheet=null;return}
+  if(S.onb){if(S.onb.mail){S.onb.mail=0;return}if(S.onb.s>0)S.onb.s--;return}
+  if(S.stack.length){S.stack.pop();S.anim="in-sx";return}
+  if(S.tab!==tabs()[0][0]){S.tab=tabs()[0][0];S.anim="in-sx"}}
+window.addEventListener("popstate",e=>{if(hIgnora){hIgnora--;return}const voluto=(e.state&&e.state.liv)||0;let g=0;while(livello()>voluto&&g++<20)unPasso();hDepth=livello();render()});
+/* iPhone con l'app installata: iOS non ha il gesto indietro, lo aggiungiamo dal bordo sinistro */
+(function(){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches);if(!ios)return;
+  let x0=null,y0=0,dx=0,el=null;
+  addEventListener("touchstart",e=>{const t=e.touches[0];if(t.clientX>24||livello()===0){x0=null;return}x0=t.clientX;y0=t.clientY;dx=0;el=document.querySelector(S.sheet?".sheet":S.onb?"main.onb":"main")},{passive:true});
+  addEventListener("touchmove",e=>{if(x0==null||!el)return;const t=e.touches[0];dx=Math.max(0,t.clientX-x0);if(Math.abs(t.clientY-y0)>dx&&dx<10){x0=null;return}el.style.transition="none";el.style.transform=S.sheet?`translateY(${dx}px)`:`translateX(${dx}px)`;el.style.boxShadow="-12px 0 24px rgba(0,0,0,.12)"},{passive:true});
+  addEventListener("touchend",()=>{if(x0==null||!el)return;const fatto=dx>innerWidth*.28;el.style.transition="transform .22s ease-out";el.style.transform=fatto?(S.sheet?"translateY(100%)":"translateX(100%)"):"none";const e2=el;setTimeout(()=>{e2.style.transform="";e2.style.transition="";e2.style.boxShadow="";if(fatto)history.back()},fatto?200:230);x0=null},{passive:true});
+})();
 function render(){
-  if(S.onb){$("#app").className="app onb-wrap";$("#app").innerHTML=onbHtml();return}
+  if(S.onb){$("#app").className="app onb-wrap";$("#app").innerHTML=onbHtml();syncHist();return}
   const fam=ruolo()==="fam";const T=tabs();if(!T.some(t=>t[0]===S.tab)){S.tab=T[0][0];S.stack=[]}
   const top=S.stack[S.stack.length-1];const view=top?V[top.v](top.p):V[S.tab]();
   const nf=fam?D.avvisi.filter(x=>x.d>=OGGI&&D.prefs[x.k]&&(!x.id||IDS().includes(x.id))).length:daFare().length;
@@ -867,6 +886,7 @@ function render(){
   ${sheetHtml()}${toastHtml()}`;
   S.anim=null;S.ultimoNf=nf;S.navVista=true;
   const c=document.getElementById("chk");if(c)controllo();
+  syncHist();
 }
 function controllo(){const c=document.getElementById("chk");if(!c)return;let pt=0,fa=0;document.querySelectorAll("[data-tp]").forEach(x=>{pt+=+x.value||0;const f=document.querySelector(`[data-tf="${x.dataset.tp}"]`);fa+=+f.value||0});
   let noi=0;document.querySelectorAll("[data-qa]").forEach(x=>noi+=+x.value||0);c.textContent=`Totale tabellino: ${pt} punti, ${fa} falli.`+(noi&&pt!==noi?` Attenzione: il punteggio dei quarti dice ${noi}.`:"")}

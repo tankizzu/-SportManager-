@@ -1,5 +1,10 @@
 # CHANGELOG – Gestione Società (nome provvisorio)
 
+## [0.10.1-demo] – 2026-12-02
+### Corretto
+- Gesto "indietro" del telefono (e tasto Indietro di Android e del browser): chiude un livello alla volta dentro l'app (finestra aperta → schermata precedente → scheda iniziale "Oggi"/"Home"); solo dalla schermata iniziale chiude l'app. Funziona anche nei passi della configurazione iniziale; dopo l'accesso il gesto non riporta alla configurazione.
+- iPhone con app installata: iOS non ha il gesto indietro nelle app installate dal browser, quindi l'app ne aggiunge uno trascinando dal bordo sinistro (la schermata segue il dito).
+
 ## [0.10.0-demo] – 2026-12-02
 ### Modificato
 - "Prepara la squadra" diventa "Prepara le squadre" (dirigente e segreteria), modificabile in ogni momento:

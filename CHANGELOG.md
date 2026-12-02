@@ -1,0 +1,73 @@
+# CHANGELOG – Gestione Società (nome provvisorio)
+
+## [0.4.0-demo] – 2026-12-02
+### Aggiunto
+- Pagina "Privacy e sicurezza" (da Altro per lo staff, dal Profilo per le famiglie): cosa raccogliamo, chi vede cosa, protezioni, conservazione, diritti; per lo staff la lista "Prima di usarla davvero" (DPIA, informativa, incarichi, verifica in due passaggi, tempi di conservazione).
+- Pagina "Installa sul telefono" con i passi per iPhone e Android e pulsante di installazione dove Chrome lo permette.
+- Cartella demo/: versione installabile (PWA) della demo con manifest, service worker (funziona senza rete) e icone. Da pubblicare con GitHub Pages.
+### Note
+- Dati finti, niente viene salvato. La demo non usa account Google né server.
+
+## [0.3.0-prototipo] – 2026-12-02
+### Modificato
+- prototipo/index.html (versione 3):
+  - genitori e atleti in sola lettura: Home, Calendario, Statistiche, Avvisi; nuovo contesto "Atleta" (15 anni);
+  - avvisi solo per certificato, rate e partite/allenamenti annullati o spostati, visibili solo alla famiglia interessata;
+  - dirigente: richieste di accesso con "Accetta e collega" / "Rifiuta"; annulla e sposta avvisano tutte le famiglie;
+  - dirigente e segreteria caricano i certificati;
+  - risultato con parziali per quarto, controllo del totale del tabellino;
+  - statistiche di squadra e del giocatore sul modello di Calendari Basket.
+### Corretto
+- Il messaggio a comparsa non cancella più i campi che si stanno compilando.
+- PROJECT_ARCHITECTURE.md, PROJECT_STATUS.md aggiornati.
+
+## [0.2.1-prototipo] – 2026-11-30
+### Modificato
+- prototipo/index.html riscritto (versione 2, più immediata):
+  - schermata "Oggi" con schede da fare, un solo pulsante ciascuna, in ordine di urgenza;
+  - staff con 4 schede: Oggi, Calendario (partite e allenamenti insieme), Squadra, Altro;
+  - partita con un'azione principale che cambia col momento (Convoca, Promemoria, Distinta, Risultato); il resto in "Altre azioni";
+  - voci di "Altro" diverse per ruolo (allenatore o segreteria);
+  - squadra divisa a semaforo: non possono giocare, da controllare, a posto;
+  - famiglia su una sola pagina: prossima partita con Sì/No/Forse grandi, poi solo le cose da fare;
+  - primo avvio guidato "Prepara la squadra";
+  - un solo pulsante principale per schermata.
+
+## [0.2.0-prototipo] – 2026-11-30
+### Aggiunto
+- prototipo/index.html: prototipo cliccabile con dati finti (staff e famiglia, tema chiaro/scuro).
+### Modificato
+- PROJECT_ARCHITECTURE.md riscritto: app generica, account Google della società, Apps Script come server, offline, modello dati esteso, navigazione, 11 fasi.
+- PROJECT_STATUS.md: fase 0 in corso.
+### Note
+- Nessun dato reale; il prototipo non salva niente.
+
+## [0.1.0] – 2026-11-29
+### Aggiunto
+- App PWA: index.html, css/style.css, js/config.js, js/app.js, sw.js, manifest.webmanifest, icone.
+- Login con Google (Google Identity Services), schermata "Le mie squadre", tema automatico/chiaro/scuro, suggerimento d'installazione su iPhone.
+- apps-script/Codice.gs: server con verifica del token Google, creazione del profilo al primo accesso, elenco squadre, funzioni `setup` e `creaSquadraDiProva`.
+- docs/FASE2_GUIDA.md.
+### Modificato
+- Nome della repo tenuto (`-Gestione-Societ-`); FASE1_GUIDA punto A saltato.
+
+## [0.0.2] – 2026-11-29
+### Modificato
+- Test spostato tutto su Google (Apps Script + Foglio). Supabase rimandato.
+- PROJECT_ARCHITECTURE.md: nuova sezione 1-bis con schema, limiti e contro.
+- PROJECT_STATUS.md: decisioni, fasi 1 e 5, rischi.
+- docs/FASE1_GUIDA.md: riscritta per Google (niente Supabase).
+
+## [0.0.1] – 2026-11-28
+### Aggiunto
+- docs/FASE1_GUIDA.md: guida passo passo per GitHub, Supabase e login Google.
+### Modificato
+- PROJECT_STATUS.md: piano approvato, scelte provvisorie, Fase 0 completata.
+
+## [0.0.0] – 2026-11-28
+### Aggiunto
+- PROJECT_ARCHITECTURE.md: confronto stack, login, modello dati, notifiche, privacy.
+- PROJECT_STATUS.md: domande aperte e piano a fasi.
+- CHANGELOG.md.
+### Note
+- Nessun codice: in attesa di approvazione del piano.

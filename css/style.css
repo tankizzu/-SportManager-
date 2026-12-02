@@ -1,0 +1,72 @@
+/* Gestione Società – stile base, tema chiaro/scuro */
+:root {
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --testo: #1b1e23;
+  --muted: #5f6672;
+  --bordo: #dfe3e8;
+  --accento: #d9480f;      /* arancio basket */
+  --accento-testo: #ffffff;
+  --ok: #2b8a3e;
+  --errore: #c92a2a;
+  --raggio: 12px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="chiaro"]) {
+    --bg: #121417; --card: #1c1f24; --testo: #eceef1; --muted: #9aa1ab;
+    --bordo: #2c3138; --accento: #ff8a3d; --accento-testo: #121417;
+    --ok: #51cf66; --errore: #ff6b6b; color-scheme: dark;
+  }
+}
+:root[data-tema="scuro"] {
+  --bg: #121417; --card: #1c1f24; --testo: #eceef1; --muted: #9aa1ab;
+  --bordo: #2c3138; --accento: #ff8a3d; --accento-testo: #121417;
+  --ok: #51cf66; --errore: #ff6b6b; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px; line-height: 1.5;
+  background: var(--bg); color: var(--testo);
+  min-height: 100vh; display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; border-bottom: 1px solid var(--bordo); background: var(--card);
+  position: sticky; top: 0; z-index: 1;
+}
+.brand { font-size: 1.05rem; margin: 0; font-weight: 650; }
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
+main { flex: 1; width: 100%; max-width: 640px; margin: 0 auto; padding: 16px; }
+h2 { font-size: 1.2rem; margin: 8px 0 12px; }
+.card {
+  background: var(--card); border: 1px solid var(--bordo); border-radius: var(--raggio);
+  padding: 16px; margin-bottom: 12px;
+}
+.centro { text-align: center; }
+.google-btn { display: flex; justify-content: center; min-height: 44px; margin: 16px 0; }
+.muted { color: var(--muted); }
+.piccolo { font-size: 0.875rem; }
+.errore { color: var(--errore); }
+.saluto { margin: 4px 0 0; color: var(--muted); }
+.vuoto p { margin: 4px 0; }
+.squadra { display: flex; justify-content: space-between; align-items: center; }
+.squadra .ruolo { font-size: 0.8rem; color: var(--muted); }
+.icon-btn, .text-btn {
+  min-height: 44px; min-width: 44px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--bordo); background: transparent; color: var(--testo); font: inherit;
+}
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; }
+.text-btn { padding: 0 14px; }
+button:focus-visible { outline: 3px solid var(--accento); outline-offset: 2px; }
+.avviso {
+  position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  background: var(--testo); color: var(--bg); padding: 10px 16px; border-radius: 10px;
+  max-width: calc(100% - 32px); margin: 0;
+}
+.piede { text-align: center; padding: 12px; }
+[hidden] { display: none !important; }

@@ -1,0 +1,91 @@
+# PROJECT_ARCHITECTURE – Gestione Società (nome provvisorio)
+
+Ultimo aggiornamento: 2026-11-30
+Riferimento visivo completo: Whiteboard "App società – mappa e piano" (mappa + albero dei pulsanti).
+
+## 1. Cos'è
+App **generica** per società sportive giovanili (proponibile a più società), che unirà nel tempo:
+- Gestione Società (convocazioni, giocatori, segreteria),
+- Calendari Basket (partite, risultati, referti, statistiche),
+- Archivio allenamenti (sedute, presenze),
+- Basket Archive (esercizi e Creator Diagrammi).
+
+Utenti: presidenza, segreteria, dirigenti, allenatori, altre figure, genitori, atleti grandi (accesso autonomo, età da confermare: ipotesi 14 anni).
+
+## 2. Decisioni prese
+| Data | Decisione |
+|---|---|
+| 2026-11-28 | Nessun pagamento online: solo registro di chi ha pagato |
+| 2026-11-29 | Test con l'ecosistema Google (Drive, Fogli, Apps Script); Supabase rimandato |
+| 2026-11-29 | App generica, nessun nome di società nel codice |
+| 2026-11-30 | **Tutti i dati sull'account Google della società** (non personale). Lo staff entra col proprio Google |
+| 2026-11-30 | Modalità "in locale" come alternativa (dati nel telefono + backup su file) |
+| 2026-11-30 | L'app deve funzionare anche senza rete (presenze, tabellino) e sincronizzare dopo |
+| 2026-11-30 | Il "livello dati" è isolato in un solo modulo, per poter passare a Supabase senza rifare l'app |
+| 2026-11-30 | WhatsApp: l'app prepara il messaggio e apre WhatsApp (telefono, Desktop o Web); l'invio lo fa la persona. Niente API a pagamento, niente bot non ufficiali |
+| 2026-11-30 | Fase 0: prototipo cliccabile con dati finti prima del codice vero |
+| 2026-12-02 | **Solo i dirigenti (e la segreteria) caricano file e modificano dati.** Genitori e atleti in sola lettura |
+| 2026-12-02 | Accesso famiglie: entrano col proprio Google, chiedono l'accesso, email al dirigente della categoria che accetta e collega (genitore → figlio, atleta ≥14 → sé stesso) |
+| 2026-12-02 | Avvisi automatici alle famiglie solo per: certificato mancante/in scadenza, rate, partite o allenamenti annullati o spostati. Inviati a tutti nello stesso momento |
+| 2026-12-02 | Statistiche squadra e giocatore sul modello di "Calendari Basket 2026/27" (vinte–perse, medie, forma, quarti, marcatori, tabella giocatori) |
+
+## 3. Architettura proposta (versione Google)
+```
+PWA (GitHub Pages)  ──login Google──▶  token d'identità
+   │  coda offline (IndexedDB) per presenze e tabellini
+   ▼
+App web Apps Script (eseguita come ACCOUNT DELLA SOCIETÀ)
+   ├─ verifica token e ruolo (organigramma nel Foglio Impostazioni)
+   ├─ legge/scrive i Fogli della società
+   ├─ salva i file caricati nelle cartelle Drive giuste
+   └─ manda email di promemoria (MailApp, 100 destinatari/giorno)
+Drive dell'account della società: cartella "Gestione Società/"
+```
+Perché Apps Script e non un file per famiglia: il server gira come account della società, quindi genitori e atleti non hanno mai accesso diretto a Fogli o cartelle; ogni richiesta passa dal controllo dei permessi. Risolve la "domanda aperta" sui genitori senza condividere file.
+
+Limiti noti: niente notifiche push (solo avvisi all'apertura, email, WhatsApp preparato); Apps Script lento (1–3 s); quote giornaliere dell'account gratuito.
+
+## 4. Struttura cartelle sul Drive della società
+```
+Gestione Società/
+├ Impostazioni e organigramma (foglio)
+├ Esercizi e schemi/
+└ <Società>/<Stagione>/
+   ├ Giocatori e iscrizioni · Quote · Certificati (scadenze) · Partite e risultati (fogli)
+   ├ Allenamenti/ · Referti/ · Famiglie/ · Documenti/ (solo segreteria) · Backup/
+   └ Registro modifiche (foglio)
+```
+
+## 5. Modello dati (schede del Foglio = future tabelle)
+societa · stagioni · categorie · gruppi · persone (staff) · ruoli (persona, società, categoria, ruolo) · atleti (nome breve, maglia, categoria, gruppo) · legami_famiglia · inviti · eventi (partita/allenamento, ripetizione) · convocazioni · risposte · assenze_programmate · presenze · risultati · tabellini (maglia, punti, falli) · quote_rate · pagamenti · certificati (solo scadenza) · tessere · file_caricati (tipo, stato) · articoli · richieste_materiale · numeri_maglia · palestre_orari · avvisi · sondaggi · voti · consensi · registro_modifiche.
+
+Dati minimi: niente documenti d'identità, indirizzi, diagnosi, referti medici, altezza/peso.
+
+## 6. Ruoli (sintesi)
+Presidente/vice: tutto · Segreteria: iscrizioni, quote, documenti, carica certificati · Dirigente e allenatore: la propria categoria, accetta le richieste d'accesso, carica certificati, annulla/sposta, risultati · Genitore: sola lettura sul figlio · Atleta (≥14): sola lettura su sé stesso. Nel tabellino le famiglie vedono gli altri ragazzi solo col numero di maglia.
+
+## 7. Navigazione (prototipo v3, 2026-12-02)
+- Staff: Oggi · Calendario · Squadra · Altro. "Oggi" del dirigente include le richieste di accesso; partita con Altre azioni (sposta/annulla = avviso automatico a tutte le famiglie).
+- Famiglia e atleta (sola lettura): Home (prossimo impegno, certificato, rate, ultima partita) · Calendario (con annullati barrati) · Statistiche (mie / squadra) · Avvisi. Profilo dall'icona in alto con scelta degli avvisi.
+- Partita giocata: risultato, parziali per quarto, grafico andamento, tabellino.
+- Regole: un solo pulsante principale per schermata; semaforo verde/giallo/rosso.
+- Privacy e sicurezza: pagina in Altro (staff) e Profilo (famiglia).
+- Demo installabile: cartella demo/ (stessa pagina del prototipo + manifest.webmanifest + sw.js + icone), indirizzo previsto https://tankizzu.github.io/-SportManager-/demo/. Separata dall'app vera (v0.1.0 nella radice).
+Albero dei pulsanti sulla Whiteboard: fa ancora riferimento alla versione 1.
+
+## 8. Fasi
+0 Prototipo cliccabile · 1 Base (account società, Drive, privacy, demo) · 2 Società, ruoli, giocatori, gruppi, divise, stagioni · 3 Iscrizioni, quote, certificati, tessere, registro · 4 Partite · 5 Genitori e atleti · 6 File, notifiche, messaggi, sondaggi · 7 Allenamenti, palestre, presenze offline · 8 Esercizi e schemi · 9 Turni, camp, questionario · 10 Chat, ricevute detrazione.
+
+## 9. Struttura del codice
+```
+gestione-societa/
+├ index.html, css/, js/, sw.js, manifest.webmanifest, icons/   (PWA, v0.1.0)
+├ apps-script/Codice.gs                                         (server, v0.1.0)
+├ prototipo/index.html                                          (fase 0, dati finti)
+├ docs/                                                         (guide passo passo)
+└ PROJECT_STATUS.md · PROJECT_ARCHITECTURE.md · CHANGELOG.md
+```
+
+## 10. Storico
+- 2026-11-28: proposta iniziale PWA + Supabase (archiviata, resta l'opzione per il futuro).
+- 2026-11-29: versione 0.1.0 PWA + Apps Script con login Google (codice pronto, non ancora pubblicato).

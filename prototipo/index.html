@@ -305,6 +305,12 @@ nav.tabs .badge,.ib.bell .badge{background:var(--accent);border:2px solid var(--
 .hero .btns .btn{flex:0 0 auto}
 .hero .btn.wide{width:auto;padding:0 22px}
 .hero .lnk{color:#fff;opacity:.85}
+.hero .stretch{position:absolute!important;inset:0;border:0;background:none;border-radius:inherit;cursor:pointer;z-index:1;padding:0}
+.hero .stretch:active{transform:none}
+.hero:has(.stretch:active){transform:scale(.98)}
+.hero{transition:transform .15s}
+.hero .btns{position:relative;z-index:2}
+.hero .stretch:focus-visible{outline:3px solid #fff;outline-offset:-4px}
 .hero .who{background:rgba(255,255,255,.18)!important;color:#fff!important}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px}
 .tile{aspect-ratio:auto;background:none;padding:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px}
@@ -561,7 +567,7 @@ function daFare(){const r=ruolo();let t=[];
   }
   return t}
 const PALLA='<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#E8590C"/><g fill="none" stroke="#1C1C1E" stroke-width="2.2" stroke-linecap="round"><circle cx="24" cy="24" r="22"/><path d="M2 24h44M24 2v44M8.5 8.5c8 7 8 24 0 31M39.5 8.5c-8 7-8 24 0 31"/></g></svg>';
-const CAMPO='<svg class="court" viewBox="0 0 350 190" preserveAspectRatio="xMaxYMid meet" aria-hidden="true" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="2"><rect x="214" y="-2" width="138" height="194"/><rect x="262" y="55" width="90" height="80"/><circle cx="262" cy="95" r="28"/><path d="M352 15a120 120 0 0 0 0 160"/><circle cx="214" cy="95" r="40"/></svg>';
+const CAMPO='<svg class="court" viewBox="0 0 352 190" preserveAspectRatio="xMaxYMid meet" aria-hidden="true" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="2"><path d="M156 -4v198"/><circle cx="156" cy="95" r="25"/><rect x="271" y="61" width="85" height="68"/><circle cx="271" cy="95" r="25"/><path d="M356 3H308A94.5 94.5 0 0 0 308 187H356"/><path d="M341 84v22"/><circle cx="333" cy="95" r="5"/></svg>';
 const CAMPO_Q='<svg class="court" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="2"><rect x="30" y="-2" width="40" height="44"/><circle cx="50" cy="42" r="14"/><path d="M8 -2v40a42 42 0 0 0 84 0V-2"/></svg>';
 const COL_CAT={"Under 15":"#1D2B53","Under 13":"#0B6E4F","Under 12":"#6B2D5C"};
 const CHV='<svg class="chv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
@@ -571,9 +577,9 @@ function caricamento(msg,ms,poi,leggero){const w=document.createElement("div");w
 const daFareHtml=()=>primoSolo(daFare().map(x=>task(...x))).join("");
 function prossimoCard(staff){const e=agenda().find(x=>x.d>=OGGI&&!x.x.annullato&&!x.x.annullata);if(!e)return'<div class="card muted">Niente in programma.</div>';
   if(e.k==="p"){const p=e.x;const act=!staff?"":p.conv.length?B("Distinta gara",`data-go="distinta" data-id="${p.id}"`,"wide"):B("Scegli convocati",`data-go="convoca" data-id="${p.id}"`);
-    return `<article class="cover hero">${CAMPO}<span class="pill">Partita, Under 15</span><p class="when">${quando(p.data)}, ${p.ora}</p><div class="muted">${p.casa?"In casa":"In trasferta"} contro <b style="color:var(--ink)">${esc(p.avv)}</b>. Ritrovo alle ${p.rit}.</div>${act?`<div class="btns">${act}</div>`:""}<button class="lnk" data-go="partita" data-id="${p.id}">Dettagli</button></article>`}
+    return `<article class="cover hero">${CAMPO}<span class="pill">Partita, Under 15</span><p class="when">${quando(p.data)}, ${p.ora}</p><div class="muted">${p.casa?"In casa":"In trasferta"} contro <b style="color:var(--ink)">${esc(p.avv)}</b>. Ritrovo alle ${p.rit}.</div>${act?`<div class="btns">${act}</div>`:""}<button class="stretch" data-go="partita" data-id="${p.id}" aria-label="Apri la partita contro ${esc(p.avv)}"></button></article>`}
   const s=e.x;const act=staff&&s.data===OGGI&&!s.pres?B("Segna presenze",`data-go="seduta" data-id="${s.id}"`):"";
-  return `<article class="cover hero">${CAMPO}<span class="pill">Allenamento, Under 15</span><p class="when">${quando(s.data)}, ${s.ora}–${s.fine}</p><div class="muted">${esc(s.pal)}: ${esc(s.ob)}</div>${act?`<div class="btns">${act}</div>`:""}${staff?`<button class="lnk" data-go="seduta" data-id="${s.id}">Dettagli</button>`:""}</article>`}
+  return `<article class="cover hero">${CAMPO}<span class="pill">Allenamento, Under 15</span><p class="when">${quando(s.data)}, ${s.ora}–${s.fine}</p><div class="muted">${esc(s.pal)}: ${esc(s.ob)}</div>${act?`<div class="btns">${act}</div>`:""}${staff?`<button class="stretch" data-go="seduta" data-id="${s.id}" aria-label="Apri l'allenamento"></button>`:""}</article>`}
 const ibanFmt=i=>i.replace(/\s/g,"").toUpperCase().replace(/(.{4})/g,"$1 ").trim();
 function ibanOk(i){i=i.replace(/\s/g,"").toUpperCase();if(!/^IT\d{2}[A-Z]\d{10}[0-9A-Z]{12}$/.test(i))return false;const r=(i.slice(4)+i.slice(0,4)).replace(/[A-Z]/g,c=>c.charCodeAt(0)-55);let m=0;for(const d of r)m=(m*10+ +d)%97;return m===1}
 const causale=(a,i)=>D.banca.causale.replace("{rata}",D.rate[i][0]).replace("{ragazzo}",a.n).replace("{categoria}",a.cat);

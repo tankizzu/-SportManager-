@@ -1,5 +1,11 @@
 # CHANGELOG – Gestione Società (nome provvisorio)
 
+## [0.9.2-demo] – 2026-12-02
+### Corretto
+- Disegno del campo nella copertina del prossimo impegno: cerchio di metà campo sulla linea di metà campo, fuori dall'area dei 3 punti; area, lunetta del tiro libero, linea da 3 con gli angoli, tabellone e canestro in proporzione.
+### Modificato
+- Tolta la scritta "Dettagli": si apre la partita o l'allenamento toccando la copertina; il pulsante dentro (Segna presenze, Scegli convocati, Distinta) resta e fa la sua azione.
+
 ## [0.9.1-demo] – 2026-12-02
 ### Modificato
 - Barra in basso (telefono) sospesa come un blocco semitrasparente staccato dai bordi, con l'app che scorre dietro; la scheda attiva ha uno sfondo a pillola. Entra con un piccolo volo all'apertura, si rimpicciolisce (solo icone) scorrendo in giù e torna scorrendo in su. Su tablet e computer resta la barra laterale.

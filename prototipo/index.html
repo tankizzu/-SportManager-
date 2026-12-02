@@ -332,6 +332,34 @@ nav.tabs .badge,.ib.bell .badge{background:var(--accent);border:2px solid var(--
 .dt b{font-size:19px;font-weight:700}
 .dt.tr small{color:var(--muted)}
 .dt.x{opacity:.55}
+
+/* barra in basso sospesa (telefono) */
+nav.tabs{left:50%;bottom:calc(12px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:420px;border-radius:32px;border:.5px solid rgba(255,255,255,.55);background:rgba(250,250,252,.62);-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);box-shadow:0 12px 32px rgba(0,0,0,.16),0 2px 6px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.7);padding:6px;gap:2px;animation:vola .5s cubic-bezier(.2,.9,.25,1.15) both;transition:transform .3s cubic-bezier(.2,.8,.2,1),padding .3s}
+nav.tabs button{min-height:54px;border-radius:26px;position:relative;transition:background-color .25s,color .25s,min-height .3s,transform .12s}
+nav.tabs button.on{background:rgba(120,120,128,.14)}
+nav.tabs button span:not(.badge){transition:opacity .2s,max-height .3s;max-height:16px;overflow:hidden}
+nav.tabs.vista{animation:none}
+nav.tabs.ridotta{transform:translateX(-50%) scale(.94)}
+nav.tabs.ridotta button{min-height:44px}
+nav.tabs.ridotta button span:not(.badge){opacity:0;max-height:0}
+nav.tabs .badge{top:4px;margin:0;left:calc(50% + 6px)}
+@keyframes vola{from{transform:translate(-50%,40px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+:root[data-tema="scuro"] nav.tabs{background:rgba(36,36,40,.6);border-color:rgba(255,255,255,.1);box-shadow:0 12px 32px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-tema="chiaro"]) nav.tabs{background:rgba(36,36,40,.6);border-color:rgba(255,255,255,.1);box-shadow:0 12px 32px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}}
+:root[data-tema="scuro"] nav.tabs button.on{background:rgba(255,255,255,.12)}
+main{padding-bottom:120px}
+.fab{bottom:calc(100px + env(safe-area-inset-bottom))}
+.toast{bottom:104px}.fam-page .toast{bottom:104px}
+@media (min-width:720px){
+  nav.tabs{left:auto;bottom:auto;width:auto;max-width:none;border-radius:0;border:0;border-right:.5px solid var(--line);background:var(--bar);box-shadow:none;padding:12px 8px;animation:none;transform:none!important}
+  nav.tabs button{border-radius:12px;min-height:66px}
+  nav.tabs button span:not(.badge){max-height:none;overflow:visible}
+  nav.tabs button.on{background:var(--accent-soft)}
+  nav.tabs .badge{top:6px}
+  main{padding-bottom:48px}
+  .fab{bottom:28px}.toast,.fam-page .toast{bottom:24px}
+}
+@media (min-width:1100px){nav.tabs button{min-height:48px}nav.tabs .badge{position:static;margin:0 0 0 auto}}
 /* ===== Animazioni ===== */
 @keyframes suona{0%,58%,100%{transform:rotate(0)}62%{transform:rotate(16deg)}68%{transform:rotate(-14deg)}74%{transform:rotate(10deg)}80%{transform:rotate(-6deg)}86%{transform:rotate(3deg)}}
 .suona svg{transform-origin:50% 4px;animation:suona 3.2s ease-in-out infinite}
@@ -799,9 +827,9 @@ function render(){
   <header>${top?`<button class="ib" data-back="1" aria-label="Indietro">${ico("back")}</button>`:""}<h1>${esc(view.t)}${view.sub?`<small>${esc(view.sub)}</small>`:""}</h1>
   <button class="ib" data-act="ruolo" aria-label="Cambia ruolo (solo demo)">${ico("swap")}</button>${fam?(top?"":`<button class="ib" data-go="profilo" aria-label="Profilo e impostazioni">${ico("user")}</button>`):`<button class="ib bell${nf?" suona":""}" data-act="notifiche" aria-label="Da fare: ${nf}">${ico("bell")}${nf?`<span class="badge${nf>S.ultimoNf?" batte":""}">${nf}</span>`:""}</button>`}</header>
   <main class="${S.anim||""}">${view.h}</main>
-  <nav class="tabs">${T.map(t=>{const b=fam&&t[0]==="avvisi"&&nf;return `<button class="${S.tab===t[0]&&!top?"on":""}${b?" suona":""}" data-tab="${t[0]}" aria-current="${S.tab===t[0]?"page":"false"}">${ico(t[2])}<span>${t[1]}</span>${b?`<span class="badge">${nf}</span>`:""}</button>`}).join("")}</nav>
+  <nav class="tabs${S.navVista?" vista":""}">${T.map(t=>{const b=fam&&t[0]==="avvisi"&&nf;return `<button class="${S.tab===t[0]&&!top?"on":""}${b?" suona":""}" data-tab="${t[0]}" aria-current="${S.tab===t[0]?"page":"false"}">${ico(t[2])}<span>${t[1]}</span>${b?`<span class="badge">${nf}</span>`:""}</button>`}).join("")}</nav>
   ${sheetHtml()}${toastHtml()}`;
-  S.anim=null;S.ultimoNf=nf;
+  S.anim=null;S.ultimoNf=nf;S.navVista=true;
   const c=document.getElementById("chk");if(c)controllo();
 }
 function controllo(){const c=document.getElementById("chk");if(!c)return;let pt=0,fa=0;document.querySelectorAll("[data-tp]").forEach(x=>{pt+=+x.value||0;const f=document.querySelector(`[data-tf="${x.dataset.tp}"]`);fa+=+f.value||0});
@@ -883,6 +911,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("change",e=>{const t=e.target;if(t.dataset.pref){D.prefs[t.dataset.pref]=t.checked;if(!S.onb){toast("Preferenze salvate");render()}}if(t.dataset.spref)S.sprefs[t.dataset.spref]=t.checked;if(t.dataset.emailavv)D.emailAvvisi=t.value.trim()});
 document.addEventListener("input",e=>{if(e.target.matches("[data-tp],[data-tf],[data-qa]"))controllo();const m={sg:"sgerr",cf:"cferr",bn:"bnerr"};const er=m[e.target.id]&&document.getElementById(m[e.target.id]);if(er)er.hidden=true;if(e.target.matches("[data-qa],[data-qb]")){const r=document.getElementById("rerr");if(r)r.hidden=true}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.sheet){S.sheet=null;render()}});
+let ultimoY=0;window.addEventListener("scroll",()=>{const n=document.querySelector("nav.tabs");if(!n)return;const y=scrollY;if(y>ultimoY+6&&y>80)n.classList.add("ridotta");else if(y<ultimoY-6)n.classList.remove("ridotta");ultimoY=y},{passive:true});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__bip=e});
 render();
 }

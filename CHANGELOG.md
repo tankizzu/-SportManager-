@@ -1,5 +1,9 @@
 # CHANGELOG – Gestione Società (nome provvisorio)
 
+## [0.9.1-demo] – 2026-12-02
+### Modificato
+- Barra in basso (telefono) sospesa come un blocco semitrasparente staccato dai bordi, con l'app che scorre dietro; la scheda attiva ha uno sfondo a pillola. Entra con un piccolo volo all'apertura, si rimpicciolisce (solo icone) scorrendo in giù e torna scorrendo in su. Su tablet e computer resta la barra laterale.
+
 ## [0.9.0-demo] – 2026-12-02
 ### Modificato
 - Nuova grafica in stile iTunes (approvata dal mockup "Gestione Società – mockup stile iTunes"): testo di sistema, titoli grandi, sfondo bianco e gruppi grigio chiaro, rosso lampone come colore principale, barre semitrasparenti, pulsanti a pillola; tema scuro rifatto.

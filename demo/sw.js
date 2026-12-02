@@ -1,6 +1,6 @@
 // Service worker della demo: l'app funziona anche senza rete.
 // Cambia VERSIONE a ogni aggiornamento dei file, così i telefoni scaricano la nuova copia.
-const VERSIONE = "demo-0.9.2";
+const VERSIONE = "demo-0.10.0";
 const FILE = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {

@@ -1,5 +1,15 @@
 # CHANGELOG – Gestione Società (nome provvisorio)
 
+## [0.10.0-demo] – 2026-12-02
+### Modificato
+- "Prepara la squadra" diventa "Prepara le squadre" (dirigente e segreteria), modificabile in ogni momento:
+  - scelta della categoria in alto e "Nuova categoria" (nome dall'elenco o personalizzato, colore della copertina);
+  - 5 passi per categoria sempre apribili, con lo stato calcolato dai dati: rosa, calendario, palestre e orari, famiglie collegate, staff;
+  - "Nome e colore" (rinomina aggiorna ragazzi, partite, allenamenti e orari) e "Archivia categoria" con conferma.
+- Palestre e orari: aggiungi orario con il +, tocca un orario per toglierlo.
+- Staff per categoria: togli o invita con codice.
+- Categoria senza ragazzi: messaggio con "Importa da foglio" e +; nella Squadra la copertina mostra "Da preparare".
+
 ## [0.9.2-demo] – 2026-12-02
 ### Corretto
 - Disegno del campo nella copertina del prossimo impegno: cerchio di metà campo sulla linea di metà campo, fuori dall'area dei 3 punti; area, lunetta del tiro libero, linea da 3 con gli angoli, tabellone e canestro in proporzione.

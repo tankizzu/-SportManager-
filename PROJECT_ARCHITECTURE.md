@@ -69,8 +69,9 @@ Presidente/vice: tutto · Segreteria: iscrizioni, quote, documenti, carica certi
 - Famiglia e atleta (sola lettura): Home (prossimo impegno, certificato, rate, ultima partita) · Calendario (con annullati barrati) · Statistiche (mie / squadra) · Avvisi. Profilo dall'icona in alto con scelta degli avvisi.
 - Partita giocata: risultato, parziali per quarto, grafico andamento, tabellino.
 - Regole: un solo pulsante principale per schermata; semaforo verde/giallo/rosso.
+- Schermi: telefono (barra in basso), tablet ≥720 px (barra laterale con icone), computer ≥1100 px (barra laterale con nomi, contenuto fino a 1000 px).
 - Privacy e sicurezza: pagina in Altro (staff) e Profilo (famiglia).
-- Demo installabile: cartella demo/ (stessa pagina del prototipo + manifest.webmanifest + sw.js + icone), indirizzo previsto https://tankizzu.github.io/-SportManager-/demo/. Separata dall'app vera (v0.1.0 nella radice).
+- Demo installabile: cartella demo/ (stessa pagina del prototipo + manifest.webmanifest + sw.js + icone), indirizzo previsto https://tankizzu.github.io/-SportManager-/demo/. Separata dall'app vera (v0.1.0 nella radice). demo/index.html si genera con `python3 strumenti/crea_demo.py demo-X.Y.Z` dal prototipo: non modificarlo a mano.
 Albero dei pulsanti sulla Whiteboard: fa ancora riferimento alla versione 1.
 
 ## 8. Fasi

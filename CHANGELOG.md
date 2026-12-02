@@ -1,5 +1,14 @@
 # CHANGELOG – Gestione Società (nome provvisorio)
 
+## [0.5.0-demo] – 2026-12-02
+### Aggiunto
+- Versione per tablet e computer: da 720 px la barra in basso diventa una barra laterale; da 1100 px barra laterale con nomi e titolo, contenuto più largo. Le schede "da fare" si affiancano su 2 colonne (tablet) o 3 (computer). I fogli in basso diventano finestre al centro.
+- Pagina "Installa l'app" con i passi anche per iPad, tablet Android e computer (Chrome/Edge).
+- strumenti/crea_demo.py: crea demo/index.html dal prototipo e aggiorna la versione del service worker.
+### Modificato
+- demo/manifest.webmanifest: tolto il blocco in verticale, per usarla anche in orizzontale su tablet e computer.
+- demo/sw.js: versione demo-0.5.0 (i dispositivi scaricano l'aggiornamento).
+
 ## [0.4.0-demo] – 2026-12-02
 ### Aggiunto
 - Pagina "Privacy e sicurezza" (da Altro per lo staff, dal Profilo per le famiglie): cosa raccogliamo, chi vede cosa, protezioni, conservazione, diritti; per lo staff la lista "Prima di usarla davvero" (DPIA, informativa, incarichi, verifica in due passaggi, tempi di conservazione).

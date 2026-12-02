@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#E8590C">
 <meta name="description" content="Demo dell'app per la società di basket: calendario, risultati, statistiche, certificati e quote.">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -125,6 +126,38 @@ details.more{margin-top:10px}details.more summary{cursor:pointer;min-height:44px
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .fam-page button:focus-visible{outline-color:var(--fam)}
 [hidden]{display:none!important}
+
+/* ===== Tablet e PC: barra laterale al posto della barra in basso ===== */
+@media (min-width:720px){
+  .app{max-width:none;display:grid;grid-template-columns:96px minmax(0,1fr);grid-template-rows:auto auto 1fr;grid-template-areas:"demo demo" "nav head" "nav main"}
+  .demo{grid-area:demo}
+  header{grid-area:head;padding-left:max(24px,calc((100% - 760px)/2 + 24px));padding-right:max(24px,calc((100% - 760px)/2 + 24px))}
+  main{grid-area:main;width:100%;max-width:760px;margin:0 auto;padding:20px 24px 48px}
+  .fam-page main{padding-bottom:48px}
+  nav.tabs{grid-area:nav;position:sticky;top:0;align-self:start;height:100vh;left:auto;bottom:auto;transform:none;width:auto;max-width:none;border-top:0;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;padding:12px 8px}
+  nav.tabs button{border-radius:12px;min-height:66px;position:relative}
+  nav.tabs button.on{background:var(--accent-soft)}
+  nav.tabs button:hover{background:var(--bg)}
+  nav.tabs button.on:hover{background:var(--accent-soft)}
+  .toast{bottom:24px;left:calc(50% + 48px)}
+  .fam-page .toast{bottom:24px}
+  .veil{align-items:center;padding:24px}
+  .sheet{border-radius:18px;max-width:520px;padding-bottom:20px}
+  .tasks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+  .tasks .task{margin:0}
+  .tasks .task:only-child{grid-column:1/-1}
+}
+@media (min-width:1100px){
+  .app{grid-template-columns:232px minmax(0,1fr)}
+  header{padding-left:max(32px,calc((100% - 1000px)/2 + 32px));padding-right:max(32px,calc((100% - 1000px)/2 + 32px))}
+  main{max-width:1000px;padding:24px 32px 56px}
+  nav.tabs{padding:16px 12px}
+  nav.tabs::before{content:"Gestione Società";font-family:var(--cond);font-weight:700;font-size:22px;color:var(--ink);padding:4px 14px 16px}
+  nav.tabs button{flex-direction:row;justify-content:flex-start;gap:14px;min-height:48px;padding:0 14px;font-size:16px}
+  nav.tabs .badge{position:static;margin:0 0 0 auto}
+  .tasks{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .score b{font-size:36px}
+}
 @media (prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}}
 .forma{display:flex;gap:6px;margin-top:6px}
 .forma span{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-family:var(--cond);font-size:16px}
@@ -288,7 +321,7 @@ V.oggi=()=>{const r=ruolo();let t=[];
   }
   t=primoSolo(t);
   const pross=agenda().filter(e=>e.d>=OGGI).slice(0,4);
-  return {t:"Oggi",sub:giorno(OGGI)+", "+ctx().soc,h:`${t.length?t.join(""):`<div class="card allok"><b>Tutto a posto</b><span class="muted">Niente da fare per ora.</span></div>`}
+  return {t:"Oggi",sub:giorno(OGGI)+", "+ctx().soc,h:`${t.length?`<div class="tasks">${t.join("")}</div>`:`<div class="card allok"><b>Tutto a posto</b><span class="muted">Niente da fare per ora.</span></div>`}
   <h2 class="sec">Prossimi giorni</h2><div class="list">${pross.map(rigaAgenda).join("")}</div>`};
 };
 function rigaAgenda(e,ro){
@@ -380,7 +413,7 @@ V.statistiche=()=>({t:"Statistiche",sub:ctx().cat+", stagione 2026-27",h:statsHt
 V.altro=()=>{const seg=ruolo()==="seg";
   const v=seg?[["registro","Registro modifiche","Chi ha cambiato cosa"],["societa","Società e stagioni","Categorie, staff, ruoli"]]:[["richieste","Richieste di accesso",D.richieste.length+" in attesa"],["statistiche","Statistiche di squadra","Partite, quarti, marcatori"],["esercizi","Esercizi e schemi","Archivio e Creator Diagrammi"],["palestre","Palestre e orari","Chi usa quale campo"]];
   return {t:"Altro",sub:ctx().nome+", "+ctx().soc,h:`<div class="list">${v.map(x=>`<button class="row" data-go="${x[0]}"><span class="t"><b>${x[1]}</b><span>${x[2]}</span></span></button>`).join("")}</div>
-  <h2 class="sec">Impostazioni</h2><div class="list"><button class="row" data-go="privacy"><span class="t"><b>Privacy e sicurezza</b><span>Cosa raccogliamo, chi vede cosa</span></span></button><button class="row" data-go="installa"><span class="t"><b>Installa sul telefono</b></span></button><button class="row" data-go="dati"><span class="t"><b>Dati e backup</b><span>Cartella sull'account della società</span></span></button><button class="row" data-go="segnala"><span class="t"><b>Segnala un problema</b></span></button></div>`}};
+  <h2 class="sec">Impostazioni</h2><div class="list"><button class="row" data-go="privacy"><span class="t"><b>Privacy e sicurezza</b><span>Cosa raccogliamo, chi vede cosa</span></span></button><button class="row" data-go="installa"><span class="t"><b>Installa l'app</b><span>Telefono, tablet o computer</span></span></button><button class="row" data-go="dati"><span class="t"><b>Dati e backup</b><span>Cartella sull'account della società</span></span></button><button class="row" data-go="segnala"><span class="t"><b>Segnala un problema</b></span></button></div>`}};
 V.richieste=()=>({t:"Richieste di accesso",sub:ctx().cat,h:`<p class="muted">Chi entra con il suo account Google chiede l'accesso. Ricevi un'email per ogni richiesta della tua categoria.</p>
   ${D.richieste.map(x=>`<article class="card"><b>${esc(x.chi)}</b><div class="muted small">${esc(x.email)}</div><p style="margin:8px 0 0">${x.tipo} di <b>${esc(x.di)}</b>, ${x.cat}</p>
   <div class="btns"><button class="btn" data-act="rifiutaReq" data-id="${x.id}">Rifiuta</button><button class="btn pri" data-act="accettaReq" data-id="${x.id}">Accetta e collega a ${esc(x.di)}</button></div></article>`).join("")||'<div class="card allok"><b>Nessuna richiesta</b><span class="muted">Le nuove arrivano anche per email.</span></div>'}`});
@@ -403,11 +436,12 @@ V.privacy=()=>{const staff=ruolo()!=="fam";const sez=(t,righe)=>`<h2 class="sec"
   ${sez("I tuoi diritti",["Vedere, correggere, scaricare o far cancellare i dati: dal Profilo o scrivendo alla società.","Sotto i 14 anni decide il genitore.","Titolare dei dati è la società sportiva, non chi ha fatto l'app."])}
   ${staff?`<h2 class="sec">Prima di usarla davvero</h2><div class="card"><ul class="pv chk">${["Valutazione d'impatto privacy (DPIA): obbligatoria per dati di minori trattati in modo continuativo","Informativa per le famiglie e consenso del genitore sotto i 14 anni","Incarico scritto per dirigenti e segreteria","Verifica in due passaggi sull'account Google della società e su quelli dello staff","Tempi di conservazione decisi e scritti"].map(x=>`<li>${x}</li>`).join("")}</ul><p class="muted small" style="margin:8px 0 0">Da preparare con la società. Questa pagina non sostituisce l'informativa ufficiale.</p></div>`:`<p class="muted small">Questa è una sintesi: l'informativa completa te la consegna la società.</p>`}`}};
 V.installa=()=>{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);const inst=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
-  return {t:"Installa sul telefono",h:inst?`<div class="card allok"><b>L'app è già installata</b><span class="muted">La trovi tra le app del telefono.</span></div>`:`
+  return {t:"Installa l'app",h:inst?`<div class="card allok"><b>L'app è già installata</b><span class="muted">La trovi tra le tue app.</span></div>`:`
   ${window.__bip?`<div class="btns">${B("Installa l'app",'data-act="installa"')}</div>`:""}
-  <h2 class="sec">iPhone (Safari)</h2><div class="card"><ol class="pv"><li>Apri questa pagina con Safari.</li><li>Tocca il pulsante Condividi (il quadrato con la freccia).</li><li>Scegli "Aggiungi alla schermata Home", poi "Aggiungi".</li></ol></div>
-  <h2 class="sec">Android (Chrome)</h2><div class="card"><ol class="pv"><li>Apri questa pagina con Chrome.</li><li>Tocca i tre puntini in alto a destra.</li><li>Scegli "Installa app" o "Aggiungi a schermata Home".</li></ol></div>
-  <p class="muted small">${ios?"Sei su iPhone: segui i passi per Safari.":"Non serve nessuno store: l'app si aggiorna da sola."}</p>`}};
+  <h2 class="sec">iPhone e iPad (Safari)</h2><div class="card"><ol class="pv"><li>Apri questa pagina con Safari.</li><li>Tocca il pulsante Condividi (il quadrato con la freccia).</li><li>Scegli "Aggiungi alla schermata Home", poi "Aggiungi".</li></ol></div>
+  <h2 class="sec">Android, telefono e tablet (Chrome)</h2><div class="card"><ol class="pv"><li>Apri questa pagina con Chrome.</li><li>Tocca i tre puntini in alto a destra.</li><li>Scegli "Installa app" o "Aggiungi a schermata Home".</li></ol></div>
+  <h2 class="sec">Computer (Chrome o Edge)</h2><div class="card"><ol class="pv"><li>Apri questa pagina con Chrome o Edge.</li><li>Clicca l'icona di installazione a destra nella barra degli indirizzi.</li><li>Conferma con "Installa": l'app si apre in una finestra sua.</li></ol></div>
+  <p class="muted small">${ios?"Sei su iPhone o iPad: segui i passi per Safari.":"Non serve nessuno store: l'app si aggiorna da sola."}</p>`}};
 
 /* ================= FAMIGLIA / ATLETA (sola lettura) ================= */
 V.home=()=>{const a=IO(),io=ctx().io,nome=a.n.split(" ")[0],c=cert(a),r=rateScadute(a),st=statsGiocatore(a.id);
@@ -417,8 +451,8 @@ V.home=()=>{const a=IO(),io=ctx().io,nome=a.n.split(" ")[0],c=cert(a),r=rateScad
   return {t:io?"Ciao "+nome:a.n,sub:ctx().cat+", "+ctx().soc,h:`
   <article class="card">${prox}</article>
   <h2 class="sec">${io?"La tua situazione":"Situazione di "+nome}</h2>
-  ${task(c.c,c.t,a.cert?"Scadenza: "+dataLunga(a.cert)+(c.c!=="ok"?". Consegna il nuovo certificato al dirigente.":""):"Consegna il certificato al dirigente: senza non si può giocare.","")}
-  ${task(r?"warn":"ok",r?D.rate[[0,1].find(i=>!a.rate[i])][0]+" da pagare":"Quote in regola",D.rate.map((x,i)=>`${x[0]} (${x[1]} €): ${a.rate[i]?"pagata":"scade il "+x[2]}`).join(", ")+(r?". Paga in segreteria o con bonifico.":""),"")}
+  <div class="tasks">${task(c.c,c.t,a.cert?"Scadenza: "+dataLunga(a.cert)+(c.c!=="ok"?". Consegna il nuovo certificato al dirigente.":""):"Consegna il certificato al dirigente: senza non si può giocare.","")}
+  ${task(r?"warn":"ok",r?D.rate[[0,1].find(i=>!a.rate[i])][0]+" da pagare":"Quote in regola",D.rate.map((x,i)=>`${x[0]} (${x[1]} €): ${a.rate[i]?"pagata":"scade il "+x[2]}`).join(", ")+(r?". Paga in segreteria o con bonifico.":""),"")}</div>
   <h2 class="sec">Ultima partita</h2><div class="list"><button class="row" data-go="partita" data-id="${ult.id}"><span class="t"><b>${quando(ult.data)} contro ${esc(ult.avv)}</b><span>${ult.tab[a.id]?(io?"Hai segnato ":nome+" ha segnato ")+ult.tab[a.id][0]+" punti":"Non in campo"}</span></span><span class="pill ${ult.ris[0]>ult.ris[1]?"p-ok":"p-ko"}">${ult.ris[0]}–${ult.ris[1]}</span></button></div>
   <div class="score"><div><b>${st.pres}%</b><span>presenze</span></div><div><b>${st.n}</b><span>partite</span></div><div><b>${st.pt}</b><span>punti</span></div><div><b>${st.n?f1(st.pt/st.n):"–"}</b><span>media</span></div></div>`}};
 V.stat=()=>{const a=IO(),st=statsGiocatore(a.id),io=ctx().io;return {t:"Statistiche",sub:ctx().cat+", stagione 2026-27",h:`
@@ -431,7 +465,7 @@ V.avvisi=()=>{const L={cert:"Certificato",pag:"Pagamenti",cal:"Calendario"};retu
   <p class="muted small">Ricevi avvisi solo per certificato, pagamenti e partite o allenamenti annullati o spostati.</p>`}};
 V.profilo=()=>({t:"Profilo",sub:ctx().nome,h:`<div class="list"><button class="row" data-act="modifica"><span class="t"><b>Nome e contatti</b><span>Accesso con Google</span></span></button></div>
   <h2 class="sec">Avvisi da ricevere</h2><div class="list">${[["cert","Certificato"],["pag","Pagamenti"],["cal","Partite e allenamenti annullati o spostati"]].map(x=>`<label class="tick"><input type="checkbox" data-pref="${x[0]}" ${D.prefs[x[0]]?"checked":""}><b>${x[1]}</b></label>`).join("")}</div>
-  <h2 class="sec">Privacy</h2><div class="list"><button class="row" data-go="privacy"><span class="t"><b>Privacy e sicurezza</b><span>Cosa raccogliamo, chi vede cosa</span></span></button><button class="row" data-go="installa"><span class="t"><b>Installa sul telefono</b></span></button><button class="row" data-act="scarica"><span class="t"><b>Scarica i miei dati</b></span></button><button class="row" data-go="segnala"><span class="t"><b>Segnala un problema</b></span></button><button class="row" data-act="elimina"><span class="t"><b style="color:var(--ko)">Elimina account</b></span></button></div>`});
+  <h2 class="sec">Privacy</h2><div class="list"><button class="row" data-go="privacy"><span class="t"><b>Privacy e sicurezza</b><span>Cosa raccogliamo, chi vede cosa</span></span></button><button class="row" data-go="installa"><span class="t"><b>Installa l'app</b><span>Telefono, tablet o computer</span></span></button><button class="row" data-act="scarica"><span class="t"><b>Scarica i miei dati</b></span></button><button class="row" data-go="segnala"><span class="t"><b>Segnala un problema</b></span></button><button class="row" data-act="elimina"><span class="t"><b style="color:var(--ko)">Elimina account</b></span></button></div>`});
 
 /* ================= FOGLI ================= */
 function sheetHtml(){const s=S.sheet;if(!s)return"";let h="";

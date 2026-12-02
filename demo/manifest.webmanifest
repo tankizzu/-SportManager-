@@ -1,18 +1,30 @@
 {
   "name": "Gestione Società – demo",
   "short_name": "Società demo",
-  "description": "Demo con dati finti: calendario, risultati, statistiche, certificati e quote",
+  "description": "Demo con dati finti per telefono, tablet e computer: calendario, risultati, statistiche, certificati e quote",
   "lang": "it",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#EEF1F5",
   "theme_color": "#E8590C",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

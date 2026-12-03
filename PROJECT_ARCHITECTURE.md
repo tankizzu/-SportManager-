@@ -35,6 +35,7 @@ Utenti: presidenza, segreteria, dirigenti, allenatori, altre figure, genitori, a
 | 2026-12-02 | Grafica in stile iTunes (mockup approvato): testo di sistema, rosso lampone #FA2D48, copertine con il campo, palla che rimbalza nei caricamenti, animazioni con rispetto di "riduci movimento" |
 | 2026-12-02 | Configurazione mai "chiusa": categorie aggiungibili, rinominabili e archiviabili in qualsiasi momento; ogni passo (rosa, calendario, palestre, famiglie, staff) sempre modificabile, stato calcolato dai dati |
 | 2026-12-02 | Calendari Basket confluisce in Gestione Società (mappa approvata): scheda partita (ritrovo, incarichi, borsa, referto), incroci, pause e regole, palestra di casa, promemoria staff, Google Calendar per squadra. Partita in diretta rimandata. Le famiglie ricevono anche l'avviso degli incarichi assegnati |
+| 2026-12-03 | Referto: trascrizione guidata sul telefono (gratis, nessun servizio esterno). Esclusi Gemini gratuito (dati usati da Google, vietato per app usate da minori e nello SEE senza piano a pagamento) e Cloud Vision (richiede fatturazione). OCR di Google Drive via Apps Script da provare come aiuto per le parti stampate |
 | 2026-12-02 | Statistiche squadra e giocatore sul modello di "Calendari Basket 2026/27" (vinte–perse, medie, forma, quarti, marcatori, tabella giocatori) |
 
 ## 3. Architettura proposta (versione Google)

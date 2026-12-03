@@ -207,6 +207,28 @@ select.f{appearance:auto}
 .cal .dots{align-items:center;min-height:18px}
 .row>.logo{width:34px;height:34px;font-size:12px}
 .card.hi{background:var(--fam-soft)}.card.hi b{color:var(--fam)}
+.refoto{position:sticky;top:64px;z-index:3;margin:0 0 12px;background:var(--bg);padding-bottom:6px}
+.refimg{height:34vh;overflow:auto;border-radius:12px;background:#000;-webkit-overflow-scrolling:touch}
+.refimg img{display:block;max-width:none}
+.zoom{display:flex;gap:8px;align-items:center;margin-top:6px}.zoom .ib{font-size:22px;font-weight:600}.zoom .btn{margin-left:auto;cursor:pointer}
+.refvuoto{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:150px;border-radius:14px;border:2px dashed var(--line);color:var(--muted);cursor:pointer;text-align:center}
+.refvuoto svg{width:32px;height:32px;color:var(--accent)}.refvuoto b{color:var(--ink)}
+.qrow{display:flex;gap:10px;align-items:center;margin-top:8px}.qrow input.f{background:var(--card2)}.qrow span{width:84px;white-space:nowrap}.qrow input{max-width:76px;text-align:center}
+.rgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.rc{min-height:46px;border:0;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;color:var(--ink);cursor:pointer;padding:2px 0}
+.rc b{font-size:15px;font-weight:600}.rc span{font-size:11px;font-weight:700;min-height:13px}
+.rc.q0{background:var(--card)}.rc.q1{background:var(--tr-soft)}
+.rc.on{background:var(--accent)!important;color:#fff}
+.rc.fine{box-shadow:inset 0 -3px 0 var(--ink)}
+.lg{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}.lg.q0{background:var(--card);border:1px solid var(--line)}.lg.q1{background:var(--tr-soft)}
+.keypad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.keypad button{min-height:56px;border-radius:12px;border:0;background:var(--card);font:inherit;font-size:22px;font-weight:700;color:var(--ink);cursor:pointer}
+.keypad button.on{background:var(--accent);color:#fff}
+.rfall .ent{display:flex;align-items:center}.rfall.fuori{opacity:.5}
+.fb{display:flex;gap:4px}.fb button{width:30px;height:34px;border-radius:6px;border:1px solid var(--line);background:var(--card2);font:inherit;font-weight:800;color:var(--ko);cursor:pointer;padding:0}
+.fb button.on{background:var(--ko-soft);border-color:var(--ko)}.fb button.cinque{background:var(--ko);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+@media (min-width:720px){.refoto{top:72px}.rgrid{grid-template-columns:repeat(10,minmax(0,1fr))}}
 .mono{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em}
 /* ===== Tablet e PC: barra laterale al posto della barra in basso ===== */
 @media (min-width:720px){
@@ -672,7 +694,7 @@ V.partita=({id})=>{const p=partita(id),ro=ruolo()==="fam",past=p.data<OGGI;
     const fatti=D.INCARICHI.filter(k=>p.inc[k[0]]).length;
     extra+=acc("p:"+p.id+":inc","Incarichi",fatti+" di "+D.INCARICHI.length,`<div class="list">${D.INCARICHI.map(k=>`<button class="row" data-act="incarico" data-id="${p.id}" data-k="${k[0]}"><span class="t"><b>${k[1]}</b><span>${p.inc[k[0]]?esc(p.inc[k[0]]):"Da assegnare"}</span></span><span class="pill ${p.inc[k[0]]?"p-ne":"p-warn"}">${p.inc[k[0]]?"Cambia":"Assegna"}</span></button>`).join("")}</div>`,!past&&fatti<D.INCARICHI.length);
     if(!past){const b=D.BORSA.filter((x,i)=>p.borsa[i]).length;extra+=acc("p:"+p.id+":borsa","Borsa pre-gara",b+" di "+D.BORSA.length,`<div class="list">${D.BORSA.map((x,i)=>`<label class="tick"><input type="checkbox" data-borsa="${p.id}" data-i="${i}" ${p.borsa[i]?"checked":""}><b>${x}</b></label>`).join("")}</div>`)}
-    if(past) extra+=acc("p:"+p.id+":ref","Foto del referto",p.referto?"1":"0",`<div class="list"><button class="row" data-act="fotoReferto" data-id="${p.id}"><span class="t"><b>${p.referto?"Referto caricato":"Aggiungi la foto del referto"}</b><span>${p.referto?"Lo vedono solo lo staff e la segreteria":"Dalla fotocamera o dalla galleria"}</span></span><span class="pill p-ne">${p.referto?"Sostituisci":"Aggiungi"}</span></button></div>`);
+    if(past) extra+=acc("p:"+p.id+":ref","Foto del referto",p.referto?"1":"0",`<div class="list"><button class="row" data-go="referto" data-id="${p.id}"><span class="t"><b>${p.referto?"Referto caricato":"Aggiungi la foto del referto"}</b><span>${p.referto?"Lo vedono solo lo staff e la segreteria":"Foto e trascrizione guidata di punti e falli"}</span></span><span class="pill p-ne">${p.referto?"Sostituisci":"Aggiungi"}</span></button></div>`);
   }
   return {t:"Partita",sub:"contro "+p.avv,h:`${info}${incBox}${main}${extra}${ro||p.annullata?"":`<div class="btns"><button class="btn wide" data-act="altroPartita" data-id="${p.id}">Altre azioni</button></div>`}`};
 };
@@ -699,9 +721,31 @@ V.risultato=({id})=>{const p=partita(id);const r=p.ris||["",""],q=p.parz||[["","
   <details class="more" open><summary>Punti e falli per numero di maglia</summary><div class="card" style="margin-top:6px"><table class="t"><tr><th>Giocatore</th><th class="n">Punti</th><th class="n">Falli</th></tr>
   ${(p.conv.length?p.conv:rosa().map(a=>a.id)).map(i=>{const a=atleta(i),v=p.tab[i]||["",""];return `<tr><td>#${a.m} ${esc(a.n)}</td><td class="n"><input inputmode="numeric" data-tp="${a.id}" value="${v[0]}" aria-label="Punti ${esc(a.n)}"></td><td class="n"><input inputmode="numeric" data-tf="${a.id}" value="${v[1]}" aria-label="Falli ${esc(a.n)}"></td></tr>`}).join("")}</table>
   <p class="muted small" id="chk" style="margin:8px 0 0"></p></div></details>
-  <div class="btns"><button class="btn" data-act="referto">Dalla foto del referto</button></div>
+  <div class="btns"><button class="btn" data-go="referto" data-id="${p.id}">Trascrivi dal referto</button></div>
   <div class="btns">${B("Salva risultato",`data-act="salvaRis" data-id="${p.id}"`)}</div>`}};
 
+/* ================= REFERTO: trascrizione guidata (gratis, sul telefono) ================= */
+function refStato(p){S.ref=S.ref||{};if(!S.ref[p.id]){const g=p.conv.length?p.conv:rosa(p.cat).map(a=>a.id);S.ref[p.id]={step:1,zoom:1,foto:null,parz:p.parz?p.parz.map(q=>[...q]):[["",""],["",""],["",""],["",""]],marks:{},falli:{},in:Object.fromEntries(g.map(i=>[i,true])),gioc:g}}return S.ref[p.id]}
+function refCalcola(r){const tot=r.parz.reduce((a,q)=>a+(+q[0]||0),0),ends=[];let c=0;r.parz.forEach(q=>{c+=(+q[0]||0);ends.push(c)});
+  const pts={};let prev=0;Object.keys(r.marks).map(Number).sort((a,b)=>a-b).forEach(k=>{const id=r.marks[k];pts[id]=(pts[id]||0)+(k-prev);prev=k});
+  const somma=Object.values(pts).reduce((a,b)=>a+b,0),manca=ends.filter((e,i)=>e>0&&(i===0||e!==ends[i-1])&&!r.marks[e]);
+  const strani=Object.keys(r.marks).map(Number).sort((a,b)=>a-b).map((k,i,arr)=>[k,k-(i?arr[i-1]:0)]).filter(x=>x[1]>3);
+  return {tot,ends,pts,somma,manca,strani,ultimo:prev}}
+V.referto=({id})=>{const p=partita(id),r=refStato(p),c=refCalcola(r);
+  const foto=`<div class="refoto">${r.foto?`<div class="refimg"><img src="${r.foto}" alt="Foto del referto" style="width:${r.zoom*100}%"></div><div class="zoom"><button class="ib" data-act="refZoom" data-z="-1" aria-label="Rimpicciolisci">−</button><button class="ib" data-act="refZoom" data-z="1" aria-label="Ingrandisci">+</button><label class="btn sm" for="reffile">Cambia foto</label></div>`:`<label class="refvuoto" for="reffile">${ico("plus")}<b>Scegli la foto del referto</b><span>Resta sul telefono finché non salvi</span></label>`}<input type="file" id="reffile" accept="image/*" capture="environment" hidden></div>`;
+  const passi=`<div class="seg3">${[[1,"Risultato"],[2,"Canestri"],[3,"Falli"]].map(x=>`<button data-refstep="${x[0]}" aria-pressed="${r.step===x[0]}">${x[0]}. ${x[1]}</button>`).join("")}</div>`;
+  let corpo="";
+  if(r.step===1) corpo=`<div class="card"><b>Risultati parziali (noi – loro)</b><p class="muted small" style="margin:4px 0 0">In fondo al referto, a destra: "Risultati parziali".</p>${[0,1,2,3].map(i=>`<div class="qrow"><span class="muted">${i+1}° periodo</span><input class="f" inputmode="numeric" data-rq="${i}" data-l="0" value="${r.parz[i][0]}" aria-label="Noi ${i+1}° periodo"> – <input class="f" inputmode="numeric" data-rq="${i}" data-l="1" value="${r.parz[i][1]}" aria-label="Loro ${i+1}° periodo"></div>`).join("")}<p class="small" style="margin:10px 0 0">Totale: <b id="reftot">${c.tot} – ${r.parz.reduce((a,q)=>a+(+q[1]||0),0)}</b></p></div><div class="btns">${B("Avanti: canestri",'data-refstep="2"')}</div>`;
+  if(r.step===2){if(!c.tot) corpo=`<div class="card muted">Prima scrivi i risultati parziali.</div>`;else{
+    let q=0,cells="";for(let n=1;n<=c.tot;n++){while(q<3&&n>c.ends[q])q++;const id=r.marks[n],a=id?atleta(id):null;cells+=`<button class="rc q${q%2}${id?" on":""}${c.ends.includes(n)?" fine":""}" data-refcella="${n}" aria-label="${n} punti${a?", maglia "+a.m:""}"><b>${n}</b><span>${a?"#"+a.m:""}</span></button>`}
+    corpo=`<p class="muted" style="margin:0 0 8px">Nel punteggio progressivo, per ogni numero barrato tocca la casella e scegli la maglia scritta accanto. I punti di ogni canestro li calcola l'app.</p><div class="rgrid">${cells}</div>
+    <div class="legend" style="margin-top:8px"><span><i class="lg q0"></i>1° e 3° periodo</span><span><i class="lg q1"></i>2° e 4° periodo</span></div>
+    ${c.manca.length?`<div class="note">Mancano i canestri di fine periodo: ${c.manca.join(", ")}.</div>`:""}${c.strani.length?`<div class="note">Salti di più di 3 punti dopo ${c.strani.map(x=>x[0]).join(", ")}: controlla di non aver saltato un canestro.</div>`:""}
+    <div class="btns">${B("Avanti: falli",'data-refstep="3"')}</div>`}}
+  if(r.step===3) corpo=`<p class="muted" style="margin:0 0 8px">Tocca un riquadro per ogni fallo (le "P" del referto). Togli la spunta a chi non è entrato.</p><div class="list">${r.gioc.map(i=>{const a=atleta(i),f=r.falli[i]||0;return `<div class="row static rfall${r.in[i]?"":" fuori"}"><label class="ent"><input type="checkbox" data-refin="${i}" ${r.in[i]?"checked":""} aria-label="#${a.m} è entrato"></label><span class="t"><b>#${a.m} ${esc(a.n)}</b><span>${c.pts[i]||0} punti</span></span><span class="fb">${[1,2,3,4,5].map(k=>`<button data-reffallo="${i}" data-k="${k}" aria-label="#${a.m}: ${k} falli" class="${k<=f?"on":""}${k===5&&f===5?" cinque":""}">${k<=f?"P":""}</button>`).join("")}</span></div>`}).join("")}</div>`;
+  const ok=c.tot>0&&c.somma===c.tot&&!c.manca.length;
+  const riep=`<div class="card"><b>Controllo</b><ul class="pv" style="margin-top:6px"><li>${c.tot?`Punti assegnati ${c.somma} su ${c.tot}`:"Risultato ancora da scrivere"} ${c.tot&&c.somma===c.tot?"✓":""}</li><li>Fine periodo segnati: ${c.ends.filter((e,i)=>r.marks[e]).length} di 4</li><li>${Object.keys(c.pts).length} ragazzi a punti, ${Object.values(r.falli).reduce((a,b)=>a+b,0)} falli</li></ul></div>`;
+  return {t:"Trascrivi dal referto",sub:quando(p.data)+" contro "+p.avv,h:`${foto}${passi}${corpo}${riep}<div class="btns"><button class="btn pri wide" data-act="refSalva" data-id="${p.id}" ${ok?"":"disabled"}>Salva nel tabellino</button></div>${ok?"":'<p class="muted small" style="text-align:center">Si può salvare quando i punti tornano col risultato.</p>'}`}};
 /* ================= ALLENAMENTO ================= */
 V.seduta=({id})=>{const s=seduta(id),p=s.pres||{};return {t:"Allenamento",sub:quando(s.data)+", "+s.ora+"–"+s.fine,h:`
   <div class="card"><p class="when ${s.annullato?"xed":""}">${esc(s.ob)}</p><div class="muted">${s.pal}</div>${s.annullato?`<div class="note" style="margin:10px 0 0">Annullato: ${esc(s.annullato)}. Le famiglie sono state avvisate.</div>`:""}</div>
@@ -854,6 +898,7 @@ function sheetHtml(){const s=S.sheet;if(!s)return"";let h="";
   if(s.k==="gcal")h=`<h2>Google Calendar</h2><p class="muted" style="margin-top:0">Scegli quali squadre mandare nel tuo Google Calendar. Si aggiornano da sole quando cambia qualcosa.</p><div class="list">${(ctx().cats||[]).map(c=>`<label class="tick"><input type="checkbox" data-gcal="${c}" ${D.gcal[c]?"checked":""}><b>${c}</b></label>`).join("")}</div><div class="btns"><button class="btn pri wide" data-close="1">Fatto</button></div>`;
   if(s.k==="promemoria")h=`<h2>Promemoria delle gare</h2><label class="f" for="pmo">Per organizzare la trasferta</label><select class="f" id="pmo">${[7,10,15].map(n=>`<option value="${n}" ${D.promemoria.org===n?"selected":""}>${n} giorni prima</option>`).join("")}</select><label class="f" for="pmv">A ridosso della gara</label><select class="f" id="pmv">${["il giorno prima","3 ore prima","nessuno"].map(n=>`<option ${D.promemoria.vicino===n?"selected":""}>${n}</option>`).join("")}</select><p class="muted small">Solo per lo staff. Le famiglie ricevono solo gli avvisi che hanno scelto.</p><div class="btns"><button class="btn pri wide" data-act="salvaPromemoria">Salva</button></div>`;
   if(s.k==="incarico"){const p=partita(s.id),nomi=[...tutoriCat(p.cat),...(D.staff[p.cat]||[]).map(x=>x.split(",")[0])];h=`<h2>${D.INCARICHI.find(k=>k[0]===s.key)[1]}</h2><p class="muted" style="margin-top:0">${quando(p.data)} contro ${esc(p.avv)}. Chi scegli riceve un avviso.</p><div class="list">${[...new Set(nomi)].map(n=>{const altro=D.INCARICHI.find(k=>k[0]!==s.key&&p.inc[k[0]]===n);return altro?`<div class="row static" style="opacity:.55"><span class="t"><b>${esc(n)}</b><span>Già ${altro[1].toLowerCase()} in questa partita</span></span></div>`:`<button class="row" data-act="assegna" data-n="${esc(n)}"><span class="t"><b>${esc(n)}</b></span>${p.inc[s.key]===n?'<span class="pill p-ok">Scelto</span>':""}</button>`}).join("")}${p.inc[s.key]?`<button class="row" data-act="assegna" data-n=""><span class="t"><b style="color:var(--ko)">Togli l'incarico</b></span></button>`:""}</div>`}
+  if(s.k==="maglia"){const p=partita(s.id),r=refStato(p),cur=r.marks[s.n];h=`<h2>Chi ha fatto il ${s.n}?</h2><p class="muted" style="margin-top:0">${(()=>{const ks=Object.keys(r.marks).map(Number).filter(k=>k<s.n);const pr=ks.length?Math.max(...ks):0;const d=s.n-pr;return d===1?"Tiro libero":d===2?"Canestro da 2":d===3?"Tiro da 3":d+" punti dall'ultimo segnato"})()}</p><div class="keypad">${r.gioc.filter(i=>r.in[i]).map(i=>`<button data-refmaglia="${i}" class="${cur===i?"on":""}">${atleta(i).m}</button>`).join("")}</div>${cur?'<div class="btns"><button class="btn ko wide" data-refmaglia="0">Togli</button></div>':""}`}
   if(s.k==="notifiche")h=`<h2>Da fare</h2>${daFare().length?`<div class="ntf">${daFareHtml()}</div>`:'<p class="muted">Niente da fare. Ottimo lavoro.</p>'}`;
   if(s.k==="giorno"){const es=agenda(ruolo()==="fam"?[...new Set(SEL().map(i=>atleta(i).cat))]:["Under 15"]).filter(e=>e.d===s.d);h=`<h2>${giorno(s.d)}</h2><div class="list">${es.map(e=>rigaAgenda(e,ruolo()==="fam")).join("")||'<div class="row static muted">Niente in programma.</div>'}</div>${ruolo()==="fam"?"":`<div class="btns"><button class="btn" data-act="aggiungi">Aggiungi in questo giorno</button></div>`}`}
   if(s.k==="aspetto"){const t=document.documentElement.getAttribute("data-tema")||"auto";h=`<h2>Aspetto</h2><div class="seg3">${[["auto","Automatico"],["chiaro","Chiaro"],["scuro","Scuro"]].map(x=>`<button data-temaset="${x[0]}" aria-pressed="${t===x[0]}">${x[1]}</button>`).join("")}</div><p class="muted small">Automatico segue l'impostazione del telefono.</p>`}
@@ -937,7 +982,7 @@ let pending=null;
 const A={
   ruolo:()=>sheet({k:"ruolo"}),
   tema:()=>{const r=document.documentElement,cur=r.getAttribute("data-tema");const dark=cur?cur==="scuro":matchMedia("(prefers-color-scheme: dark)").matches;r.setAttribute("data-tema",dark?"chiaro":"scuro")},
-  altroPartita:b=>{const p=partita(b.dataset.id),id=p.id;const v=p.data<OGGI?[["Modifica risultato",`data-go="risultato" data-id="${id}"`],["Foto o PDF del referto",'data-act="referto"'],["Condividi il risultato",`data-act="condividiRis" data-id="${id}"`]]:[["Convocati",`data-go="convoca" data-id="${id}"`],["Distinta gara",`data-go="distinta" data-id="${id}"`],["Apri mappa",'data-act="mappa"'],["Sposta",`data-act="sposta" data-id="${id}"`],["Annulla partita",`data-act="annulla" data-id="${id}"`,1]];sheet({k:"azioni",titolo:"Altre azioni",voci:v})},
+  altroPartita:b=>{const p=partita(b.dataset.id),id=p.id;const v=p.data<OGGI?[["Modifica risultato",`data-go="risultato" data-id="${id}"`],["Trascrivi dal referto",`data-go="referto" data-id="${id}"`],["Condividi il risultato",`data-act="condividiRis" data-id="${id}"`]]:[["Convocati",`data-go="convoca" data-id="${id}"`],["Distinta gara",`data-go="distinta" data-id="${id}"`],["Apri mappa",'data-act="mappa"'],["Sposta",`data-act="sposta" data-id="${id}"`],["Annulla partita",`data-act="annulla" data-id="${id}"`,1]];sheet({k:"azioni",titolo:"Altre azioni",voci:v})},
   condividiRis:b=>{const p=partita(b.dataset.id);const top=Object.keys(p.tab).map(k=>[atleta(k).m,p.tab[k][0]]).sort((x,y)=>y[1]-x[1]).slice(0,3);sheet({k:"msg",titolo:"Condividi il risultato",testo:`${p.ris[0]>p.ris[1]?"Vittoria":"Sconfitta"} ${p.ris[0]}–${p.ris[1]} contro ${p.avv}. Quarti: ${p.parz.map(q=>q[0]+"-"+q[1]).join(", ")}. Migliori marcatori: ${top.map(t=>"#"+t[0]+" "+t[1]).join(", ")}.`})},
   copia:()=>{const el=$("#msgtxt");try{navigator.clipboard.writeText(el.value).then(()=>{toast("Testo copiato");render()},()=>el.select())}catch(e){el.select()}},
   mappa:()=>toast("Nella versione vera si apre la mappa"),
@@ -970,6 +1015,8 @@ const A={
   elimina:()=>{pending=()=>toast("Nella demo l'account non viene eliminato");sheet({k:"conferma",titolo:"Eliminare l'account?",testo:"Perdi l'accesso all'app. I dati del ragazzo restano alla società secondo le regole sulla privacy.",ok:"Elimina account",scrivi:"elimina"})},
   installa:()=>{const p=window.__bip;if(!p)return;p.prompt();p.userChoice.finally(()=>{window.__bip=null;render()});return false},
   notifiche:()=>sheet({k:"notifiche"}),
+  refZoom:b=>{const r=S.ref[S.stack[S.stack.length-1].p.id];r.zoom=Math.min(3,Math.max(1,r.zoom+(+b.dataset.z)*.5))},
+  refSalva:b=>{const p=partita(b.dataset.id),r=refStato(p),c=refCalcola(r);p.parz=r.parz.map(q=>[+q[0]||0,+q[1]||0]);p.ris=[p.parz.reduce((a,q)=>a+q[0],0),p.parz.reduce((a,q)=>a+q[1],0)];const t={};r.gioc.forEach(i=>{if(r.in[i])t[i]=[c.pts[i]||0,r.falli[i]||0]});p.tab=t;p.referto=!!r.foto||p.referto;delete S.ref[p.id];log("Risultato contro "+p.avv+" trascritto dal referto");S.stack.pop();if(S.stack.length&&S.stack[S.stack.length-1].v==="risultato")S.stack.pop();if(!S.stack.length||S.stack[S.stack.length-1].v!=="partita")S.stack.push({v:"partita",p:{id:p.id}});caricamento("Aggiorno le statistiche",900,()=>toast("Tabellino salvato: statistiche aggiornate"),true);return false},
   ritrovo:b=>{const p=partita(b.dataset.id);pending=()=>{const v=(($("#cfm")||{}).value||"").trim();if(!v)return;const [o,...l]=v.split(",");if(/^\d{1,2}[:.]\d{2}$/.test(o.trim()))p.rit=o.trim().replace(".",":");if(l.length)p.sede=l.join(",").trim();log("Ritrovo cambiato");toast("Ritrovo salvato")};sheet({k:"conferma",titolo:"Ritrovo",testo:"Orario e luogo. Compaiono nella scheda, nei promemoria e nei messaggi per WhatsApp.",campo:"Orario e luogo",ph:p.rit+", "+p.sede,ok:"Salva"})},
   incarico:b=>sheet({k:"incarico",id:b.dataset.id,key:b.dataset.k}),
   assegna:b=>{const sh=S.sheet,p=partita(sh.id),n=b.dataset.n,nome=D.INCARICHI.find(k=>k[0]===sh.key)[1];if(n){p.inc[sh.key]=n;const a=rosa(p.cat).find(a=>a.tutori.some(t=>t.n===n));if(a)avvisaId("inc",a.id,`${giorno(p.data)} sei ${nome.toLowerCase()} alla partita contro ${p.avv}. Ritrovo alle ${p.rit}.`);log(n+": "+nome.toLowerCase()+" contro "+p.avv);toast("Avviso inviato a "+n)}else{delete p.inc[sh.key];toast("Incarico tolto")}S.sheet=null},
@@ -1011,7 +1058,7 @@ const A={
 };
 
 document.addEventListener("click",e=>{
-  const el=e.target.closest("[data-tab],[data-go],[data-act],[data-back],[data-filtro],[data-sqf],[data-sf],[data-ctx],[data-addes],[data-close],[data-onb],[data-scegli],[data-temaset],[data-mese],[data-vedi],[data-giorno],[data-figlio],[data-apri],[data-copia],[data-scat],[data-col],[data-mia]");
+  const el=e.target.closest("[data-tab],[data-go],[data-act],[data-back],[data-filtro],[data-sqf],[data-sf],[data-ctx],[data-addes],[data-close],[data-onb],[data-scegli],[data-temaset],[data-mese],[data-vedi],[data-giorno],[data-figlio],[data-apri],[data-copia],[data-scat],[data-col],[data-mia],[data-refstep],[data-refcella],[data-refmaglia],[data-reffallo]");
   if(!el)return;const d=el.dataset;
   if(el.classList.contains("veil")){if(e.target===el){S.sheet=null;render()}return}
   if(d.close&&!d.go&&!d.tab&&!d.act){S.sheet=null;render();return}
@@ -1020,6 +1067,12 @@ document.addEventListener("click",e=>{
   if(d.scegli!==undefined){S.onb.ctx=+d.scegli;S.onb.inviata=false;S.onb.s=2;render();return}
   if(d.temaset){const r=document.documentElement;if(d.temaset==="auto")r.removeAttribute("data-tema");else r.setAttribute("data-tema",d.temaset);render();return}
   if(d.mese){const [y,m]=S.mese.split("-").map(Number);S.mese=iso(new Date(y,m-1+(+d.mese),1)).slice(0,7);S.calDir=+d.mese>0?"vai-dx":"vai-sx";render();return}
+  if(d.refstep||d.refcella||d.refmaglia!==undefined||d.reffallo){const top=S.stack[S.stack.length-1],pid=(S.sheet&&S.sheet.id)||(top&&top.p.id),r=refStato(partita(pid));
+    if(d.refstep)r.step=+d.refstep;
+    if(d.refcella)sheet({k:"maglia",id:pid,n:+d.refcella});
+    if(d.refmaglia!==undefined){const n=S.sheet.n;if(+d.refmaglia)r.marks[n]=+d.refmaglia;else delete r.marks[n];S.sheet=null}
+    if(d.reffallo){const i=+d.reffallo,k=+d.k;r.falli[i]=(r.falli[i]||0)===k?k-1:k}
+    render();return}
   if(d.mia){const m=mieCats();S.mie=m.includes(d.mia)?(m.length>1?m.filter(x=>x!==d.mia):m):[...m,d.mia];render();return}
   if(d.scat){S.scat=d.scat;render();return}
   if(d.col){S.sheet.col=d.col;const cn=$("#cn")&&$("#cn").value,cn2=$("#cn2")&&$("#cn2").value;render();if(cn)$("#cn").value=cn;if(cn2!=null)$("#cn2").value=cn2;return}
@@ -1038,8 +1091,8 @@ document.addEventListener("click",e=>{
   if(d.addes!==undefined){seduta(S.sheet.s).es.push(D.archivio[+d.addes]);S.sheet=null;toast("Esercizio aggiunto");render();return}
   if(d.act&&A[d.act]){const r=A[d.act](el);if(r!==false)render()}
 });
-document.addEventListener("change",e=>{const t=e.target;if(t.dataset.pref){D.prefs[t.dataset.pref]=t.checked;if(!S.onb){toast("Preferenze salvate");render()}}if(t.dataset.spref)S.sprefs[t.dataset.spref]=t.checked;if(t.dataset.borsa){partita(t.dataset.borsa).borsa[t.dataset.i]=t.checked;render()}if(t.dataset.gcal){D.gcal[t.dataset.gcal]=t.checked;toast(t.checked?t.dataset.gcal+" in Google Calendar":t.dataset.gcal+" tolta da Google Calendar");render()}if(t.dataset.regola){D.regole[t.dataset.regola]=t.checked;toast("Regola salvata");render()}if(t.dataset.emailavv)D.emailAvvisi=t.value.trim()});
-document.addEventListener("input",e=>{if(e.target.matches("[data-tp],[data-tf],[data-qa]"))controllo();const m={sg:"sgerr",cf:"cferr",bn:"bnerr"};const er=m[e.target.id]&&document.getElementById(m[e.target.id]);if(er)er.hidden=true;if(e.target.matches("[data-qa],[data-qb]")){const r=document.getElementById("rerr");if(r)r.hidden=true}});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.pref){D.prefs[t.dataset.pref]=t.checked;if(!S.onb){toast("Preferenze salvate");render()}}if(t.dataset.spref)S.sprefs[t.dataset.spref]=t.checked;if(t.dataset.refin){const r=S.ref[S.stack[S.stack.length-1].p.id];r.in[t.dataset.refin]=t.checked;render()}if(t.id==="reffile"&&t.files[0]){const r=S.ref[S.stack[S.stack.length-1].p.id];if(r.foto&&r.foto.startsWith("blob:"))URL.revokeObjectURL(r.foto);r.foto=URL.createObjectURL(t.files[0]);r.zoom=1;render()}if(t.dataset.borsa){partita(t.dataset.borsa).borsa[t.dataset.i]=t.checked;render()}if(t.dataset.gcal){D.gcal[t.dataset.gcal]=t.checked;toast(t.checked?t.dataset.gcal+" in Google Calendar":t.dataset.gcal+" tolta da Google Calendar");render()}if(t.dataset.regola){D.regole[t.dataset.regola]=t.checked;toast("Regola salvata");render()}if(t.dataset.emailavv)D.emailAvvisi=t.value.trim()});
+document.addEventListener("input",e=>{if(e.target.matches("[data-tp],[data-tf],[data-qa]"))controllo();if(e.target.dataset.rq){const r=S.ref[S.stack[S.stack.length-1].p.id];r.parz[+e.target.dataset.rq][+e.target.dataset.l]=e.target.value.replace(/\D/g,"");const t=document.getElementById("reftot");if(t)t.textContent=r.parz.reduce((a,q)=>a+(+q[0]||0),0)+" – "+r.parz.reduce((a,q)=>a+(+q[1]||0),0)}const m={sg:"sgerr",cf:"cferr",bn:"bnerr"};const er=m[e.target.id]&&document.getElementById(m[e.target.id]);if(er)er.hidden=true;if(e.target.matches("[data-qa],[data-qb]")){const r=document.getElementById("rerr");if(r)r.hidden=true}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.sheet){S.sheet=null;render()}});
 let ultimoY=0;window.addEventListener("scroll",()=>{const n=document.querySelector("nav.tabs");if(!n)return;const y=scrollY;if(y>ultimoY+6&&y>80)n.classList.add("ridotta");else if(y<ultimoY-6)n.classList.remove("ridotta");ultimoY=y},{passive:true});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__bip=e});

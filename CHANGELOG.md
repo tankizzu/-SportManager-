@@ -1,5 +1,17 @@
 # CHANGELOG – Gestione Società (nome provvisorio)
 
+## [0.12.0-demo] – 2026-12-03
+### Aggiunto
+- "Trascrivi dal referto" (livello 1, gratis e senza servizi esterni), tarato sul referto UISP/FIP:
+  - foto del referto in alto, sempre visibile, con zoom (resta sul telefono finché non si salva);
+  - 1. Risultato: parziali per periodo, totale calcolato;
+  - 2. Canestri: griglia del punteggio progressivo (1…punti finali, periodi a colori, fine periodo sottolineata); tocchi il numero barrato e scegli la maglia scritta accanto; l'app calcola tiro libero / 2 / 3 punti dalla differenza;
+  - 3. Falli: cinque riquadri "P" per giocatore e spunta "entrato";
+  - controlli: punti assegnati = punteggio, canestri di fine periodo presenti, salti oltre 3 punti; "Salva nel tabellino" solo quando torna tutto.
+- Entrate: "Trascrivi dal referto" nella pagina Risultato, in Altre azioni e nella sezione "Foto del referto" della partita.
+### Note
+- Provato con la foto di un referto vero (U12 del 28/11/2026): punti per giocatore ricostruiti dal progressivo, somma 16 uguale al risultato e ai parziali 6-6-2-2. La foto non è nel repository.
+
 ## [0.11.0-demo] – 2026-12-02
 ### Aggiunto (da Calendari Basket 2026/27)
 - Scheda partita: Ritrovo modificabile (orario e luogo), Incarichi (segnapunti, cronometrista, addetto al campo; una persona per incarico a partita), Borsa pre-gara da spuntare, Foto del referto per le partite giocate.

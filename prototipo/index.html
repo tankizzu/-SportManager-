@@ -339,6 +339,19 @@ nav.tabs .badge,.ib.bell .badge{background:var(--accent);border:2px solid var(--
 .hero .stretch:active{transform:none}
 .hero:has(.stretch:active){transform:scale(.98)}
 .hero{transition:transform .15s}
+.herocar{position:relative;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -12px;padding:0 12px;overscroll-behavior-x:contain}
+.herocar::-webkit-scrollbar{display:none}
+.herocar>.hero{flex:0 0 calc(100% - 26px);scroll-snap-align:center;margin:0}
+.herocar>.hero:only-child{flex-basis:100%}
+.hdots{display:flex;justify-content:center;gap:2px;margin:2px 0 0}
+.hdots button{border:0;background:none;padding:10px 3px;cursor:pointer;display:flex}
+.hdots button::before{content:"";width:6px;height:6px;border-radius:3px;background:var(--muted);opacity:.35;transition:width .2s,opacity .2s}
+.hdots button.on::before{width:16px;opacity:1;background:var(--accent)}
+.hdots button:focus-visible{outline:2px solid var(--accent);border-radius:6px}
+@media (min-width:720px){.herocar{margin:0;padding:0}.herocar>.hero{flex-basis:86%}}
+.task.paga{position:relative;padding:12px 14px}.task.paga .head{align-items:center}.task.paga .chv{margin-left:auto;color:var(--muted);width:18px;height:18px;flex:0 0 18px}.task.paga .head>div{flex:1}.task.paga p{margin:2px 0 0}
+.task.paga .stretch{position:absolute;inset:0;border:0;background:none;border-radius:inherit;cursor:pointer;padding:0}
+.task.paga .stretch:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .hero .btns{position:relative;z-index:2}
 .hero .stretch:focus-visible{outline:3px solid #fff;outline-offset:-4px}
 .hero .who{background:rgba(255,255,255,.18)!important;color:#fff!important}
@@ -452,8 +465,9 @@ const OGGI="2026-11-30";
 const D={
   contesto:0,
   contesti:[
-    {tipo:"dir",nome:"Dirigente e allenatore",soc:"Società A",cat:"Under 15",cats:["Under 15","Under 13"]},
-    {tipo:"seg",nome:"Segreteria",soc:"Società A",cat:"tutte le categorie",cats:["Under 12","Under 13","Under 15"]},
+    {tipo:"dir",nome:"Dirigente Under 15",soc:"Società A",cat:"Under 15",cats:["Under 15"]},
+    {tipo:"dir",nome:"Allenatore",soc:"Società A",cat:"Under 15",cats:["Under 12","Under 13","Under 15"],tutte:true},
+    {tipo:"pres",nome:"Presidente",soc:"Società A",cat:"tutte le categorie",cats:["Under 12","Under 13","Under 15"],tutte:true},
     {tipo:"fam",nome:"Genitore di Luca e Nicolò R.",soc:"Società A",cat:"Under 15 e Under 13",id:1,ids:[1,14]},
     {tipo:"fam",nome:"Atleta: Marco B. (15 anni)",soc:"Società A",cat:"Under 15",id:2,ids:[2],io:true}
   ],
@@ -489,13 +503,13 @@ const D={
   certRicevuti:[{id:3,n:"Ale P."}],
   avvisi:[
     {d:"2026-11-29",k:"cal",t:"Allenamento di venerdì 4 dic annullato: palestra chiusa."},
-    {d:"2026-11-16",k:"pag",id:1,t:"La 2ª rata (125 €) è scaduta il 15 nov. Puoi pagare in segreteria o con bonifico."},
+    {d:"2026-11-16",k:"pag",id:1,t:"La 2ª rata (125 €) è scaduta il 15 nov. Puoi pagare di persona alla società o con bonifico."},
     {d:"2026-11-30",k:"inc",id:1,t:"Domenica 6 dicembre sei cronometrista alla partita contro Polisportiva Est. Ritrovo alle 09:45."},
     {d:"2026-11-27",k:"cert",id:14,t:"Manca il certificato medico. Consegnalo al dirigente: senza non può giocare."},
     {d:"2026-11-20",k:"cert",id:1,t:"Il certificato medico scade il 20 dic. Consegna il nuovo al dirigente."}
   ],
   palestre:[["Lun","17:30–19:00","Palestra 1","Under 15",0],["Mar","17:00–18:30","Palestra 1","Under 12",0],["Mer","19:00–20:00","Palestra 2","Under 15",1],["Mer","19:00–20:30","Palestra 2","Under 13",1],["Ven","18:30–20:00","Palestra 2","Under 15",0]],
-  registro:[["oggi 15:02","Segreteria","2ª rata di Marco B. segnata pagata"],["ieri 19:40","Dirigente","Allenamento di ven 4 dic annullato"]],
+  registro:[["oggi 15:02","Presidente","2ª rata di Marco B. segnata pagata"],["ieri 19:40","Dirigente","Allenamento di ven 4 dic annullato"]],
   prefs:{cert:true,pag:true,cal:true,inc:true}
 };
 D.atleti.forEach(a=>a.cat="Under 15");
@@ -526,6 +540,7 @@ const atleta=id=>D.atleti.find(a=>a.id===+id);
 const partita=id=>D.partite.find(p=>p.id===id);
 const seduta=id=>D.allen.find(s=>s.id===id);
 const ctx=()=>D.contesti[D.contesto];
+const tutteCats=()=>[...new Set(D.contesti.filter(x=>x.tutte).flatMap(x=>x.cats))];
 const ruolo=()=>ctx().tipo;
 const IDS=()=>ctx().ids||[ctx().id];
 const IO=()=>atleta(typeof S.fsel==="number"&&IDS().includes(S.fsel)?S.fsel:IDS()[0]);
@@ -604,8 +619,8 @@ function daFare(){const r=ruolo();let t=[];
     const bl=rosa().filter(a=>!puoGiocare(a));
     if(bl.length) t.push(["ko",`${bl.length} ragazzi non possono giocare`,bl.map(a=>esc(a.n)).join(" e ")+": certificato scaduto o mancante. L'app avvisa le famiglie ogni settimana.",B("Vedi chi",'data-go="categoria" data-id="Under 15"')]);
   }
-  if(r==="seg"){
-    if(D.certRicevuti.length) t.push(["warn",`${D.certRicevuti.length} certificato da caricare`,D.certRicevuti.map(x=>esc(x.n)).join(", ")+": consegnato in segreteria, da inserire.",B("Carica",`data-go="giocatore" data-id="${D.certRicevuti[0].id}"`)]);
+  if(r==="pres"){
+    if(D.certRicevuti.length) t.push(["warn",`${D.certRicevuti.length} certificato da caricare`,D.certRicevuti.map(x=>esc(x.n)).join(", ")+": consegnato alla società, da inserire.",B("Carica",`data-go="giocatore" data-id="${D.certRicevuti[0].id}"`)]);
     const rs=D.atleti.filter(a=>rateScadute(a));
     if(rs.length) t.push(["warn",`${rs.length} famiglie con rate scadute`,"L'app le ha già avvisate. Segna qui i pagamenti che ricevi.",B("Apri le categorie",'data-tab="squadra"')]);
     const cs=D.atleti.filter(a=>cert(a).c!=="ok");
@@ -629,11 +644,22 @@ const minuti=o=>{const [h,m]=o.split(":").map(Number);return h*60+m};
 function conflitti(){const c=ctx().cats||[];const ev=agenda(c).filter(e=>!e.x.annullato&&!e.x.annullata&&e.d>=OGGI);const out=[];
   for(let i=0;i<ev.length;i++)for(let j=i+1;j<ev.length;j++){const a=ev[i],b=ev[j];if(a.d!==b.d||a.x.cat===b.x.cat)continue;if(Math.abs(minuti(a.o)-minuti(b.o))<120)out.push([a,b])}return out}
 const daFareHtml=()=>primoSolo(daFare().map(x=>task(...x))).join("");
-function prossimoCard(staff){const e=agenda().find(x=>x.d>=OGGI&&!x.x.annullato&&!x.x.annullata);if(!e)return'<div class="card muted">Niente in programma.</div>';
-  if(e.k==="p"){const p=e.x;const act=!staff?"":p.conv.length?B("Distinta gara",`data-go="distinta" data-id="${p.id}"`,"wide"):B("Scegli convocati",`data-go="convoca" data-id="${p.id}"`);
-    return `<article class="cover hero">${CAMPO}<span class="pill">Partita, Under 15</span><p class="when">${quando(p.data)}, ${p.ora}</p><div class="muted">${p.casa?"In casa":"In trasferta"} contro <b style="color:var(--ink)">${esc(p.avv)}</b>. Ritrovo alle ${p.rit}.</div>${act?`<div class="btns">${act}</div>`:""}<button class="stretch" data-go="partita" data-id="${p.id}" aria-label="Apri la partita contro ${esc(p.avv)}"></button></article>`}
-  const s=e.x;const act=staff&&s.data===OGGI&&!s.pres?B("Segna presenze",`data-go="seduta" data-id="${s.id}"`):"";
-  return `<article class="cover hero">${CAMPO}<span class="pill">Allenamento, Under 15</span><p class="when">${quando(s.data)}, ${s.ora}–${s.fine}</p><div class="muted">${esc(s.pal)}: ${esc(s.ob)}</div>${act?`<div class="btns">${act}</div>`:""}${staff?`<button class="stretch" data-go="seduta" data-id="${s.id}" aria-label="Apri l'allenamento"></button>`:""}</article>`}
+function cardStaff(e,lab){if(e.k==="p"){const p=e.x,past=e.d<OGGI;const act=past?(p.ris?"":B("Inserisci risultato",`data-go="risultato" data-id="${p.id}"`)):p.conv.length?B("Distinta gara",`data-go="distinta" data-id="${p.id}"`):B("Scegli convocati",`data-go="convoca" data-id="${p.id}"`);
+    return `<article class="cover hero">${CAMPO}<span class="pill">${lab}: partita, ${p.cat}</span><p class="when">${quando(p.data)}, ${p.ora}</p><div class="muted">${p.casa?"In casa":"In trasferta"} contro <b style="color:var(--ink)">${esc(p.avv)}</b>${past?(p.ris?`. ${p.ris[0]>p.ris[1]?"Vinta":"Persa"} <b>${p.ris[0]}–${p.ris[1]}</b>`:". Risultato da inserire"):`. Ritrovo alle ${p.rit}.`}</div>${act?`<div class="btns">${act}</div>`:""}<button class="stretch" data-go="partita" data-id="${p.id}" aria-label="Apri la partita contro ${esc(p.avv)}"></button></article>`}
+  const s=e.x,np=s.pres?Object.values(s.pres).filter(Boolean).length:0;const act=s.data===OGGI&&!s.pres?B("Segna presenze",`data-go="seduta" data-id="${s.id}"`):"";
+  return `<article class="cover hero">${CAMPO}<span class="pill">${lab}: allenamento, ${s.cat}</span><p class="when">${quando(s.data)}, ${s.ora}–${s.fine}</p><div class="muted">${esc(s.pal)}: ${esc(s.ob)}${e.d<OGGI&&np?`. ${np} presenti`:""}</div>${act?`<div class="btns">${act}</div>`:""}<button class="stretch" data-go="seduta" data-id="${s.id}" aria-label="Apri l'allenamento"></button></article>`}
+function cardFam(e,lab){const past=e.d<OGGI;
+  return `<article class="cover hero" style="min-height:150px">${CAMPO}${e.k==="p"?`<div class="muted small">${lab}: partita${chiE(e)}</div><p class="when">${quando(e.d)}, ${past?e.o:"ritrovo alle "+e.x.rit}</p><div class="muted">${e.x.casa?"In casa":"In trasferta"} contro ${esc(e.x.avv)}${past&&e.x.ris?`. ${e.x.ris[0]>e.x.ris[1]?"Vinta":"Persa"} <b>${e.x.ris[0]}–${e.x.ris[1]}</b>`:", "+esc(e.x.sede)}</div><button class="stretch" data-go="partita" data-id="${e.x.id}" aria-label="Apri la partita contro ${esc(e.x.avv)}"></button>`:`<div class="muted small">${lab}: allenamento${chiE(e)}</div><p class="when">${quando(e.d)}, ${e.o}–${e.x.fine}</p><div class="muted">${esc(e.x.pal)}</div>`}</article>`}
+function heroCar(cats,fam){const l=agenda(cats).filter(x=>!x.x.annullato&&!x.x.annullata),i=l.findIndex(x=>x.d>=OGGI);
+  const prev=i<0?l[l.length-1]:l[i-1],cur=i<0?null:l[i],nxt=i<0?null:l[i+1];
+  const it=[[prev,"Precedente"],[cur,cur&&cur.d===OGGI?"Oggi":"Prossimo"],[nxt,"Dopo"]].filter(x=>x[0]);
+  if(!it.length)return'<div class="card muted">Niente in programma.</div>';
+  const st=Math.max(0,it.findIndex(x=>x[0]===cur));
+  return `<div class="herocar" data-start="${st}" role="region" aria-label="Impegni: scorri per vedere il precedente e il successivo">${it.map(x=>fam?cardFam(x[0],x[1]):cardStaff(x[0],x[1])).join("")}</div>${it.length>1?`<div class="hdots">${it.map((x,k)=>`<button type="button" class="${k===st?"on":""}" aria-label="${x[1]}"></button>`).join("")}</div>`:""}`}
+function initCar(){document.querySelectorAll(".herocar").forEach(c=>{const key=D.contesto+":"+S.tab+":"+S.fsel+":"+(S.stack.length);const k=S.hero&&S.hero.key===key?S.hero.k:+c.dataset.start;
+  const go=(n,sm)=>{const el=c.children[n];if(el)c.scrollTo({left:el.offsetLeft-(c.clientWidth-el.offsetWidth)/2,behavior:sm?"smooth":"instant"})};go(k);
+  const dots=c.nextElementSibling&&c.nextElementSibling.classList.contains("hdots")?[...c.nextElementSibling.children]:[];
+  c.addEventListener("scroll",()=>{const mid=c.scrollLeft+c.clientWidth/2;let best=0,bd=1e9;[...c.children].forEach((el,j)=>{const d=Math.abs(el.offsetLeft+el.offsetWidth/2-mid);if(d<bd){bd=d;best=j}});S.hero={key,k:best};dots.forEach((d,j)=>d.classList.toggle("on",j===best))},{passive:true});dots.forEach((d,j)=>d.addEventListener("click",ev=>{ev.stopPropagation();go(j,!matchMedia("(prefers-reduced-motion: reduce)").matches)}))})}
 const ibanFmt=i=>i.replace(/\s/g,"").toUpperCase().replace(/(.{4})/g,"$1 ").trim();
 function ibanOk(i){i=i.replace(/\s/g,"").toUpperCase();if(!/^IT\d{2}[A-Z]\d{10}[0-9A-Z]{12}$/.test(i))return false;const r=(i.slice(4)+i.slice(0,4)).replace(/[A-Z]/g,c=>c.charCodeAt(0)-55);let m=0;for(const d of r)m=(m*10+ +d)%97;return m===1}
 const causale=(a,i)=>D.banca.causale.replace("{rata}",D.rate[i][0]).replace("{ragazzo}",a.n).replace("{categoria}",a.cat);
@@ -647,11 +673,12 @@ V.oggi=()=>{const r=ruolo(),t=daFare(),n=t.length;
   const ult=giocate()[0];
   const fila=n?`<div class="shelf">${t.map(x=>`<button class="sc" data-act="notifiche"><span class="k k-${x[0]}">${x[0]==="ko"?"Urgente":x[0]==="warn"?"Da fare":"Da preparare"}</span><b>${x[1]}</b><span>${x[2]}</span></button>`).join("")}</div>`:daf;
   let h=`<div class="shead"><h2 class="sec" style="margin-top:4px">Da fare</h2>${n?'<button class="lnk" data-act="notifiche">Vedi tutto</button>':""}</div>${fila}`;
-  if(r==="dir") h=`${prossimoCard(true)}`+h.replace('style="margin-top:4px"','')+`
+  if(r==="dir") h=`${heroCar(mieCats(),false)}`+h.replace('style="margin-top:4px"','')+`
   <div class="shead"><h2 class="sec">Questa settimana</h2><button class="lnk" data-tab="calendario">Calendario</button></div><div class="list">${pross.map(e=>rigaAgenda(e)).join("")}</div>
   <h2 class="sec">La tua squadra</h2><div class="list"><button class="row" data-go="categoria" data-id="Under 15"><span class="t"><b>Under 15</b><span>${rosa().length} ragazzi</span></span>${semaforoRiga(rosa())}</button></div>
   ${ult?`<h2 class="sec">Ultima partita</h2><div class="list"><button class="row" data-go="partita" data-id="${ult.id}"><span class="t"><b>${quando(ult.data)} contro ${esc(ult.avv)}</b><span>${ult.ris[0]>ult.ris[1]?"Vinta":"Persa"}</span></span><span class="pill ${ult.ris[0]>ult.ris[1]?"p-ok":"p-ko"}">${ult.ris[0]}–${ult.ris[1]}</span></button></div>`:""}`;
-  if(r==="seg") h+=`<h2 class="sec">Categorie</h2><div class="list">${ctx().cats.map(c=>`<button class="row" data-go="categoria" data-id="${c}"><span class="t"><b>${c}</b><span>${rosa(c).length} ragazzi</span></span>${semaforoRiga(rosa(c))}</button>`).join("")}</div>`;
+  if(r==="pres") h=heroCar(ctx().cats,false)+h.replace('style="margin-top:4px"','');
+  if(r==="pres") h+=`<h2 class="sec">Categorie</h2><div class="list">${ctx().cats.map(c=>`<button class="row" data-go="categoria" data-id="${c}"><span class="t"><b>${c}</b><span>${rosa(c).length} ragazzi</span></span>${semaforoRiga(rosa(c))}</button>`).join("")}</div>`;
   return {t:"Oggi",sub:giorno(OGGI)+", "+ctx().soc,h}};
 function chiE(e){if(ruolo()!=="fam"||IDS().length<2)return"";const a=IDS().map(atleta).find(a=>a.cat===e.x.cat);return a?`<span class="who w${IDS().indexOf(a.id)}">${primo(a.n)}</span>`:""}
 function rigaAgenda(e,ro){
@@ -694,7 +721,7 @@ V.partita=({id})=>{const p=partita(id),ro=ruolo()==="fam",past=p.data<OGGI;
     const fatti=D.INCARICHI.filter(k=>p.inc[k[0]]).length;
     extra+=acc("p:"+p.id+":inc","Incarichi",fatti+" di "+D.INCARICHI.length,`<div class="list">${D.INCARICHI.map(k=>`<button class="row" data-act="incarico" data-id="${p.id}" data-k="${k[0]}"><span class="t"><b>${k[1]}</b><span>${p.inc[k[0]]?esc(p.inc[k[0]]):"Da assegnare"}</span></span><span class="pill ${p.inc[k[0]]?"p-ne":"p-warn"}">${p.inc[k[0]]?"Cambia":"Assegna"}</span></button>`).join("")}</div>`,!past&&fatti<D.INCARICHI.length);
     if(!past){const b=D.BORSA.filter((x,i)=>p.borsa[i]).length;extra+=acc("p:"+p.id+":borsa","Borsa pre-gara",b+" di "+D.BORSA.length,`<div class="list">${D.BORSA.map((x,i)=>`<label class="tick"><input type="checkbox" data-borsa="${p.id}" data-i="${i}" ${p.borsa[i]?"checked":""}><b>${x}</b></label>`).join("")}</div>`)}
-    if(past) extra+=acc("p:"+p.id+":ref","Foto del referto",p.referto?"1":"0",`<div class="list"><button class="row" data-go="referto" data-id="${p.id}"><span class="t"><b>${p.referto?"Referto caricato":"Aggiungi la foto del referto"}</b><span>${p.referto?"Lo vedono solo lo staff e la segreteria":"Foto e trascrizione guidata di punti e falli"}</span></span><span class="pill p-ne">${p.referto?"Sostituisci":"Aggiungi"}</span></button></div>`);
+    if(past) extra+=acc("p:"+p.id+":ref","Foto del referto",p.referto?"1":"0",`<div class="list"><button class="row" data-go="referto" data-id="${p.id}"><span class="t"><b>${p.referto?"Referto caricato":"Aggiungi la foto del referto"}</b><span>${p.referto?"Lo vede solo lo staff":"Foto e trascrizione guidata di punti e falli"}</span></span><span class="pill p-ne">${p.referto?"Sostituisci":"Aggiungi"}</span></button></div>`);
   }
   return {t:"Partita",sub:"contro "+p.avv,h:`${info}${incBox}${main}${extra}${ro||p.annullata?"":`<div class="btns"><button class="btn wide" data-act="altroPartita" data-id="${p.id}">Altre azioni</button></div>`}`};
 };
@@ -802,10 +829,10 @@ function statsHtml(evid){const s=statsSquadra();const mx=Math.max(1,...s.q.map(x
 V.statistiche=()=>({t:"Statistiche",sub:"Under 15, stagione 2026-27",h:statsHtml(null)});
 
 /* ================= ALTRO (staff) ================= */
-V.altro=()=>{const seg=ruolo()==="seg";
+V.altro=()=>{const seg=ruolo()==="pres";
   const v=seg?[["registro","Registro modifiche","Chi ha cambiato cosa"],["societa","Società e stagioni","Categorie, staff, ruoli"]]:[["richieste","Richieste di accesso",D.richieste.length+" in attesa"],["incroci","Incroci","Giorni con più impegni e conflitti"],["statistiche","Statistiche di squadra","Partite, quarti, marcatori"],["esercizi","Esercizi e schemi","Archivio e Creator Diagrammi"],["palestre","Palestre e orari","Chi usa quale campo"]];
   return {t:"Altro",sub:ctx().nome+", "+ctx().soc,h:`<div class="list">${v.map(x=>`<button class="row" data-go="${x[0]}"><span class="t"><b>${x[1]}</b><span>${x[2]}</span></span></button>`).join("")}</div>
-  <h2 class="sec">Impostazioni</h2><div class="list"><button class="row" data-act="promemoria"><span class="t"><b>Promemoria delle gare</b><span>${D.promemoria.org} giorni prima per organizzare, poi ${D.promemoria.vicino}</span></span></button><button class="row" data-go="banca"><span class="t"><b>Dati bancari</b><span>IBAN e causale per le quote</span></span></button><button class="row" data-go="setup"><span class="t"><b>Prepara le squadre</b><span>Categorie, rosa, calendario, palestre, famiglie, staff</span></span></button><button class="row" data-act="notifTel"><span class="t"><b>Notifiche sul telefono</b><span>${notifStato()}</span></span></button><button class="row" data-act="aspetto"><span class="t"><b>Aspetto</b><span>Tema chiaro o scuro</span></span></button><button class="row" data-go="privacy"><span class="t"><b>Privacy e sicurezza</b><span>Cosa raccogliamo, chi vede cosa</span></span></button><button class="row" data-go="installa"><span class="t"><b>Installa l'app</b><span>Telefono, tablet o computer</span></span></button><button class="row" data-go="dati"><span class="t"><b>Dove sono i dati</b><span>Drive, computer della società, backup</span></span></button><button class="row" data-go="segnala"><span class="t"><b>Segnala un problema</b></span></button><button class="row" data-act="esci"><span class="t"><b>Esci</b></span></button></div>`}};
+  <h2 class="sec">Impostazioni</h2><div class="list"><button class="row" data-act="promemoria"><span class="t"><b>Promemoria delle gare</b><span>${D.promemoria.org} giorni prima per organizzare, poi ${D.promemoria.vicino}</span></span></button><button class="row" data-go="banca"><span class="t"><b>Dati bancari</b><span>IBAN e causale per le quote</span></span></button>${ctx().tutte?"":`<button class="row" data-act="vedoCat"><span class="t"><b>Categorie che vedi</b><span>${ctx().cats.join(", ")}</span></span></button>`}<button class="row" data-go="setup"><span class="t"><b>Prepara le squadre</b><span>Categorie, rosa, calendario, palestre, famiglie, staff</span></span></button><button class="row" data-act="notifTel"><span class="t"><b>Notifiche sul telefono</b><span>${notifStato()}</span></span></button><button class="row" data-act="aspetto"><span class="t"><b>Aspetto</b><span>Tema chiaro o scuro</span></span></button><button class="row" data-go="privacy"><span class="t"><b>Privacy e sicurezza</b><span>Cosa raccogliamo, chi vede cosa</span></span></button><button class="row" data-go="installa"><span class="t"><b>Installa l'app</b><span>Telefono, tablet o computer</span></span></button><button class="row" data-go="dati"><span class="t"><b>Dove sono i dati</b><span>Drive, computer della società, backup</span></span></button><button class="row" data-go="segnala"><span class="t"><b>Segnala un problema</b></span></button><button class="row" data-act="esci"><span class="t"><b>Esci</b></span></button></div>`}};
 V.richieste=()=>({t:"Richieste di accesso",sub:ctx().cat,h:`<p class="muted">Chi entra con il suo account Google chiede l'accesso. Ricevi un'email per ogni richiesta della tua categoria.</p>
   ${D.richieste.map(x=>`<article class="card"><b>${esc(x.chi)}</b><div class="muted small">${esc(x.email)}</div><p style="margin:8px 0 0">${x.tipo} di <b>${esc(x.di)}</b>, ${x.cat}</p>
   <div class="btns"><button class="btn" data-act="rifiutaReq" data-id="${x.id}">Rifiuta</button><button class="btn pri" data-act="accettaReq" data-id="${x.id}">Accetta e collega a ${esc(x.di)}</button></div></article>`).join("")||'<div class="card allok"><b>Nessuna richiesta</b><span class="muted">Le nuove arrivano anche per email.</span></div>'}`});
@@ -813,12 +840,12 @@ V.palestre=()=>({t:"Palestre e orari",sub:"Tocca un orario per toglierlo",h:`<h2
   <div class="fabspace"></div><button class="fab" data-act="nuovoOrario" aria-label="Aggiungi un orario">${ico("plus")}</button>`});
 V.esercizi=()=>({t:"Esercizi e schemi",sub:"Da Basket Archive",h:`<div class="list">${D.archivio.map(e=>`<div class="row static"><span class="t">${esc(e)}</span></div>`).join("")}</div>`});
 V.registro=()=>({t:"Registro modifiche",h:`<div class="list">${D.registro.map(r=>`<div class="row static"><span class="t"><b>${esc(r[2])}</b><span>${r[0]}, ${esc(r[1])}</span></span></div>`).join("")}</div>`});
-V.societa=()=>({t:"Società e stagioni",h:`<div class="list"><div class="row static"><span class="t"><b>Categorie</b><span>Under 12, Under 13, Under 15</span></span></div><div class="row static"><span class="t"><b>Staff</b><span>Presidente, segreteria, 3 dirigenti e allenatori</span></span></div></div><div class="btns"><button class="btn" data-act="invitaStaff">Invita staff</button><button class="btn pri" data-act="stagione">Nuova stagione guidata</button></div>`});
+V.societa=()=>({t:"Società e stagioni",h:`<div class="list"><div class="row static"><span class="t"><b>Categorie</b><span>Under 12, Under 13, Under 15</span></span></div><div class="row static"><span class="t"><b>Staff</b><span>Presidenti, allenatori, 3 dirigenti (uno per categoria)</span></span></div></div><div class="btns"><button class="btn" data-act="invitaStaff">Invita staff</button><button class="btn pri" data-act="stagione">Nuova stagione guidata</button></div>`});
 V.dati=()=>({t:"Dove sono i dati",h:`<p class="muted" style="margin-top:0">Drive serve da passaggio per condividere. L'archivio vero resta sul computer della società.</p>
   <h2 class="sec">Su Google Drive (condivisi)</h2><div class="card"><ul class="pv"><li>Calendario, risultati e statistiche.</li><li>Stato del certificato (valido o no) e delle rate.</li><li>Elenco ragazzi e persone collegate.</li></ul></div>
   <h2 class="sec">Solo sul computer della società</h2><div class="card"><ul class="pv"><li>File dei certificati medici e documenti.</li><li>Tessere e dati anagrafici completi.</li><li>Archivio delle stagioni passate.</li></ul></div>
   <h2 class="sec">A fine stagione</h2><div class="card"><p style="margin:0">L'app sposta tutto nell'archivio locale e svuota Drive. Prima chiede conferma.</p></div>
-  <h2 class="sec">Copia e backup</h2><div class="list"><div class="row static"><span class="dot d-ok" style="margin-top:0" aria-hidden="true"></span><span class="t"><b>Computer della segreteria</b><span>Copia aggiornata con Google Drive per desktop, ieri alle 23:00</span></span></div><button class="row" data-act="backup"><span class="t"><b>Fai un backup ora</b><span>File protetto da password</span></span></button></div>`});
+  <h2 class="sec">Copia e backup</h2><div class="list"><div class="row static"><span class="dot d-ok" style="margin-top:0" aria-hidden="true"></span><span class="t"><b>Computer della società</b><span>Copia aggiornata con Google Drive per desktop, ieri alle 23:00</span></span></div><button class="row" data-act="backup"><span class="t"><b>Fai un backup ora</b><span>File protetto da password</span></span></button></div>`});
 V.segnala=()=>({t:"Segnala un problema",h:`<div class="card"><label class="f" for="sg">Cosa è successo?</label><textarea class="f" id="sg" placeholder="Il calendario non mostra l'allenamento di lunedì"></textarea><p class="err" id="sgerr" hidden>Descrivi il problema.</p><div class="btns">${B("Invia segnalazione",'data-act="inviaSegn"')}</div></div>`});
 
 
@@ -843,11 +870,11 @@ V.privacy=()=>{const staff=ruolo()!=="fam";const sez=(t,righe)=>`<h2 class="sec"
   return {t:"Privacy e sicurezza",sub:ctx().soc,h:`
   <div class="card"><b>In breve</b><p style="margin:6px 0 0">Raccogliamo solo quello che serve alla squadra. I dati restano sull'account Google della società. Le famiglie vedono solo il proprio ragazzo.</p></div>
   ${sez("Cosa raccogliamo",["Del ragazzo: nome, categoria, numero di maglia, tessera, scadenza del certificato, rate pagate, presenze e punti in partita.","Di genitori, atleti e delegati: nome ed email (dell'account Google o quella usata per il codice).","<b>Non</b> chiediamo numero di telefono, indirizzo, foto dei ragazzi o dati di pagamento."])}
-  ${sez("Chi vede cosa",["Genitore: solo il proprio figlio.","Atleta dai 14 anni: solo sé stesso.","Dirigente e allenatore: la propria categoria.","Segreteria: quote e documenti.","Nei tabellini gli altri ragazzi compaiono solo con il numero di maglia.","Il file del certificato lo vede solo la segreteria; nell'app resta la data di scadenza."])}
-  ${sez("Come sono protetti",["Si entra solo con un account Google, e un dirigente deve approvare ogni nuovo accesso.","I permessi li controlla il server della società, non il telefono.","Solo dirigenti e segreteria possono caricare file e modificare dati.","Ogni modifica finisce nel registro: chi, cosa, quando.","Backup automatico ogni notte.","Nessuna password o chiave segreta dentro l'app. Niente pubblicità, niente tracciamenti."])}
+  ${sez("Chi vede cosa",["Genitore: solo il proprio figlio.","Atleta dai 14 anni: solo sé stesso.","Dirigente: la propria categoria; le altre solo se le sceglie nelle impostazioni.","Allenatori e presidenti: tutte le categorie.","Nei tabellini gli altri ragazzi compaiono solo con il numero di maglia.","Il file del certificato lo vedono solo il dirigente della categoria e i presidenti; nell'app resta la data di scadenza."])}
+  ${sez("Come sono protetti",["Si entra solo con un account Google, e un dirigente deve approvare ogni nuovo accesso.","I permessi li controlla il server della società, non il telefono.","Solo dirigenti, allenatori e presidenti possono caricare file e modificare dati.","Ogni modifica finisce nel registro: chi, cosa, quando.","Backup automatico ogni notte.","Nessuna password o chiave segreta dentro l'app. Niente pubblicità, niente tracciamenti."])}
   ${sez("Quanto li teniamo",["Per la stagione in corso. A fine stagione la società decide cosa archiviare e cosa cancellare, secondo tempi scritti nell'informativa."])}
   ${sez("I tuoi diritti",["Vedere, correggere, scaricare o far cancellare i dati: dal Profilo o scrivendo alla società.","Sotto i 14 anni decide il genitore.","Titolare dei dati è la società sportiva, non chi ha fatto l'app."])}
-  ${staff?`<h2 class="sec">Prima di usarla davvero</h2><div class="card"><ul class="pv chk">${["Valutazione d'impatto privacy (DPIA): obbligatoria per dati di minori trattati in modo continuativo","Informativa per le famiglie e consenso del genitore sotto i 14 anni","Incarico scritto per dirigenti e segreteria","Verifica in due passaggi sull'account Google della società e su quelli dello staff","Tempi di conservazione decisi e scritti"].map(x=>`<li>${x}</li>`).join("")}</ul><p class="muted small" style="margin:8px 0 0">Da preparare con la società. Questa pagina non sostituisce l'informativa ufficiale.</p></div>`:`<p class="muted small">Questa è una sintesi: l'informativa completa te la consegna la società.</p>`}`}};
+  ${staff?`<h2 class="sec">Prima di usarla davvero</h2><div class="card"><ul class="pv chk">${["Valutazione d'impatto privacy (DPIA): obbligatoria per dati di minori trattati in modo continuativo","Informativa per le famiglie e consenso del genitore sotto i 14 anni","Incarico scritto per dirigenti, allenatori e presidenti","Verifica in due passaggi sull'account Google della società e su quelli dello staff","Tempi di conservazione decisi e scritti"].map(x=>`<li>${x}</li>`).join("")}</ul><p class="muted small" style="margin:8px 0 0">Da preparare con la società. Questa pagina non sostituisce l'informativa ufficiale.</p></div>`:`<p class="muted small">Questa è una sintesi: l'informativa completa te la consegna la società.</p>`}`}};
 V.installa=()=>{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);const inst=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
   return {t:"Installa l'app",h:inst?`<div class="card allok"><b>L'app è già installata</b><span class="muted">La trovi tra le tue app.</span></div>`:`
   ${window.__bip?`<div class="btns">${B("Installa l'app",'data-act="installa"')}</div>`:""}
@@ -859,19 +886,18 @@ V.installa=()=>{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);const in
 /* ================= FAMIGLIA / ATLETA (sola lettura) ================= */
 function situazione(a,io){const c=cert(a),r=rateScadute(a);
   return `<div class="tasks">${task(c.c,c.t,a.cert?"Scadenza: "+dataLunga(a.cert)+(c.c!=="ok"?". Consegna il nuovo certificato al dirigente.":""):"Consegna il certificato al dirigente: senza non si può giocare.","")}
-  ${task(r?"warn":"ok",r?D.rate[[0,1].find(i=>!a.rate[i])][0]+" da pagare":"Quote in regola",D.rate.map((x,i)=>`${x[0]} (${x[1]} €): ${a.rate[i]?"pagata":"scade il "+x[2]}`).join(", ")+(r?". Paga in segreteria o con bonifico.":""),"",r?bonifico(a,[0,1].find(i=>!a.rate[i])):"")}</div>`}
+  ${(()=>{if(!r)return task("ok","Quote in regola",D.rate.map((x,i)=>`${x[0]}: ${a.rate[i]?"pagata":"scade il "+x[2]}`).join(", "),"");const i=[0,1].find(k=>!a.rate[k]),x=D.rate[i];
+    return `<article class="task paga"><div class="head"><span class="dot d-warn" aria-hidden="true"></span><div><h3>${x[0]} da pagare</h3><p>${x[1]} €, scaduta il ${x[2]}</p></div>${CHV}</div><button class="stretch" data-act="comePagare" data-id="${a.id}" data-i="${i}" aria-label="Come pagare la ${x[0]}"></button></article>`})()}</div>`}
 function bonifico(a,i){const c=causale(a,i);return `<div class="bon"><div><span class="k">Intestato a</span><b>${esc(D.banca.intest)}</b></div><div><span class="k">IBAN</span><b class="mono">${ibanFmt(D.banca.iban)}</b><button class="btn sm" data-copia="${D.banca.iban}">Copia</button></div><div><span class="k">Causale</span><b>${esc(c)}</b><button class="btn sm" data-copia="${esc(c)}">Copia</button></div><div><span class="k">Importo</span><b>${D.rate[i][1]} €</b></div></div>`}
 function incarichiFam(){const nomi=IDS().flatMap(i=>atleta(i).tutori.map(t=>t.n));const l=D.partite.filter(p=>p.data>=OGGI&&!p.annullata).flatMap(p=>D.INCARICHI.filter(k=>nomi.includes(p.inc[k[0]])).map(k=>[p,k[1]]));
   return l.length?`<h2 class="sec">I tuoi incarichi</h2><div class="list">${l.map(([p,k])=>`<button class="row" data-go="partita" data-id="${p.id}">${dtile(p.data)}<span class="t"><b>${k}</b><span>${quando(p.data)}, contro ${esc(p.avv)}. Ritrovo alle ${p.rit}</span></span>${CHV}</button>`).join("")}</div>`:""}
-function prossimoFam(cats){const e=agenda(cats).find(x=>x.d>=OGGI&&!x.x.annullato&&!x.x.annullata);if(!e)return'<div class="card muted">Niente in programma.</div>';
-  return `<article class="cover hero" style="min-height:150px">${CAMPO}${e.k==="p"?`<div class="muted small">Prossima partita${chiE(e)}</div><p class="when">${quando(e.d)}, ritrovo alle ${e.x.rit}</p><div class="muted">${e.x.casa?"In casa":"In trasferta"} contro ${esc(e.x.avv)}, ${esc(e.x.sede)}</div>`:`<div class="muted small">Prossimo allenamento${chiE(e)}</div><p class="when">${quando(e.d)}, ${e.o}–${e.x.fine}</p><div class="muted">${esc(e.x.pal)}</div>`}</article>`}
 V.home=()=>{const io=ctx().io,sel=SEL().map(atleta),multi=sel.length>1;
   if(multi) return {t:"Home",sub:ctx().soc,h:`${figliBar()}
-  <h2 class="sec">Prossimo impegno</h2>${prossimoFam([...new Set(sel.map(a=>a.cat))])}${incarichiFam()}
+  <h2 class="sec">Impegni</h2>${heroCar([...new Set(sel.map(a=>a.cat))],true)}${incarichiFam()}
   ${sel.map(a=>`<h2 class="sec grp"><i class="wdot w${IDS().indexOf(a.id)}" aria-hidden="true"></i>${esc(a.n)} <span class="muted">${a.cat}</span></h2>${situazione(a)}`).join("")}`};
   const a=sel[0],nome=primo(a.n),st=statsGiocatore(a.id),ult=giocate(a.cat)[0];
   return {t:io?"Ciao "+nome:a.n,sub:a.cat+", "+ctx().soc,h:`${figliBar()}
-  ${prossimoFam([a.cat])}${incarichiFam()}
+  ${heroCar([a.cat],true)}${incarichiFam()}
   <h2 class="sec">${io?"La tua situazione":"Situazione di "+nome}</h2>${situazione(a)}
   ${ult?`<h2 class="sec">Ultima partita</h2><div class="list"><button class="row" data-go="partita" data-id="${ult.id}"><span class="t"><b>${quando(ult.data)} contro ${esc(ult.avv)}</b><span>${ult.tab[a.id]?(io?"Hai segnato ":nome+" ha segnato ")+ult.tab[a.id][0]+" punti":"Non in campo"}</span></span><span class="pill ${ult.ris[0]>ult.ris[1]?"p-ok":"p-ko"}">${ult.ris[0]}–${ult.ris[1]}</span></button></div>`:""}
   <div class="score"><div><b>${st.pres}%</b><span>presenze</span></div><div><b>${st.n}</b><span>partite</span></div><div><b>${st.pt}</b><span>punti</span></div><div><b>${st.n?f1(st.pt/st.n):"–"}</b><span>media</span></div></div>`}};
@@ -906,6 +932,8 @@ function sheetHtml(){const s=S.sheet;if(!s)return"";let h="";
   if(s.k==="ruolo")h=`<h2>Chi sei adesso?</h2><div class="list">${D.contesti.map((c,i)=>`<button class="row" data-ctx="${i}"><span class="t"><b>${c.nome}</b><span>${c.soc}, ${c.cat}</span></span>${i===D.contesto?'<span class="pill p-ok">In uso</span>':""}</button>`).join("")}</div>`;
   if(s.k==="msg")h=`<h2>${esc(s.titolo)}</h2><textarea class="f" id="msgtxt" readonly>${esc(s.testo)}</textarea><div class="btns"><a class="btn pri" href="https://wa.me/?text=${encodeURIComponent(s.testo)}" target="_blank" rel="noopener">Apri in WhatsApp</a><button class="btn" data-act="copia">Copia testo</button></div>`;
   if(s.k==="azioni")h=`<h2>${esc(s.titolo)}</h2><div class="list">${s.voci.map(v=>`<button class="row" ${v[1]} data-close="1"><span class="t"><b style="${v[2]?"color:var(--ko)":""}">${v[0]}</b></span></button>`).join("")}</div>`;
+  if(s.k==="vedocat"){const c=ctx();h=`<h2>Categorie che vedi</h2><p class="muted" style="margin-top:0">La tua resta sempre. Le altre compaiono in calendario, squadra e incroci.</p><div class="list">${tutteCats().map(x=>`<label class="tick"><input type="checkbox" data-vedocat="${x}" ${c.cats.includes(x)?"checked":""} ${x===c.cat?"disabled":""}><b>${x}</b>${x===c.cat?'<span class="pill p-ok" style="margin-left:auto">La tua</span>':""}</label>`).join("")}</div>`}
+  if(s.k==="comePagare"){const a=atleta(s.id),x=D.rate[s.i];h=`<h2>${x[0]}, ${x[1]} €</h2><p class="muted" style="margin-top:0">${esc(a.n.replace(/\.$/,""))}, ${a.rate[s.i]?"pagata.":"scadenza "+x[2]+"."}</p>${bonifico(a,s.i)}<p class="muted small">Puoi pagare anche di persona alla società. Il dirigente segna il pagamento quando lo riceve.</p>`}
   if(s.k==="notif"){const ok="Notification" in window,st=ok?Notification.permission:"",ios=/iPhone|iPad|iPod/.test(navigator.userAgent),home=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
     h=`<h2>Notifiche sul telefono</h2><p class="muted" style="margin-top:0">Arrivano anche ad app chiusa, solo quando c'è qualcosa da fare: certificato, rata, annullamenti e spostamenti, incarichi alle partite.</p>${
     !ok&&ios&&!home?`<div class="note">Su iPhone le notifiche funzionano solo con l'app nella schermata Home: tocca Condividi, poi "Aggiungi alla schermata Home", e apri l'app da lì.</div><div class="btns"><button class="btn wide" data-go="installa">Come si installa</button></div>`
@@ -931,7 +959,7 @@ function sheetHtml(){const s=S.sheet;if(!s)return"";let h="";
 /* ================= ACCESSO E PRIMA CONFIGURAZIONE ================= */
 const PASSI=["Accesso","Chi sei","Collegamento","Avvisi","Aspetto","Pronto"];
 function onbHtml(){const o=S.onb,c=o.ctx!=null?D.contesti[o.ctx]:null,fam=c&&c.tipo==="fam";
-  const dots=o.s?`<div class="steps" aria-label="Passo ${o.s} di 5">${[1,2,3,4,5].map(i=>`<i class="${i<=o.s?"on":""}"></i>`).join("")}</div>`:"";
+  const dots=o.s?`<div class="steps" aria-label="Passo ${o.s===5?4:o.s} di 4">${[1,2,3,4].map(i=>`<i class="${i<=(o.s===5?4:o.s)?"on":""}"></i>`).join("")}</div>`:"";
   let h="";
   if(o.s===0&&!o.mail)h=`<div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="var(--accent)"/><path d="M4 24h40M24 4v40M10 10c8 6 8 22 0 28M38 10c-8 6-8 22 0 28" stroke="#fff" stroke-width="2.2" fill="none"/></svg></div>
     <h1>Gestione Società</h1><p class="lead">Calendario, risultati e avvisi della tua squadra.</p>
@@ -940,7 +968,7 @@ function onbHtml(){const o=S.onb,c=o.ctx!=null?D.contesti[o.ctx]:null,fam=c&&c.t
     <button class="lnk" data-onb="priv">Privacy e sicurezza</button>`;
   if(o.s===0&&o.mail===1)h=`<h1>Entra con l'email</h1><p class="lead">Ti mandiamo un codice di 6 cifre. Niente password da ricordare.</p><label class="f" for="em">Email</label><input class="f" id="em" type="email" value="paolo.r@esempio.it" autocomplete="email"><div class="btns"><button class="btn pri wide" data-onb="manda">Invia il codice</button></div><button class="lnk" data-onb="annullaMail">Usa Google</button>`;
   if(o.s===0&&o.mail===2)h=`<h1>Scrivi il codice</h1><p class="lead">L'abbiamo mandato a paolo.r@esempio.it. Vale 10 minuti.</p><label class="f" for="cd">Codice</label><input class="f" id="cd" inputmode="numeric" maxlength="6" value="482915" autocomplete="one-time-code"><div class="btns"><button class="btn pri wide" data-onb="google">Entra</button></div><button class="lnk" data-onb="manda">Manda un nuovo codice</button>`;
-  if(o.s===1)h=`<h1>Chi sei?</h1><p class="lead">Ciao Paolo. Scegli come usi l'app. Se hai più ruoli, li aggiungi dopo.</p><div class="list">${[[0,"Dirigente o allenatore","Entri con il codice invito della società"],[1,"Segreteria","Entri con il codice invito della società"],[2,"Genitore","Chiedi l'accesso: il dirigente ti collega a tuo figlio"],[3,"Atleta dai 14 anni","Chiedi l'accesso con il tuo account"]].map(x=>`<button class="row" data-scegli="${x[0]}"><span class="t"><b>${x[1]}</b><span>${x[2]}</span></span>${ico("fwd")}</button>`).join("")}</div>
+  if(o.s===1)h=`<h1>Chi sei?</h1><p class="lead">Ciao Paolo. Scegli come usi l'app. Se hai più ruoli, li aggiungi dopo.</p><div class="list">${[[0,"Dirigente","Segui la tua categoria. Entri con il codice invito"],[1,"Allenatore","Vedi tutte le categorie. Entri con il codice invito"],[2,"Presidente","Vedi tutto. Entri con il codice invito"],[3,"Genitore","Chiedi l'accesso: il dirigente ti collega a tuo figlio"],[4,"Atleta dai 14 anni","Chiedi l'accesso con il tuo account"]].map(x=>`<button class="row" data-scegli="${x[0]}"><span class="t"><b>${x[1]}</b><span>${x[2]}</span></span>${ico("fwd")}</button>`).join("")}</div>
     <p class="muted small">Demo: ogni scelta apre l'app con quel ruolo.</p>`;
   if(o.s===2&&!fam)h=`<h1>Codice invito</h1><p class="lead">Te lo manda la società. Serve una volta sola.</p><label class="f" for="cod">Codice</label><input class="f" id="cod" value="STAFF-29QX" autocomplete="off"><div class="btns"><button class="btn pri wide" data-onb="avanti">Entra</button></div>`;
   if(o.s===2&&fam&&!o.inviata)h=`<h1>Chiedi l'accesso</h1><p class="lead">Il dirigente della categoria riceve un'email e ti collega ${c.io?"al tuo profilo":"a tuo figlio"}.</p>
@@ -951,13 +979,11 @@ function onbHtml(){const o=S.onb,c=o.ctx!=null?D.contesti[o.ctx]:null,fam=c&&c.t
   if(o.s===2&&fam&&o.inviata)h=`<h1>Richiesta inviata</h1><p class="lead">Abbiamo scritto al dirigente dell'Under 15. Ricevi un'email appena ti accetta.</p><div class="card allok"><b>Nella demo è già accettata</b><span class="muted">Nella versione vera aspetti la conferma.</span></div><div class="btns"><button class="btn pri wide" data-onb="avanti">Continua</button></div>`;
   if(o.s===3){const v=fam?[["cert","Certificato mancante o in scadenza"],["pag","Rate da pagare"],["cal","Partite e allenamenti annullati o spostati"],["inc","Incarichi alle partite"]]:[["req","Nuove richieste di accesso"],["cert","Certificati in scadenza della squadra"],["ris","Promemoria per il risultato dopo la partita"]];const pr=fam?D.prefs:S.sprefs;
     h=`<h1>Avvisi</h1><p class="lead">Scegli cosa vuoi ricevere. Puoi cambiarlo dopo nelle impostazioni.</p><div class="list">${v.map(x=>`<label class="tick"><input type="checkbox" data-${fam?"pref":"spref"}="${x[0]}" ${pr[x[0]]?"checked":""}><b>${x[1]}</b></label>`).join("")}</div>
-    <label class="f" for="emA">Ricevili anche per email (facoltativo)</label><input class="f" id="emA" type="email" placeholder="nome@esempio.it" value="${esc(D.emailAvvisi)}" data-emailavv="1"><p class="muted small">Gli avvisi li trovi sempre nell'app. Le notifiche sul telefono le attivi poi dalle impostazioni.</p><div class="btns"><button class="btn pri wide" data-onb="avanti">Avanti</button></div>`}
-  if(o.s===4){const t=document.documentElement.getAttribute("data-tema")||"auto";h=`<h1>Aspetto</h1><p class="lead">Scegli il tema. Automatico segue il telefono.</p><div class="seg3">${[["auto","Automatico"],["chiaro","Chiaro"],["scuro","Scuro"]].map(x=>`<button data-temaset="${x[0]}" aria-pressed="${t===x[0]}">${x[1]}</button>`).join("")}</div>
-    <div class="card" style="margin-top:16px"><b>Mettila tra le app</b><p class="muted" style="margin:4px 0 0">Si apre più veloce e funziona anche senza rete. I passi sono in Impostazioni, alla voce "Installa l'app".</p></div><div class="btns"><button class="btn pri wide" data-onb="avanti">Avanti</button></div>`}
-  if(o.s===5)h=fam?`<h1>Tutto pronto</h1><p class="lead">Trovi il prossimo impegno, il calendario, le statistiche e gli avvisi.</p><div class="btns"><button class="btn pri wide" data-onb="fine">Entra nell'app</button></div>`
+    <label class="f" for="emA">Ricevili anche per email (facoltativo)</label><input class="f" id="emA" type="email" placeholder="nome@esempio.it" value="${esc(D.emailAvvisi)}" data-emailavv="1"><p class="muted small">Gli avvisi li trovi sempre nell'app. Notifiche sul telefono e tema chiaro o scuro li scegli poi nelle impostazioni.</p><div class="btns"><button class="btn pri wide" data-onb="avanti">Avanti</button></div>`}
+  if(o.s===5)h=fam?`<h1>Tutto pronto</h1><p class="lead">Trovi il prossimo impegno, il calendario, le statistiche e gli avvisi.</p><div class="card" style="margin-top:16px"><b>Mettila tra le app</b><p class="muted" style="margin:4px 0 0">Si apre più veloce e funziona anche senza rete. I passi sono nelle impostazioni, alla voce "Installa l'app".</p></div><div class="btns"><button class="btn pri wide" data-onb="fine">Entra nell'app</button></div>`
     :`<h1>Tutto pronto</h1><p class="lead">${c.tipo==="dir"?"Per partire bene con la tua squadra:":"Per partire:"}</p><div class="list">${(c.tipo==="dir"?["Controlla la rosa dei ragazzi","Carica il calendario delle partite","Indica palestre e orari","Invita le famiglie con un link"]:["Controlla categorie e staff","Inserisci le quote della stagione","Carica i certificati consegnati"]).map((x,i)=>`<div class="row static"><span class="num">${i+1}</span><span class="t">${x}</span></div>`).join("")}</div><p class="muted small">Li ritrovi in Altro, alla voce "${c.tipo==="dir"?"Prepara la squadra":"Società e stagioni"}".</p><div class="btns"><button class="btn pri wide" data-onb="fine">Entra nell'app</button></div>`;
   return `<div class="demo">Demo con dati finti: niente viene salvato</div><main class="onb">${o.s&&o.s<5?`<button class="lnk back" data-onb="indietro">${ico("back")}Indietro</button>`:""}${dots}${h}</main>${sheetHtml()}${S.toast?`<div class="toast" role="status">${esc(S.toast)}</div>`:""}`}
-const ONB={google:()=>{caricamento("Accesso in corso",900,()=>{S.onb.s=1;S.onb.mail=0});return "wait"},mail:()=>{S.onb.mail=1},annullaMail:()=>{S.onb.mail=0},manda:()=>{S.onb.mail=2;toast("Codice inviato")},priv:()=>{sheet({k:"privOnb"})},avanti:()=>{S.onb.s++},indietro:()=>{if(S.onb.s===2&&S.onb.inviata){S.onb.inviata=false;return}S.onb.s--},invia:()=>{S.onb.inviata=true},
+const ONB={google:()=>{caricamento("Accesso in corso",900,()=>{S.onb.s=1;S.onb.mail=0});return "wait"},mail:()=>{S.onb.mail=1},annullaMail:()=>{S.onb.mail=0},manda:()=>{S.onb.mail=2;toast("Codice inviato")},priv:()=>{sheet({k:"privOnb"})},avanti:()=>{S.onb.s=S.onb.s===3?5:S.onb.s+1},indietro:()=>{if(S.onb.s===2&&S.onb.inviata){S.onb.inviata=false;return}S.onb.s=S.onb.s===5?3:S.onb.s-1},invia:()=>{S.onb.inviata=true},
   fine:()=>{const c=S.onb.ctx;caricamento("Carico la squadra",1300,()=>{D.contesto=c;S.fsel="tutti";S.onb=null;S.stack=[];S.tab=tabs()[0][0];S.anim="in-su";toast("Benvenuto: sei "+ctx().nome.toLowerCase())});return "wait"}};
 
 /* ================= DISEGNO ================= */
@@ -967,7 +993,7 @@ const toastHtml=()=>S.toast?`<div class="toast" role="status">${/salvat|inviat|a
    corrisponde a una voce nella cronologia. Il gesto "indietro" chiude un livello alla volta;
    dalla schermata iniziale il gesto esce dall'app come al solito. */
 let hDepth=0,hIgnora=0;
-function livello(){const sh=S.sheet?1:0;if(S.onb)return S.onb.s+(S.onb.mail?1:0)+sh;return sh+S.stack.length+(S.tab!==tabs()[0][0]?1:0)}
+function livello(){const sh=S.sheet?1:0;if(S.onb)return (S.onb.s===5?4:S.onb.s)+(S.onb.mail?1:0)+sh;return sh+S.stack.length+(S.tab!==tabs()[0][0]?1:0)}
 function syncHist(){const d=livello();if(d>hDepth){for(let i=hDepth;i<d;i++)history.pushState({liv:i+1},"");hDepth=d}else if(d<hDepth){hIgnora++;history.go(d-hDepth);hDepth=d}}
 function unPasso(){if(S.sheet){S.sheet=null;return}
   if(S.onb){if(S.onb.mail){S.onb.mail=0;return}if(S.onb.s>0)S.onb.s--;return}
@@ -995,6 +1021,7 @@ function render(){
   ${sheetHtml()}${toastHtml()}`;
   S.anim=null;S.ultimoNf=nf;S.navVista=true;
   const c=document.getElementById("chk");if(c)controllo();
+  initCar();
   syncHist();
 }
 function controllo(){const c=document.getElementById("chk");if(!c)return;let pt=0,fa=0;document.querySelectorAll("[data-tp]").forEach(x=>{pt+=+x.value||0;const f=document.querySelector(`[data-tf="${x.dataset.tp}"]`);fa+=+f.value||0});
@@ -1021,6 +1048,8 @@ const A={
   msgSettimana:()=>{const fine=iso(new Date(new Date(OGGI+"T12:00").getTime()+7*864e5));const l=agenda(mieCats()).filter(e=>e.d>=OGGI&&e.d<=fine);sheet({k:"msg",titolo:"Messaggio della settimana",testo:"🏀 Questa settimana ("+mieCats().join(", ")+"):\n"+l.map(e=>"• "+giorno(e.d)+", "+e.o+": "+(e.k==="p"?(e.x.annullata?"ANNULLATA ":"")+"partita "+(e.x.casa?"in casa":"in trasferta")+" contro "+e.x.avv+(e.x.rit?" (ritrovo "+e.x.rit+")":""):(e.x.annullato?"allenamento ANNULLATO":"allenamento, "+e.x.pal))).join("\n")})},
   nuovo:()=>toast("Si apre un modulo breve: giorno, ora, dove"),
   notifTel:()=>sheet({k:"notif"}),
+  vedoCat:()=>sheet({k:"vedocat"}),
+  comePagare:b=>sheet({k:"comePagare",id:+b.dataset.id,i:+b.dataset.i}),
   notifAttiva:()=>{if(!("Notification" in window)){toast("Questo browser non supporta le notifiche");return}
     try{Notification.requestPermission().then(st=>{if(st==="granted"){const tit="Gestione Società",o={body:"Le notifiche funzionano: ti avvisiamo per certificati, rate, cambi di programma e incarichi.",icon:"icons/icon-192.png",tag:"prova"};
       const mostra=()=>{try{new Notification(tit,o)}catch(e){}};
@@ -1030,7 +1059,7 @@ const A={
   aggEs:b=>sheet({k:"esercizio",s:b.dataset.id}),
   nuovoGioc:()=>toast("Si apre un modulo breve: nome, maglia, categoria"),
   invito:()=>sheet({k:"msg",titolo:"Invito per la famiglia",testo:"Ciao! La squadra usa un'app per calendario, risultati e avvisi. Entra con il tuo account Google da questo link e chiedi l'accesso: https://esempio.app/u15 . Il dirigente ti collegherà a tuo figlio."}),
-  caricaCert:b=>{const a=atleta(b.dataset.id);pending=()=>{const v=($("#cfm")||{}).value;if(v)a.cert=v;else{const d=new Date(OGGI+"T12:00");d.setFullYear(d.getFullYear()+1);a.cert=d.toISOString().slice(0,10)}D.certRicevuti=D.certRicevuti.filter(x=>x.id!==a.id);log("Certificato di "+a.n+" caricato");toast("Certificato salvato nella cartella Documenti")};sheet({k:"conferma",titolo:"Carica certificato di "+a.n,testo:"Scegli la foto o il PDF del certificato consegnato dalla famiglia. Il file va nella cartella Documenti, visibile solo alla segreteria.",campo:"Data di scadenza (aaaa-mm-gg)",ph:"2027-11-30",ok:"Scegli file e salva"})},
+  caricaCert:b=>{const a=atleta(b.dataset.id);pending=()=>{const v=($("#cfm")||{}).value;if(v)a.cert=v;else{const d=new Date(OGGI+"T12:00");d.setFullYear(d.getFullYear()+1);a.cert=d.toISOString().slice(0,10)}D.certRicevuti=D.certRicevuti.filter(x=>x.id!==a.id);log("Certificato di "+a.n+" caricato");toast("Certificato salvato nella cartella Documenti")};sheet({k:"conferma",titolo:"Carica certificato di "+a.n,testo:"Scegli la foto o il PDF del certificato consegnato dalla famiglia. Il file va nella cartella Documenti, visibile solo al dirigente della categoria e ai presidenti.",campo:"Data di scadenza (aaaa-mm-gg)",ph:"2027-11-30",ok:"Scegli file e salva"})},
   paga:b=>{const a=atleta(b.dataset.id);const i=[0,1].find(i=>!a.rate[i]);if(i!==undefined){a.rate[i]=1;log(D.rate[i][0]+" di "+a.n+" pagata")}toast("Rata segnata pagata")},
   accettaReq:b=>{const r=D.richieste.find(x=>x.id===b.dataset.id);D.richieste=D.richieste.filter(x=>x!==r);const a=D.atleti.find(x=>x.n===r.di);if(a){a.gen=true;if(r.tipo.startsWith("Genitore"))a.tutori.push({n:r.chi,r:"Genitore"})}log(r.chi+" collegato a "+r.di);toast(r.chi+" è dentro: riceve un'email di conferma")},
   rifiutaReq:b=>{const r=D.richieste.find(x=>x.id===b.dataset.id);D.richieste=D.richieste.filter(x=>x!==r);log("Richiesta di "+r.chi+" rifiutata");toast("Richiesta rifiutata")},
@@ -1075,7 +1104,7 @@ const A={
   rinominaCat:()=>sheet({k:"cat",nuova:false,nome:S.scat,col:COL_CAT[S.scat]||COLORI[0]}),
   salvaCat:()=>{const sh=S.sheet,sel=$("#cn").value,nome=(sel==="altro"?$("#cn2").value:($("#cn2").value.trim()||sel)).trim();const staffCtx=D.contesti.filter(x=>x.cats);
     if(!nome||(nome!==sh.nome&&staffCtx.some(x=>x.cats.includes(nome)))){$("#cnerr").hidden=false;return false}
-    if(sh.nuova){staffCtx.forEach(x=>{if(x.tipo==="seg"||x===ctx())x.cats.push(nome)});COL_CAT[nome]=sh.col;D.staff[nome]=[];S.scat=nome;log("Categoria "+nome+" creata");toast("Categoria "+nome+" aggiunta: completa i passi quando vuoi")}
+    if(sh.nuova){staffCtx.forEach(x=>{if(x.tutte||x===ctx())x.cats.push(nome)});COL_CAT[nome]=sh.col;D.staff[nome]=[];S.scat=nome;log("Categoria "+nome+" creata");toast("Categoria "+nome+" aggiunta: completa i passi quando vuoi")}
     else{const old=sh.nome;if(nome!==old){staffCtx.forEach(x=>{x.cats=x.cats.map(c=>c===old?nome:c);if(x.cat===old)x.cat=nome});D.atleti.forEach(a=>{if(a.cat===old)a.cat=nome});D.partite.forEach(p=>{if(p.cat===old)p.cat=nome});D.allen.forEach(p=>{if(p.cat===old)p.cat=nome});D.palestre.forEach(p=>{if(p[3]===old)p[3]=nome});D.staff[nome]=D.staff[old]||[];delete D.staff[old]}COL_CAT[nome]=sh.col;S.scat=nome;log("Categoria "+old+" modificata");toast("Categoria salvata")}
     S.sheet=null},
   archiviaCat:()=>{const c=S.scat;if(ctx().cats.length<2){toast("Serve almeno una categoria");return}pending=()=>{D.contesti.forEach(x=>{if(x.cats)x.cats=x.cats.filter(y=>y!==c)});log("Categoria "+c+" archiviata");toast(c+" archiviata: la puoi riaprire dall'archivio")};sheet({k:"conferma",titolo:"Archiviare "+c+"?",testo:"Sparisce da calendario, squadra e avvisi. Ragazzi, risultati e documenti restano nell'archivio della società.",ok:"Archivia"})},
@@ -1121,7 +1150,7 @@ document.addEventListener("click",e=>{
   if(d.addes!==undefined){seduta(S.sheet.s).es.push(D.archivio[+d.addes]);S.sheet=null;toast("Esercizio aggiunto");render();return}
   if(d.act&&A[d.act]){const r=A[d.act](el);if(r!==false)render()}
 });
-document.addEventListener("change",e=>{const t=e.target;if(t.dataset.pref){D.prefs[t.dataset.pref]=t.checked;if(!S.onb){toast("Preferenze salvate");render()}}if(t.dataset.spref)S.sprefs[t.dataset.spref]=t.checked;if(t.dataset.refin){const r=S.ref[S.stack[S.stack.length-1].p.id];r.in[t.dataset.refin]=t.checked;render()}if(t.id==="reffile"&&t.files[0]){const r=S.ref[S.stack[S.stack.length-1].p.id];if(r.foto&&r.foto.startsWith("blob:"))URL.revokeObjectURL(r.foto);r.foto=URL.createObjectURL(t.files[0]);r.zoom=1;render()}if(t.dataset.borsa){partita(t.dataset.borsa).borsa[t.dataset.i]=t.checked;render()}if(t.dataset.gcal){D.gcal[t.dataset.gcal]=t.checked;toast(t.checked?t.dataset.gcal+" in Google Calendar":t.dataset.gcal+" tolta da Google Calendar");render()}if(t.dataset.regola){D.regole[t.dataset.regola]=t.checked;toast("Regola salvata");render()}if(t.dataset.emailavv)D.emailAvvisi=t.value.trim()});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.vedocat){const c=ctx(),v=t.dataset.vedocat;c.cats=t.checked?tutteCats().filter(x=>c.cats.includes(x)||x===v):c.cats.filter(x=>x!==v);toast(t.checked?v+" aggiunta a ciò che vedi":v+" tolta da ciò che vedi");render();return}if(t.dataset.pref){D.prefs[t.dataset.pref]=t.checked;if(!S.onb){toast("Preferenze salvate");render()}}if(t.dataset.spref)S.sprefs[t.dataset.spref]=t.checked;if(t.dataset.refin){const r=S.ref[S.stack[S.stack.length-1].p.id];r.in[t.dataset.refin]=t.checked;render()}if(t.id==="reffile"&&t.files[0]){const r=S.ref[S.stack[S.stack.length-1].p.id];if(r.foto&&r.foto.startsWith("blob:"))URL.revokeObjectURL(r.foto);r.foto=URL.createObjectURL(t.files[0]);r.zoom=1;render()}if(t.dataset.borsa){partita(t.dataset.borsa).borsa[t.dataset.i]=t.checked;render()}if(t.dataset.gcal){D.gcal[t.dataset.gcal]=t.checked;toast(t.checked?t.dataset.gcal+" in Google Calendar":t.dataset.gcal+" tolta da Google Calendar");render()}if(t.dataset.regola){D.regole[t.dataset.regola]=t.checked;toast("Regola salvata");render()}if(t.dataset.emailavv)D.emailAvvisi=t.value.trim()});
 document.addEventListener("toggle",e=>{const t=e.target;if(t.classList&&t.classList.contains("refai")){const top=S.stack[S.stack.length-1];if(top&&S.ref&&S.ref[top.p.id])S.ref[top.p.id].aiAperto=t.open}},true);
 document.addEventListener("input",e=>{if(e.target.dataset.refai){const top=S.stack[S.stack.length-1];if(top&&S.ref&&S.ref[top.p.id])S.ref[top.p.id].aiTxt=e.target.value}if(e.target.matches("[data-tp],[data-tf],[data-qa]"))controllo();if(e.target.dataset.rq){const r=S.ref[S.stack[S.stack.length-1].p.id];r.parz[+e.target.dataset.rq][+e.target.dataset.l]=e.target.value.replace(/\D/g,"");const t=document.getElementById("reftot");if(t)t.textContent=r.parz.reduce((a,q)=>a+(+q[0]||0),0)+" – "+r.parz.reduce((a,q)=>a+(+q[1]||0),0)}const m={sg:"sgerr",cf:"cferr",bn:"bnerr"};const er=m[e.target.id]&&document.getElementById(m[e.target.id]);if(er)er.hidden=true;if(e.target.matches("[data-qa],[data-qb]")){const r=document.getElementById("rerr");if(r)r.hidden=true}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.sheet){S.sheet=null;render()}});

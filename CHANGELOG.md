@@ -1,5 +1,16 @@
 # CHANGELOG – Gestione Società (nome provvisorio)
 
+## [0.14.0-demo] – 2026-12-03
+### Cambiato
+- Ruoli: tolta la segreteria. Dirigente assegnato alla sua categoria, con "Categorie che vedi" nelle impostazioni per aggiungere le altre; Allenatore e Presidente vedono tutte le categorie. "Chi sei?" ora propone Dirigente, Allenatore, Presidente, Genitore, Atleta. Testi di privacy e registro aggiornati.
+- Configurazione iniziale: tolto il passo "Aspetto" (ora 4 passi). Il tema resta nelle impostazioni, automatico di base. Il consiglio "Mettila tra le app" è passato nell'ultimo passo.
+- Home (staff, presidente, famiglie, atleta): il blocco in alto scorre tra impegno precedente, di oggi o prossimo, e successivo, con i puntini per sapere dove sei (toccabili, utili al computer). Il precedente mostra il risultato o "Inserisci risultato".
+- Famiglie: la rata da pagare è una riga compatta (importo e scadenza); toccandola si apre la finestra con intestatario, IBAN, causale e importo da copiare.
+### Corretto
+- Pulsante "Distinta gara" nel blocco in alto: il testo era bianco su bianco.
+### File
+- prototipo/index.html, demo/index.html, demo/sw.js
+
 ## [0.13.0-demo] – 2026-12-03
 ### Aggiunto
 - Referto, "Leggi con un'AI (facoltativo)": si fotografa solo il punteggio progressivo e i parziali (niente nomi), si copia il prompt per la propria AI (Claude, ChatGPT, Gemini), si incolla la risposta. L'app riempie parziali e canestri, segna in tratteggio le maglie non lette o non in squadra e non lascia salvare finché non sono completate a mano. Scelta "Noi siamo la squadra A/B".

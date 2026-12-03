@@ -10,7 +10,7 @@ App **generica** per società sportive giovanili (proponibile a più società), 
 - Archivio allenamenti (sedute, presenze),
 - Basket Archive (esercizi e Creator Diagrammi).
 
-Utenti: presidenza, segreteria, dirigenti, allenatori, altre figure, genitori, atleti grandi (accesso autonomo, età da confermare: ipotesi 14 anni).
+Utenti: presidenza, dirigenti, allenatori, altre figure, genitori, atleti grandi (accesso autonomo, età da confermare: ipotesi 14 anni).
 
 ## 2. Decisioni prese
 | Data | Decisione |
@@ -36,6 +36,10 @@ Utenti: presidenza, segreteria, dirigenti, allenatori, altre figure, genitori, a
 | 2026-12-02 | Configurazione mai "chiusa": categorie aggiungibili, rinominabili e archiviabili in qualsiasi momento; ogni passo (rosa, calendario, palestre, famiglie, staff) sempre modificabile, stato calcolato dai dati |
 | 2026-12-02 | Calendari Basket confluisce in Gestione Società (mappa approvata): scheda partita (ritrovo, incarichi, borsa, referto), incroci, pause e regole, palestra di casa, promemoria staff, Google Calendar per squadra. Partita in diretta rimandata. Le famiglie ricevono anche l'avviso degli incarichi assegnati |
 | 2026-12-03 | Referto: trascrizione guidata sul telefono (gratis, nessun servizio esterno). Esclusi Gemini gratuito (dati usati da Google, vietato per app usate da minori e nello SEE senza piano a pagamento) e Cloud Vision (richiede fatturazione). OCR di Google Drive via Apps Script da provare come aiuto per le parti stampate |
+| 2026-12-03 | **Niente segreteria.** Ogni dirigente è assegnato alla sua categoria e vede quella; le altre solo se le sceglie in "Categorie che vedi". Allenatori e presidenti (anche più di uno) vedono tutto. Iscrizioni, quote e certificati li gestiscono il dirigente della categoria e i presidenti |
+| 2026-12-03 | Tema chiaro/scuro solo nelle impostazioni, automatico di base (segue il telefono). Tolto dalla configurazione iniziale |
+| 2026-12-03 | Home: il blocco in alto scorre tra impegno precedente, di oggi (o prossimo) e successivo |
+| 2026-12-03 | Famiglie: la rata da pagare è una riga compatta; i dati bancari compaiono solo toccandola |
 | 2026-12-03 | Niente Google Calendar: tolto "Calendario sul telefono". Tutto passa dall'app |
 | 2026-12-03 | Referto: in aggiunta alla trascrizione guidata, "prompt + incolla" con l'AI personale del dirigente, foto del solo punteggio progressivo (nessun nome). L'app controlla i conti |
 | 2026-12-03 | Notifiche: campanella ed email subito; sul telefono dopo, con Web Push (diretto o via Firebase sull'account della società). Accesso Google solo con nome ed email (nessuna verifica Google, nessun limite di utenti) |
@@ -65,7 +69,7 @@ Gestione Società/
 ├ Esercizi e schemi/
 └ <Società>/<Stagione>/
    ├ Giocatori e iscrizioni · Quote · Certificati (scadenze) · Partite e risultati (fogli)
-   ├ Allenamenti/ · Referti/ · Famiglie/ · Documenti/ (solo segreteria) · Backup/
+   ├ Allenamenti/ · Referti/ · Famiglie/ · Documenti/ (solo dirigente della categoria e presidenti) · Backup/
    └ Registro modifiche (foglio)
 ```
 
@@ -76,10 +80,10 @@ Dati minimi: niente documenti d'identità, indirizzi, diagnosi, referti medici, 
 
 ## 6. Ruoli (sintesi)
 Casi previsti: più figli (stessa o diverse categorie o società), genitori separati (accesso sospendibile), ruoli multipli (dirigente e genitore), ragazzo in due categorie, 14 anni (account proprio), 18 anni (decide l'atleta), delegati, senza Google (codice via email), trasferimento (collegamento archiviato).
-Presidente/vice: tutto · Segreteria: iscrizioni, quote, documenti, carica certificati · Dirigente e allenatore: la propria categoria, accetta le richieste d'accesso, carica certificati, annulla/sposta, risultati · Genitore: sola lettura sul figlio · Atleta (≥14): sola lettura su sé stesso. Nel tabellino le famiglie vedono gli altri ragazzi solo col numero di maglia.
+Presidenti (uno o più): tutto, compresi iscrizioni, quote e documenti · Allenatore: tutte le categorie · Dirigente: la propria categoria (altre solo se scelte in "Categorie che vedi"), accetta le richieste d'accesso, carica certificati, segna i pagamenti, annulla/sposta, risultati · Genitore: sola lettura sul figlio · Atleta (≥14): sola lettura su sé stesso. Nel tabellino le famiglie vedono gli altri ragazzi solo col numero di maglia.
 
 ## 7. Navigazione (prototipo v3, 2026-12-02)
-- Apertura: Accesso → Chi sei → Codice invito / Richiesta di accesso → Avvisi → Aspetto → Pronto.
+- Apertura: Accesso → Chi sei (Dirigente, Allenatore, Presidente, Genitore, Atleta) → Codice invito / Richiesta di accesso → Avvisi → Pronto. Il tema si sceglie nelle impostazioni.
 - Staff: Oggi (sezioni: prossimo impegno, da fare, settimana, squadra, ultima partita) · Calendario (mese + In arrivo / Già fatti, pulsante +) · Squadra (categorie → ragazzi per stato) · Altro (strumenti + Impostazioni). Campanella "Da fare" in alto. Sposta/annulla = avviso automatico a tutte le famiglie.
 - Famiglia e atleta (sola lettura): Home (prossimo impegno, certificato, rate, ultima partita) · Calendario (con annullati barrati) · Statistiche (mie / squadra) · Avvisi. Profilo dall'icona in alto con scelta degli avvisi.
 - Partita giocata: risultato, parziali per quarto, grafico andamento, tabellino.

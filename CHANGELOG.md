@@ -1,5 +1,14 @@
 # CHANGELOG – Gestione Società (nome provvisorio)
 
+## [0.13.0-demo] – 2026-12-03
+### Aggiunto
+- Referto, "Leggi con un'AI (facoltativo)": si fotografa solo il punteggio progressivo e i parziali (niente nomi), si copia il prompt per la propria AI (Claude, ChatGPT, Gemini), si incolla la risposta. L'app riempie parziali e canestri, segna in tratteggio le maglie non lette o non in squadra e non lascia salvare finché non sono completate a mano. Scelta "Noi siamo la squadra A/B".
+- Impostazioni (staff e famiglie): "Notifiche sul telefono" con stato, pulsante "Attiva le notifiche" e notifica di prova; su iPhone senza app nella schermata Home spiega come installarla.
+### Tolto
+- "Calendario sul telefono" (Google Calendar): tutto passa dall'app.
+### File
+- prototipo/index.html, demo/index.html, demo/sw.js
+
 ## [0.12.0-demo] – 2026-12-03
 ### Aggiunto
 - "Trascrivi dal referto" (livello 1, gratis e senza servizi esterni), tarato sul referto UISP/FIP:

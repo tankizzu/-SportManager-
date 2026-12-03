@@ -36,6 +36,10 @@ Utenti: presidenza, segreteria, dirigenti, allenatori, altre figure, genitori, a
 | 2026-12-02 | Configurazione mai "chiusa": categorie aggiungibili, rinominabili e archiviabili in qualsiasi momento; ogni passo (rosa, calendario, palestre, famiglie, staff) sempre modificabile, stato calcolato dai dati |
 | 2026-12-02 | Calendari Basket confluisce in Gestione Società (mappa approvata): scheda partita (ritrovo, incarichi, borsa, referto), incroci, pause e regole, palestra di casa, promemoria staff, Google Calendar per squadra. Partita in diretta rimandata. Le famiglie ricevono anche l'avviso degli incarichi assegnati |
 | 2026-12-03 | Referto: trascrizione guidata sul telefono (gratis, nessun servizio esterno). Esclusi Gemini gratuito (dati usati da Google, vietato per app usate da minori e nello SEE senza piano a pagamento) e Cloud Vision (richiede fatturazione). OCR di Google Drive via Apps Script da provare come aiuto per le parti stampate |
+| 2026-12-03 | Niente Google Calendar: tolto "Calendario sul telefono". Tutto passa dall'app |
+| 2026-12-03 | Referto: in aggiunta alla trascrizione guidata, "prompt + incolla" con l'AI personale del dirigente, foto del solo punteggio progressivo (nessun nome). L'app controlla i conti |
+| 2026-12-03 | Notifiche: campanella ed email subito; sul telefono dopo, con Web Push (diretto o via Firebase sull'account della società). Accesso Google solo con nome ed email (nessuna verifica Google, nessun limite di utenti) |
+| 2026-12-03 | Due repo: SportManager per le prove, una repo ufficiale per le famiglie; backend di prova separato da quello con dati veri |
 | 2026-12-02 | Statistiche squadra e giocatore sul modello di "Calendari Basket 2026/27" (vinte–perse, medie, forma, quarti, marcatori, tabella giocatori) |
 
 ## 3. Architettura proposta (versione Google)
@@ -52,7 +56,7 @@ Drive dell'account della società: cartella "Gestione Società/"
 ```
 Perché Apps Script e non un file per famiglia: il server gira come account della società, quindi genitori e atleti non hanno mai accesso diretto a Fogli o cartelle; ogni richiesta passa dal controllo dei permessi. Risolve la "domanda aperta" sui genitori senza condividere file.
 
-Limiti noti: niente notifiche push (solo avvisi all'apertura, email, WhatsApp preparato); Apps Script lento (1–3 s); quote giornaliere dell'account gratuito.
+Limiti noti: notifiche sul telefono non ancora previste nel backend (per ora avvisi nell'app, email, WhatsApp preparato); Apps Script lento (1–3 s); quote giornaliere dell'account gratuito.
 
 ## 4. Struttura cartelle sul Drive della società
 ```

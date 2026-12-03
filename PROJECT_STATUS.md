@@ -1,6 +1,6 @@
 # PROJECT_STATUS – Gestione Società (nome provvisorio)
 
-Ultimo aggiornamento: 2026-12-02
+Ultimo aggiornamento: 2026-12-03
 Fase attuale: **0 – Prototipo cliccabile con dati finti** (in corso)
 
 ## Fatto
@@ -23,11 +23,13 @@ Vedi PROJECT_ARCHITECTURE.md §8.
 - Sconto fratelli e quote per famiglia (da discutere con le società).
 - Età per l'accesso autonomo degli atleti (ipotesi 14 anni).
 - Accesso per chi non ha Google (ipotesi: codice via email, più avanti).
+- Nome della repo ufficiale per le famiglie (separata dalla repo di prova SportManager); il link non dovrà più cambiare.
 - Creare l'account Google della società (a carico dell'utente).
 
 ## Rischi
 - Progetto ampio: procedere a piccoli passi, una categoria per volta.
-- Notifiche: email gratuite (~100 destinatari al giorno con Gmail gratuito); notifiche push da valutare.
+- Notifiche: si parte con campanella ed email (~100 destinatari al giorno con Gmail gratuito). Notifiche sul telefono ad app chiusa in un secondo momento: Web Push diretto da Apps Script (da provare: serve una libreria di cifratura) oppure Firebase sullo stesso account della società. Su iPhone servono iOS 16.4+ e app nella schermata Home.
+- Lettura del referto con AI: solo con l'AI personale del dirigente (prompt + incolla) e foto del solo punteggio progressivo; la risposta va sempre controllata.
 - Certificati medici: solo sull'account della società, file cancellato dopo l'approvazione.
 - Informativa privacy da far rivedere alla società prima di coinvolgere le famiglie.
 

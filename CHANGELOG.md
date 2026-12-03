@@ -1,5 +1,15 @@
 # CHANGELOG – Gestione Società (nome provvisorio)
 
+## [0.15.0-demo] – 2026-12-03
+### Aggiunto
+- Partita: "Condividi il risultato come immagine" (dopo la gara) e "Immagine della partita" (prima), sul modello di Calendari Basket: logo, risultato, parziali, migliori marcatori, punti per quarto e tabellino con i soli numeri di maglia. Pulsante Condividi (sul telefono apre la condivisione, sul computer scarica il PNG).
+- Impostazioni staff: "Logo della società". Il logo compare in alto nelle schermate principali, nella barra laterale su tablet e computer, nella schermata di accesso, nell'icona della scheda del browser e al centro delle immagini; il colore delle immagini si adatta al colore del logo.
+- Statistiche (di squadra, della famiglia, risultato della partita): all'apertura i numeri contano fino al valore, le barre crescono, i riquadri salgono. Con "riduci movimento" niente animazione.
+### Cambiato
+- Finestre a comparsa: si chiudono trascinandole in basso (dal bordo in alto, o dal contenuto quando è già in cima; col mouse dalla maniglia), toccando fuori, con Esc o con il gesto indietro. Aprirle e chiuderle non ridisegna più la schermata sotto.
+### File
+- prototipo/index.html, demo/index.html, demo/sw.js
+
 ## [0.14.0-demo] – 2026-12-03
 ### Cambiato
 - Ruoli: tolta la segreteria. Dirigente assegnato alla sua categoria, con "Categorie che vedi" nelle impostazioni per aggiungere le altre; Allenatore e Presidente vedono tutte le categorie. "Chi sei?" ora propone Dirigente, Allenatore, Presidente, Genitore, Atleta. Testi di privacy e registro aggiornati.

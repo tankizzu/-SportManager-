@@ -1,5 +1,21 @@
 # CHANGELOG – Gestione Società (nome provvisorio)
 
+## [0.16.0-demo] – 2026-12-11
+### Aggiunto
+- Codice famiglia (es. FAM-7K2Q): personale, uno per genitore, monouso, valido 14 giorni. Dalla scheda del ragazzo: "Crea un codice per un genitore", elenco dei codici con stato e "Rimanda"; finestra con il codice grande, "Manda per email", "Manda su WhatsApp" (messaggio già scritto), "Copia messaggio".
+- "Aggiungi un ragazzo" (il + nella categoria): nome, maglia, categoria, tesseramento, genitore facoltativo. Se c'è il genitore parte subito il codice; altrimenti il ragazzo resta in archivio e il codice si crea quando serve.
+- Tesseramento per ogni ragazzo: Tesserato (numero e data), Pratica in corso, Non tesserato. Scheda in cima al ragazzo con "Aggiorna tesseramento"; nella categoria la riga "Tesseramento 8/10" apre l'elenco diviso in Non tesserati, Pratica in corso, Tesserati.
+- Squadra: riga "Da sistemare" con le richieste di accesso.
+- Famiglie: in Profilo "Aggiungi un figlio con un codice".
+### Cambiato
+- Accesso di genitori e atleti: prima "Hai un codice?" (Entra); in alternativa "Chiedi l'accesso", poi "Ho ricevuto il codice".
+- Richieste di accesso → "Da sistemare": se il ragazzo è già in archivio "Collega e manda il codice", se è un nome nuovo si sceglie la categoria e "Aggiungi e manda il codice".
+- Chi non è tesserato non può giocare: finisce in "Non possono giocare" e non si può convocare (etichetta "Tessera").
+### Corretto
+- "2 rata scaduta" → "2 rate scadute"; presenze "NaN%" per un ragazzo appena aggiunto.
+### File
+- prototipo/index.html, demo/index.html, demo/sw.js
+
 ## [0.15.0-demo] – 2026-12-03
 ### Aggiunto
 - Partita: "Condividi il risultato come immagine" (dopo la gara) e "Immagine della partita" (prima), sul modello di Calendari Basket: logo, risultato, parziali, migliori marcatori, punti per quarto e tabellino con i soli numeri di maglia. Pulsante Condividi (sul telefono apre la condivisione, sul computer scarica il PNG).

@@ -14,7 +14,7 @@ Fase attuale: **0 – Prototipo cliccabile con dati finti** (in corso)
 - Provare la demo installata su iPhone e Android.
 - Far provare il prototipo allo staff e alle due società.
 - Raccogliere correzioni su schermate e pulsanti.
-- Whiteboard "mappa completa dell'app" aggiornata alla demo 0.15.0 (3 dic 2026), con la schermata accanto a ogni scheda.
+- Whiteboard "mappa completa dell'app" aggiornata alla demo 0.16.x (11 dic 2026), con la schermata accanto a ogni scheda.
 
 ## Prossime fasi
 Vedi PROJECT_ARCHITECTURE.md §8.

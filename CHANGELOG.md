@@ -1,5 +1,11 @@
 # CHANGELOG – Gestione Società (nome provvisorio)
 
+## [0.16.1-demo] – 2026-12-11
+### Corretto
+- Sottotitolo della scheda del ragazzo: "tessera FIP …" invece di "tesserato, fip …".
+### Mappa
+- Whiteboard aggiornata: "Hai un codice?", richieste "Da sistemare", tesseramento (elenco e finestra), "Aggiungi un ragazzo", "Codice di accesso", "Aggiungi un figlio"; 14 schermate nuove.
+
 ## [0.16.0-demo] – 2026-12-11
 ### Aggiunto
 - Codice famiglia (es. FAM-7K2Q): personale, uno per genitore, monouso, valido 14 giorni. Dalla scheda del ragazzo: "Crea un codice per un genitore", elenco dei codici con stato e "Rimanda"; finestra con il codice grande, "Manda per email", "Manda su WhatsApp" (messaggio già scritto), "Copia messaggio".

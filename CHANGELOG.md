@@ -1,5 +1,14 @@
 # CHANGELOG – Gestione Società (nome provvisorio)
 
+## [0.17.0-demo] – 2026-12-12
+### Aggiunto (prova, da scegliere)
+- Aspetto → "Stile di prova": Attuale, A Essenziale, B Cruscotto (anche con ?stile=a / ?stile=b nel link). Si ricorda sul dispositivo.
+- In A e B: ora grande nel blocco in alto con il giorno sopra (Oggi, Domani, Mercoledì); stati con icona e parola (✓ ! ✕) oltre al colore; testo grigio più scuro (contrasto 7,5:1 invece di 5,1:1); puntini e link "Calendario" toccabili a 44 px; mese delle date a 12 px.
+- A Essenziale, pagina Oggi: blocco in alto, Da fare con contatore e al massimo 3 righe con un pulsante ciascuna, Prossimi giorni. Famiglie: certificato e quote come righe con etichetta di stato.
+- B Cruscotto, pagina Oggi: blocco in alto e 4 riquadri con numeri grandi (cose da fare, non possono giocare, da tesserare, richieste; per il presidente rate scadute), poi Prossimi giorni. Famiglie: 4 riquadri (certificato, quote, presenze, punti a partita).
+### File
+- prototipo/index.html, demo/index.html, demo/sw.js
+
 ## [0.16.1-demo] – 2026-12-11
 ### Corretto
 - Sottotitolo della scheda del ragazzo: "tessera FIP …" invece di "tesserato, fip …".

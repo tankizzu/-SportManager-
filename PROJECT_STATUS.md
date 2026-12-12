@@ -23,7 +23,6 @@ Vedi PROJECT_ARCHITECTURE.md §8.
 - Sconto fratelli e quote per famiglia (da discutere con le società).
 - Età per l'accesso autonomo degli atleti (ipotesi 14 anni).
 - Accesso per chi non ha Google (ipotesi: codice via email, più avanti).
-- Scegliere lo stile della pagina iniziale tra Attuale, A Essenziale e B Cruscotto (prova in Aspetto → Stile di prova); poi diventa quello di base e gli altri si tolgono.
 - Nome della repo ufficiale per le famiglie (separata dalla repo di prova SportManager); il link non dovrà più cambiare.
 - Creare l'account Google della società (a carico dell'utente).
 

@@ -1,5 +1,13 @@
 # CHANGELOG – Gestione Società (nome provvisorio)
 
+## [0.18.0-demo] – 2026-12-12
+### Cambiato
+- Scelto lo stile **B Cruscotto**, ora l'unico: pagina Oggi con blocco in alto e 4 riquadri a numeri grandi; Home delle famiglie con i riquadri certificato, quote, presenze, punti; ora grande con il giorno sopra; stati con icona e parola; testo grigio più scuro (#545458 chiaro, #AEAEB2 scuro).
+### Tolto
+- "Stile di prova" in Aspetto, gli stili Attuale e A Essenziale con il loro codice; dalla pagina Oggi del dirigente "Da fare" a schede, "Questa settimana", "La tua squadra" e "Ultima partita" (l'ultima partita si vede scorrendo il blocco in alto, il resto è nei riquadri e in Prossimi giorni).
+### File
+- prototipo/index.html, demo/index.html, demo/sw.js
+
 ## [0.17.0-demo] – 2026-12-12
 ### Aggiunto (prova, da scegliere)
 - Aspetto → "Stile di prova": Attuale, A Essenziale, B Cruscotto (anche con ?stile=a / ?stile=b nel link). Si ricorda sul dispositivo.

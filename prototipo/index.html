@@ -14,7 +14,7 @@
    COLOUR and TYPE: stile iTunes: bianco, gruppi grigio chiaro, rosso lampone; testo di sistema, titoli grandi.
    LAYOUT: colonna da telefono, barra in basso a 4 schede (staff), pagina unica (famiglia). */
 :root{
-  --bg:#FFFFFF; --card:#F2F2F7; --card2:#FFFFFF; --ink:#1C1C1E; --muted:#6E6E73; --line:rgba(60,60,67,.2);
+  --bg:#FFFFFF; --card:#F2F2F7; --card2:#FFFFFF; --ink:#1C1C1E; --muted:#545458; --line:rgba(60,60,67,.2);
   --accent:#FA2D48; --accent-ink:#FFFFFF; --accent-soft:#FFE4E8;
   --ok:#248A3D; --ok-soft:#E3F5E8; --warn:#B35C00; --warn-soft:#FFF0DB; --ko:#D70015; --ko-soft:#FFE5E7;
   --fam:#0A6CD6; --fam-soft:#E1EEFD; --tr:#8E8E93; --tr-soft:#E5E5EA; --hero:#1D2B53; --bar:rgba(249,249,249,.9);
@@ -22,13 +22,13 @@
   color-scheme:light;
 }
 :root[data-tema="scuro"]{
-  --bg:#000000; --card:#1C1C1E; --card2:#2C2C2E; --ink:#F5F5F7; --muted:#98989D; --line:rgba(84,84,88,.55);
+  --bg:#000000; --card:#1C1C1E; --card2:#2C2C2E; --ink:#F5F5F7; --muted:#AEAEB2; --line:rgba(84,84,88,.55);
   --accent:#FF375F; --accent-ink:#FFFFFF; --accent-soft:#3D1620;
   --ok:#30D158; --ok-soft:#10301A; --warn:#FF9F0A; --warn-soft:#3A2508; --ko:#FF453A; --ko-soft:#3D1412;
   --fam:#409CFF; --fam-soft:#0E2440; --tr:#98989D; --tr-soft:#2C2C2E; --hero:#1E2A4A; --bar:rgba(22,22,24,.88); color-scheme:dark;
 }
 @media (prefers-color-scheme:dark){:root:not([data-tema="chiaro"]){
-  --bg:#000000; --card:#1C1C1E; --card2:#2C2C2E; --ink:#F5F5F7; --muted:#98989D; --line:rgba(84,84,88,.55);
+  --bg:#000000; --card:#1C1C1E; --card2:#2C2C2E; --ink:#F5F5F7; --muted:#AEAEB2; --line:rgba(84,84,88,.55);
   --accent:#FF375F; --accent-ink:#FFFFFF; --accent-soft:#3D1620;
   --ok:#30D158; --ok-soft:#10301A; --warn:#FF9F0A; --warn-soft:#3A2508; --ko:#FF453A; --ko-soft:#3D1412;
   --fam:#409CFF; --fam-soft:#0E2440; --tr:#98989D; --tr-soft:#2C2C2E; --hero:#1E2A4A; --bar:rgba(22,22,24,.88); color-scheme:dark;}}
@@ -370,21 +370,14 @@ nav.tabs .badge,.ib.bell .badge{background:var(--accent);border:2px solid var(--
 @keyframes cresce{from{transform:scaleX(0)}to{transform:none}}@keyframes sale{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes gira{from{opacity:0;transform:scale(.4) rotate(-90deg)}to{opacity:1;transform:none}}}
 .codbig{font:800 34px/1.1 var(--cond);letter-spacing:.08em;text-align:center;padding:16px;border-radius:14px;background:var(--accent-soft);color:var(--ink);margin:4px 0 6px;user-select:all}
 .g2{display:grid;grid-template-columns:1fr 2fr;gap:10px}
-/* ===== stili di prova A e B ===== */
-:root[data-stile]{--muted:#545458}
-:root[data-stile][data-tema="scuro"]{--muted:#AEAEB2}
-@media (prefers-color-scheme:dark){:root[data-stile]:not([data-tema="chiaro"]){--muted:#AEAEB2}}
-:root[data-stile] .hero .pill{display:inline-block}:root[data-stile] .hero .pill::first-letter,:root[data-stile] .hero .muted.small::first-letter{text-transform:uppercase}
-:root[data-stile] .hdots button{padding:19px 4px}:root[data-stile] .hdots{margin:-8px 0 -10px}:root[data-stile] .lnk{min-height:44px;display:inline-flex;align-items:center}:root[data-stile] .dt small{font-size:12px}
+/* ===== stile B "Cruscotto" (scelto il 12/12/2026) ===== */
+.hero .pill{display:inline-block}.hero .pill::first-letter,.hero .muted.small::first-letter{text-transform:uppercase}
+.hdots button{padding:19px 4px}.hdots{margin:-8px 0 -10px}.lnk{min-height:44px;display:inline-flex;align-items:center}.dt small{font-size:12px}
 .when2{margin:0}.when2 .d{display:block;font-size:15px;font-weight:600;opacity:.85}.when2 b{display:block;font-size:44px;font-weight:800;letter-spacing:-.02em;line-height:1.05}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:4px 10px 4px 4px;border-radius:999px;white-space:nowrap}
 .chip i{font-style:normal;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
 .c-ok{background:var(--ok-soft);color:var(--ok)}.c-ok i{background:var(--ok)}.c-warn{background:var(--warn-soft);color:var(--warn)}.c-warn i{background:var(--warn)}.c-ko{background:var(--ko-soft);color:var(--ko)}.c-ko i{background:var(--ko)}.c-tr{background:var(--tr-soft);color:var(--muted)}.c-tr i{background:var(--tr)}
-:root[data-stile] .sem{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
-.cnt{display:inline-flex;min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:var(--accent);color:#fff;font-size:14px;align-items:center;justify-content:center;vertical-align:3px;margin-left:4px}
-.trow{align-items:center;gap:12px}.trow .t b{font-size:16px}
-.ic{font-style:normal;flex:0 0 28px;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px}
-.ic-ok{background:var(--ok)}.ic-warn{background:var(--warn)}.ic-ko{background:var(--ko)}.ic-tr{background:var(--fam)}
+.sem{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
 .kpi{position:relative;text-align:left;border:0;border-radius:var(--r);padding:14px 14px 12px;min-height:104px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
 div.kpi{cursor:default}
@@ -594,7 +587,6 @@ const atleta=id=>D.atleti.find(a=>a.id===+id);
 const partita=id=>D.partite.find(p=>p.id===id);
 const seduta=id=>D.allen.find(s=>s.id===id);
 D.logo=null;D.logoCol=null;
-try{const q=new URLSearchParams(location.search).get("stile"),m=q!=null?q:localStorage.getItem("gs-stile");if(m)document.documentElement.dataset.stile=m}catch(e){}
 const ctx=()=>D.contesti[D.contesto];
 const tutteCats=()=>[...new Set(D.contesti.filter(x=>x.tutte).flatMap(x=>x.cats))];
 const ruolo=()=>ctx().tipo;
@@ -659,13 +651,12 @@ function log(cosa){D.registro.unshift(["adesso",ctx().nome,cosa])}
 function avvisa(k,t){D.avvisi.unshift({d:OGGI,k,t})}
 function avvisaId(k,id,t){D.avvisi.unshift({d:OGGI,k,id,t})}
 const task=(c,tit,sub,btn,extra="")=>`<article class="task"><div class="head"><span class="dot d-${c}" aria-hidden="true"></span><div><h3>${tit}</h3>${sub?`<p>${sub}</p>`:""}</div></div>${btn?`<div class="go">${btn}</div>`:""}${extra}</article>`;
-const STILE=()=>document.documentElement.dataset.stile||"";
 const ICOST={ok:"✓",warn:"!",ko:"✕",tr:"•"};
 const chip=(k,t)=>`<span class="chip c-${k}"><i aria-hidden="true">${ICOST[k]||"•"}</i>${t}</span>`;
 function quandoB(d){const g=tra(d);if(g===0)return"Oggi";if(g===1)return"Domani";if(g===-1)return"Ieri";const dt=new Date(d+"T12:00"),w=["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"][dt.getDay()];
   if(g>1&&g<7)return w;return w.slice(0,3)+" "+dt.getDate()+" "+MESI[dt.getMonth()].slice(0,3)}
-const labS=l=>STILE()&&(l==="Oggi"||l==="Prossimo")?"":l+": ";
-function whenH(d,o){return STILE()?`<p class="when2"><span class="d">${quandoB(d)}</span><b>${o}</b></p>`:`<p class="when">${quando(d)}, ${o}</p>`}
+const labS=l=>l==="Oggi"||l==="Prossimo"?"":l+": ";
+function whenH(d,o){return `<p class="when2"><span class="d">${quandoB(d)}</span><b>${o}</b></p>`}
 const B=(txt,attrs,cls="pri wide")=>`<button class="btn ${cls}" ${attrs}>${txt}</button>`;
 const primoSolo=arr=>arr.map((x,i)=>i?x.replace(/class="btn (pri|fam) wide"/,'class="btn wide"'):x);
 
@@ -717,7 +708,7 @@ function cardStaff(e,lab){if(e.k==="p"){const p=e.x,past=e.d<OGGI;const act=past
   const s=e.x,np=s.pres?Object.values(s.pres).filter(Boolean).length:0;const act=s.data===OGGI&&!s.pres?B("Segna presenze",`data-go="seduta" data-id="${s.id}"`):"";
   return `<article class="cover hero">${CAMPO}<span class="pill">${labS(lab)}allenamento, ${s.cat}</span>${whenH(s.data,s.ora+"–"+s.fine)}<div class="muted">${esc(s.pal)}: ${esc(s.ob)}${e.d<OGGI&&np?`. ${np} presenti`:""}</div>${act?`<div class="btns">${act}</div>`:""}<button class="stretch" data-go="seduta" data-id="${s.id}" aria-label="Apri l'allenamento"></button></article>`}
 function cardFam(e,lab){const past=e.d<OGGI;
-  return `<article class="cover hero" style="min-height:150px">${CAMPO}${e.k==="p"?`<div class="muted small">${labS(lab)}partita${chiE(e)}</div>${whenH(e.d,past?e.o:e.x.rit)}${!past&&STILE()?'<div class="muted small" style="margin-top:-4px">ritrovo</div>':""}<div class="muted">${e.x.casa?"In casa":"In trasferta"} contro ${esc(e.x.avv)}${past&&e.x.ris?`. ${e.x.ris[0]>e.x.ris[1]?"Vinta":"Persa"} <b>${e.x.ris[0]}–${e.x.ris[1]}</b>`:", "+esc(e.x.sede)}</div><button class="stretch" data-go="partita" data-id="${e.x.id}" aria-label="Apri la partita contro ${esc(e.x.avv)}"></button>`:`<div class="muted small">${labS(lab)}allenamento${chiE(e)}</div>${whenH(e.d,e.o+"–"+e.x.fine)}<div class="muted">${esc(e.x.pal)}</div>`}</article>`}
+  return `<article class="cover hero" style="min-height:150px">${CAMPO}${e.k==="p"?`<div class="muted small">${labS(lab)}partita${chiE(e)}</div>${whenH(e.d,past?e.o:e.x.rit)}${!past?'<div class="muted small" style="margin-top:-4px">ritrovo</div>':""}<div class="muted">${e.x.casa?"In casa":"In trasferta"} contro ${esc(e.x.avv)}${past&&e.x.ris?`. ${e.x.ris[0]>e.x.ris[1]?"Vinta":"Persa"} <b>${e.x.ris[0]}–${e.x.ris[1]}</b>`:", "+esc(e.x.sede)}</div><button class="stretch" data-go="partita" data-id="${e.x.id}" aria-label="Apri la partita contro ${esc(e.x.avv)}"></button>`:`<div class="muted small">${labS(lab)}allenamento${chiE(e)}</div>${whenH(e.d,e.o+"–"+e.x.fine)}<div class="muted">${esc(e.x.pal)}</div>`}</article>`}
 function heroCar(cats,fam){const l=agenda(cats).filter(x=>!x.x.annullato&&!x.x.annullata),i=l.findIndex(x=>x.d>=OGGI);
   const prev=i<0?l[l.length-1]:l[i-1],cur=i<0?null:l[i],nxt=i<0?null:l[i+1];
   const it=[[prev,"Precedente"],[cur,cur&&cur.d===OGGI?"Oggi":"Prossimo"],[nxt,"Dopo"]].filter(x=>x[0]);
@@ -782,26 +773,17 @@ const causale=(a,i)=>D.banca.causale.replace("{rata}",D.rate[i][0]).replace("{ra
 const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 function acc(key,tit,n,body,def=false,dot=""){const o=key in S.open?S.open[key]:def;return `<section class="acc${o?" open":""}"><button class="acch" data-apri="${key}" data-def="${def}" aria-expanded="${o}">${dot}<span class="tt">${tit}</span><span class="cnt">${n}</span>${CHEV}</button>${o?`<div class="accb">${body}</div>`:""}</section>`}
 function figliBar(tutti=true){if(IDS().length<2)return"";const v=(tutti?[["tutti","Tutti"]]:[]).concat(IDS().map(i=>[i,primo(atleta(i).n)]));const cur=tutti?S.fsel:IO().id;return `<div class="legend tog figli">${v.map(x=>`<button data-figlio="${x[0]}" aria-pressed="${String(cur)===String(x[0])}">${x[0]==="tutti"?"":`<i class="w${IDS().indexOf(x[0])}"></i>`}${x[1]}</button>`).join("")}</div>`}
-function semaforoRiga(l){const n=k=>l.filter(a=>semaforo(a)===k).length;if(STILE())return `<span class="sem">${n("ko")?chip("ko",n("ko")+" non giocano"):""}${n("warn")?chip("warn",n("warn")+" da controllare"):""}${!n("ko")&&!n("warn")?chip("ok","Tutto a posto"):""}</span>`;return `<span class="sem">${n("ko")?`<span class="pill p-ko">${n("ko")} non giocano</span>`:""}${n("warn")?`<span class="pill p-warn">${n("warn")} da controllare</span>`:""}${!n("ko")&&!n("warn")?'<span class="pill p-ok">Tutto a posto</span>':""}</span>`}
+function semaforoRiga(l){const n=k=>l.filter(a=>semaforo(a)===k).length;return `<span class="sem">${n("ko")?chip("ko",n("ko")+" non giocano"):""}${n("warn")?chip("warn",n("warn")+" da controllare"):""}${!n("ko")&&!n("warn")?chip("ok","Tutto a posto"):""}</span>`}
 V.oggi=()=>{const r=ruolo(),t=daFare(),n=t.length;
   const daf=`<div class="list"><button class="row" data-act="notifiche"><span class="dot d-${n?"warn":"ok"}" style="margin-top:0" aria-hidden="true"></span><span class="t"><b>${n?n+(n===1?" cosa da fare":" cose da fare"):"Niente da fare"}</b><span>${n?t.map(x=>x[1]).slice(0,2).join(" · ")+(n>2?" e altro":""):"Tutto a posto per ora."}</span></span>${n?'<span class="pill p-warn">Apri</span>':""}</button></div>`;
   const pross=agenda().filter(e=>e.d>OGGI||(e.d===OGGI)).slice(0,4);
   const ult=giocate()[0];
   const fila=n?`<div class="shelf">${t.map(x=>`<button class="sc" data-act="notifiche"><span class="k k-${x[0]}">${x[0]==="ko"?"Urgente":x[0]==="warn"?"Da fare":"Da preparare"}</span><b>${x[1]}</b><span>${x[2]}</span></button>`).join("")}</div>`:daf;
   let h=`<div class="shead"><h2 class="sec" style="margin-top:4px">Da fare</h2>${n?'<button class="lnk" data-act="notifiche">Vedi tutto</button>':""}</div>${fila}`;
-  if(r==="dir") h=`${heroCar(mieCats(),false)}`+h.replace('style="margin-top:4px"','')+`
-  <div class="shead"><h2 class="sec">Questa settimana</h2><button class="lnk" data-tab="calendario">Calendario</button></div><div class="list">${pross.map(e=>rigaAgenda(e)).join("")}</div>
-  <h2 class="sec">La tua squadra</h2><div class="list"><button class="row" data-go="categoria" data-id="Under 15"><span class="t"><b>Under 15</b><span>${rosa().length} ragazzi</span></span>${semaforoRiga(rosa())}</button></div>
-  ${ult?`<h2 class="sec">Ultima partita</h2><div class="list"><button class="row" data-go="partita" data-id="${ult.id}"><span class="t"><b>${quando(ult.data)} contro ${esc(ult.avv)}</b><span>${ult.ris[0]>ult.ris[1]?"Vinta":"Persa"}</span></span><span class="pill ${ult.ris[0]>ult.ris[1]?"p-ok":"p-ko"}">${ult.ris[0]}–${ult.ris[1]}</span></button></div>`:""}`;
-  if(r==="pres") h=heroCar(ctx().cats,false)+h.replace('style="margin-top:4px"','');
-  if(r==="pres") h+=`<h2 class="sec">Categorie</h2><div class="list">${ctx().cats.map(c=>`<button class="row" data-go="categoria" data-id="${c}"><span class="t"><b>${c}</b><span>${rosa(c).length} ragazzi</span></span>${semaforoRiga(rosa(c))}</button>`).join("")}</div>`;
-  if(STILE()&&(r==="dir"||r==="pres")){const cats=r==="pres"?ctx().cats:mieCats(),gioc=cats.flatMap(c=>rosa(c)),ng=gioc.filter(a=>!puoGiocare(a)),rs=gioc.filter(a=>rateScadute(a)),nt=gioc.filter(a=>a.tst!=="ok");
+  if(r==="dir"||r==="pres"){const cats=r==="pres"?ctx().cats:mieCats(),gioc=cats.flatMap(c=>rosa(c)),ng=gioc.filter(a=>!puoGiocare(a)),rs=gioc.filter(a=>rateScadute(a)),nt=gioc.filter(a=>a.tst!=="ok");
     const prossimi=agenda(cats).filter(e=>e.d>=OGGI&&!e.x.annullato&&!e.x.annullata).slice(1,4);
     const pros=`<div class="shead"><h2 class="sec">Prossimi giorni</h2><button class="lnk" data-tab="calendario">Calendario</button></div><div class="list">${prossimi.map(e=>rigaB(e)).join("")||'<div class="row static muted">Niente in programma.</div>'}</div>`;
-    const sm=x=>x[3].replace(/class="btn [^"]*"/,'class="btn sm"');
-    if(STILE()==="a") h=heroCar(cats,false)+`<div class="shead"><h2 class="sec">Da fare${n?` <span class="cnt">${n}</span>`:""}</h2>${n>3?'<button class="lnk" data-act="notifiche">Vedi tutto</button>':""}</div>
-      <div class="list">${t.slice(0,3).map(x=>`<div class="row static trow"><i class="ic ic-${x[0]}" aria-hidden="true">${ICOST[x[0]]||"•"}</i><span class="t"><b>${x[1]}</b></span>${sm(x)}</div>`).join("")||`<div class="row static">${chip("ok","Niente da fare")}</div>`}</div>`+pros;
-    else{const til=(k,num,lab,att)=>`<button class="kpi t-${num?k:"ok"}" ${att}><span class="tn">${num}</span><span class="tl">${lab}</span><i aria-hidden="true">${ICOST[num?k:"ok"]}</i></button>`;
+    {const til=(k,num,lab,att)=>`<button class="kpi t-${num?k:"ok"}" ${att}><span class="tn">${num}</span><span class="tl">${lab}</span><i aria-hidden="true">${ICOST[num?k:"ok"]}</i></button>`;
       h=heroCar(cats,false)+`<div class="kpis">${til("warn",n,n===1?"cosa da fare":"cose da fare",'data-act="notifiche"')}${til("ko",ng.length,"non possono giocare",`data-go="categoria" data-id="${cats[0]}"`)}${til("warn",nt.length,"da tesserare",`data-go="tesseramento" data-id="${cats[0]}"`)}${til("warn",r==="pres"?rs.length:D.richieste.length,r==="pres"?"rate scadute":"richieste di accesso",r==="pres"?'data-tab="squadra"':'data-go="richieste"')}</div>`+pros}}
   return {t:"Oggi",sub:giorno(OGGI)+", "+ctx().soc,h}};
 function rigaB(e){const x=e.x,p=e.k==="p";return `<button class="row rb" data-go="${p?"partita":"seduta"}" data-id="${x.id}"><span class="rbd"><b>${quandoB(e.d)}</b><span>${x.ora}</span></span><span class="t"><b>${p?(x.casa?"Partita in casa":"Partita in trasferta"):"Allenamento"}</b><span>${p?"contro "+esc(x.avv):esc(x.pal)} · ${x.cat}</span></span>${CHV}</button>`}
@@ -1023,28 +1005,23 @@ V.installa=()=>{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);const in
   <p class="muted small">${ios?"Sei su iPhone o iPad: segui i passi per Safari.":"Non serve nessuno store: l'app si aggiorna da sola."}</p>`}};
 
 /* ================= FAMIGLIA / ATLETA (sola lettura) ================= */
-function situazioneV(a){if(!STILE())return situazione(a);const c=cert(a),r=rateScadute(a),st=statsGiocatore(a.id),i=r?[0,1].find(k=>!a.rate[k]):-1,x=r?D.rate[i]:null;
+function situazione(a){const c=cert(a),r=rateScadute(a),st=statsGiocatore(a.id),i=r?[0,1].find(k=>!a.rate[k]):-1,x=r?D.rate[i]:null;
   const certT=c.c==="ok"?"Valido":c.c==="warn"?"In scadenza":"Da consegnare",certS=a.cert?"fino al "+dataLunga(a.cert):"senza non gioca";
   const quoT=r?x[0]+" da pagare":"In regola",quoS=r?x[1]+" €, scaduta il "+x[2]:"tutte le rate pagate";
   const pay=r?`data-act="comePagare" data-id="${a.id}" data-i="${i}"`:"";
-  if(STILE()==="a")return `<div class="list"><div class="row static">${chip(c.c,"Certificato")}<span class="t"><b>${certT}</b><span>${certS}</span></span></div>${r?`<button class="row" ${pay}>${chip("warn","Quote")}<span class="t"><b>${quoT}</b><span>${quoS}</span></span>${CHV}</button>`:`<div class="row static">${chip("ok","Quote")}<span class="t"><b>${quoT}</b><span>${quoS}</span></span></div>`}</div>`;
   const tl=(k,lab,big,sub,att)=>`<${att?"button":"div"} class="kpi${att?"":" static"} t-${k}" ${att||""}><span class="tl">${lab}</span><span class="tn sm">${big}</span><span class="tl">${sub}</span><i aria-hidden="true">${ICOST[k]}</i></${att?"button":"div"}>`;
   return `<div class="kpis">${tl(c.c,"Certificato",certT,certS)}${tl(r?"warn":"ok","Quote",r?x[1]+" €":"OK",r?x[0]+", tocca per pagare":"tutte pagate",pay)}${tl("tr","Presenze",a.pres.length?st.pres+"%":"–","agli allenamenti")}${tl("tr","Punti",st.n?f1(st.pt/st.n):"–","a partita")}</div>`}
-function situazione(a,io){const c=cert(a),r=rateScadute(a);
-  return `<div class="tasks">${task(c.c,c.t,a.cert?"Scadenza: "+dataLunga(a.cert)+(c.c!=="ok"?". Consegna il nuovo certificato al dirigente.":""):"Consegna il certificato al dirigente: senza non si può giocare.","")}
-  ${(()=>{if(!r)return task("ok","Quote in regola",D.rate.map((x,i)=>`${x[0]}: ${a.rate[i]?"pagata":"scade il "+x[2]}`).join(", "),"");const i=[0,1].find(k=>!a.rate[k]),x=D.rate[i];
-    return `<article class="task paga"><div class="head"><span class="dot d-warn" aria-hidden="true"></span><div><h3>${x[0]} da pagare</h3><p>${x[1]} €, scaduta il ${x[2]}</p></div>${CHV}</div><button class="stretch" data-act="comePagare" data-id="${a.id}" data-i="${i}" aria-label="Come pagare la ${x[0]}"></button></article>`})()}</div>`}
 function bonifico(a,i){const c=causale(a,i);return `<div class="bon"><div><span class="k">Intestato a</span><b>${esc(D.banca.intest)}</b></div><div><span class="k">IBAN</span><b class="mono">${ibanFmt(D.banca.iban)}</b><button class="btn sm" data-copia="${D.banca.iban}">Copia</button></div><div><span class="k">Causale</span><b>${esc(c)}</b><button class="btn sm" data-copia="${esc(c)}">Copia</button></div><div><span class="k">Importo</span><b>${D.rate[i][1]} €</b></div></div>`}
 function incarichiFam(){const nomi=IDS().flatMap(i=>atleta(i).tutori.map(t=>t.n));const l=D.partite.filter(p=>p.data>=OGGI&&!p.annullata).flatMap(p=>D.INCARICHI.filter(k=>nomi.includes(p.inc[k[0]])).map(k=>[p,k[1]]));
   return l.length?`<h2 class="sec">I tuoi incarichi</h2><div class="list">${l.map(([p,k])=>`<button class="row" data-go="partita" data-id="${p.id}">${dtile(p.data)}<span class="t"><b>${k}</b><span>${quando(p.data)}, contro ${esc(p.avv)}. Ritrovo alle ${p.rit}</span></span>${CHV}</button>`).join("")}</div>`:""}
 V.home=()=>{const io=ctx().io,sel=SEL().map(atleta),multi=sel.length>1;
   if(multi) return {t:"Home",sub:ctx().soc,h:`${figliBar()}
   <h2 class="sec">Impegni</h2>${heroCar([...new Set(sel.map(a=>a.cat))],true)}${incarichiFam()}
-  ${sel.map(a=>`<h2 class="sec grp"><i class="wdot w${IDS().indexOf(a.id)}" aria-hidden="true"></i>${esc(a.n)} <span class="muted">${a.cat}</span></h2>${situazioneV(a)}`).join("")}`};
+  ${sel.map(a=>`<h2 class="sec grp"><i class="wdot w${IDS().indexOf(a.id)}" aria-hidden="true"></i>${esc(a.n)} <span class="muted">${a.cat}</span></h2>${situazione(a)}`).join("")}`};
   const a=sel[0],nome=primo(a.n),st=statsGiocatore(a.id),ult=giocate(a.cat)[0];
   return {t:io?"Ciao "+nome:a.n,sub:a.cat+", "+ctx().soc,h:`${figliBar()}
   ${heroCar([a.cat],true)}${incarichiFam()}
-  <h2 class="sec">${io?"La tua situazione":"Situazione di "+nome}</h2>${situazioneV(a)}
+  <h2 class="sec">${io?"La tua situazione":"Situazione di "+nome}</h2>${situazione(a)}
   ${ult?`<h2 class="sec">Ultima partita</h2><div class="list"><button class="row" data-go="partita" data-id="${ult.id}"><span class="t"><b>${quando(ult.data)} contro ${esc(ult.avv)}</b><span>${ult.tab[a.id]?(io?"Hai segnato ":nome+" ha segnato ")+ult.tab[a.id][0]+" punti":"Non in campo"}</span></span><span class="pill ${ult.ris[0]>ult.ris[1]?"p-ok":"p-ko"}">${ult.ris[0]}–${ult.ris[1]}</span></button></div>`:""}
   <div class="score"><div><b>${a.pres.length?st.pres+"%":"–"}</b><span>presenze</span></div><div><b>${st.n}</b><span>partite</span></div><div><b>${st.pt}</b><span>punti</span></div><div><b>${st.n?f1(st.pt/st.n):"–"}</b><span>media</span></div></div>`}};
 V.stat=()=>{const a=IO(),st=statsGiocatore(a.id),io=ctx().io,u15=a.cat==="Under 15";return {t:"Statistiche",sub:a.cat+", stagione 2026-27",anima:true,h:`${figliBar(false)}
@@ -1108,7 +1085,7 @@ function sheetHtml(){const s=S.sheet;if(!s)return"";let h="";
   if(s.k==="maglia"){const p=partita(s.id),r=refStato(p),cur=r.marks[s.n];h=`<h2>Chi ha fatto il ${s.n}?</h2><p class="muted" style="margin-top:0">${(()=>{const ks=Object.keys(r.marks).map(Number).filter(k=>k<s.n);const pr=ks.length?Math.max(...ks):0;const d=s.n-pr;return d===1?"Tiro libero":d===2?"Canestro da 2":d===3?"Tiro da 3":d+" punti dall'ultimo segnato"})()}</p><div class="keypad">${r.gioc.filter(i=>r.in[i]).map(i=>`<button data-refmaglia="${i}" class="${cur===i?"on":""}">${atleta(i).m}</button>`).join("")}</div>${cur?'<div class="btns"><button class="btn ko wide" data-refmaglia="0">Togli</button></div>':""}`}
   if(s.k==="notifiche")h=`<h2>Da fare</h2>${daFare().length?`<div class="ntf">${daFareHtml()}</div>`:'<p class="muted">Niente da fare. Ottimo lavoro.</p>'}`;
   if(s.k==="giorno"){const es=agenda(ruolo()==="fam"?[...new Set(SEL().map(i=>atleta(i).cat))]:["Under 15"]).filter(e=>e.d===s.d);h=`<h2>${giorno(s.d)}</h2><div class="list">${es.map(e=>rigaAgenda(e,ruolo()==="fam")).join("")||'<div class="row static muted">Niente in programma.</div>'}</div>${ruolo()==="fam"?"":`<div class="btns"><button class="btn" data-act="aggiungi">Aggiungi in questo giorno</button></div>`}`}
-  if(s.k==="aspetto"){const t=document.documentElement.getAttribute("data-tema")||"auto";h=`<h2>Aspetto</h2><div class="seg3">${[["auto","Automatico"],["chiaro","Chiaro"],["scuro","Scuro"]].map(x=>`<button data-temaset="${x[0]}" aria-pressed="${t===x[0]}">${x[1]}</button>`).join("")}</div><p class="muted small">Automatico segue l'impostazione del telefono.</p><h3 class="sec" style="margin:16px 0 6px">Stile di prova</h3><div class="seg3">${[["","Attuale"],["a","A Essenziale"],["b","B Cruscotto"]].map(x=>`<button data-stileset="${x[0]||"0"}" aria-pressed="${STILE()===x[0]}">${x[1]}</button>`).join("")}</div><p class="muted small">Solo per provare: cambia la pagina iniziale, le date e gli stati.</p>`}
+  if(s.k==="aspetto"){const t=document.documentElement.getAttribute("data-tema")||"auto";h=`<h2>Aspetto</h2><div class="seg3">${[["auto","Automatico"],["chiaro","Chiaro"],["scuro","Scuro"]].map(x=>`<button data-temaset="${x[0]}" aria-pressed="${t===x[0]}">${x[1]}</button>`).join("")}</div><p class="muted small">Automatico segue l'impostazione del telefono.</p>`}
   if(s.k==="esercizio")h=`<h2>Aggiungi esercizio</h2><div class="list">${D.archivio.map((e,i)=>`<button class="row" data-addes="${i}"><span class="t">${esc(e)}</span></button>`).join("")}</div>`;
   return `<div class="veil" data-close="1"><div class="sheet" role="dialog" aria-modal="true">${h}</div></div>`}
 
@@ -1302,15 +1279,14 @@ const A={
 };
 
 document.addEventListener("click",e=>{
-  const el=e.target.closest("[data-tab],[data-go],[data-act],[data-back],[data-filtro],[data-sqf],[data-sf],[data-ctx],[data-addes],[data-close],[data-onb],[data-scegli],[data-temaset],[data-stileset],[data-mese],[data-vedi],[data-giorno],[data-figlio],[data-apri],[data-copia],[data-scat],[data-col],[data-mia],[data-refstep],[data-refcella],[data-refmaglia],[data-reffallo],[data-refsq]");
+  const el=e.target.closest("[data-tab],[data-go],[data-act],[data-back],[data-filtro],[data-sqf],[data-sf],[data-ctx],[data-addes],[data-close],[data-onb],[data-scegli],[data-temaset],[data-mese],[data-vedi],[data-giorno],[data-figlio],[data-apri],[data-copia],[data-scat],[data-col],[data-mia],[data-refstep],[data-refcella],[data-refmaglia],[data-reffallo],[data-refsq]");
   if(!el)return;const d=el.dataset;
   if(el.classList.contains("veil")){if(e.target===el)chiudiFoglio();return}
   if(d.close&&!d.go&&!d.tab&&!d.act){chiudiFoglio();return}
   if(d.close)S.sheet=null;
   if(d.onb){if(ONB[d.onb]()!=="wait")render();scrollTo(0,0);return}
   if(d.scegli!==undefined){S.onb.ctx=+d.scegli;S.onb.inviata=false;S.onb.s=2;render();return}
-  if(d.stileset){const v=d.stileset==="0"?"":d.stileset;document.documentElement.dataset.stile=v;try{localStorage.setItem("gs-stile",v)}catch(e){}render();return}
-  if(d.temaset){const r=document.documentElement;if(d.temaset==="auto")r.removeAttribute("data-tema");else r.setAttribute("data-tema",d.temaset);render();return}
+    if(d.temaset){const r=document.documentElement;if(d.temaset==="auto")r.removeAttribute("data-tema");else r.setAttribute("data-tema",d.temaset);render();return}
   if(d.mese){const [y,m]=S.mese.split("-").map(Number);S.mese=iso(new Date(y,m-1+(+d.mese),1)).slice(0,7);S.calDir=+d.mese>0?"vai-dx":"vai-sx";render();return}
   if(d.refsq){const r=refStato(partita(S.stack[S.stack.length-1].p.id));r.sq=d.refsq;r.aiAperto=true;render();return}
   if(d.refstep||d.refcella||d.refmaglia!==undefined||d.reffallo){const top=S.stack[S.stack.length-1],pid=(S.sheet&&S.sheet.id)||(top&&top.p.id),r=refStato(partita(pid));

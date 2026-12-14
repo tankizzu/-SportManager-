@@ -397,6 +397,7 @@ div.kpi{cursor:default}
 .kpi.t-ok i{background:var(--ok)}
 .kpi:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .rb .rbd{flex:0 0 74px;display:flex;flex-direction:column;line-height:1.15}.rb .rbd b{font-size:15px}.rb .rbd span{font-size:22px;font-weight:800;letter-spacing:-.01em}
+.nums{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.nums button{min-width:48px;height:48px;border-radius:24px;border:0;background:var(--card);color:var(--ink);font:800 18px/1 inherit;cursor:pointer}.nums button[aria-pressed="true"]{background:var(--accent);color:#fff}
 .task.paga{position:relative;padding:12px 14px}.task.paga .head{align-items:center}.task.paga .chv{margin-left:auto;color:var(--muted);width:18px;height:18px;flex:0 0 18px}.task.paga .head>div{flex:1}.task.paga p{margin:2px 0 0}
 .task.paga .stretch{position:absolute;inset:0;border:0;background:none;border-radius:inherit;cursor:pointer;padding:0}
 .task.paga .stretch:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
@@ -518,6 +519,7 @@ const D={
     {tipo:"dir",nome:"Dirigente Under 15",soc:"Società A",cat:"Under 15",cats:["Under 15"]},
     {tipo:"dir",nome:"Allenatore",soc:"Società A",cat:"Under 15",cats:["Under 12","Under 13","Under 15"],tutte:true},
     {tipo:"pres",nome:"Presidente",soc:"Società A",cat:"tutte le categorie",cats:["Under 12","Under 13","Under 15"],tutte:true},
+    {tipo:"ospite",nome:"Ospite (link Under 15)",soc:"Società A",cat:"Under 15",cats:["Under 15"]},
     {tipo:"fam",nome:"Genitore di Luca e Nicolò R.",soc:"Società A",cat:"Under 15 e Under 13",id:1,ids:[1,14]},
     {tipo:"fam",nome:"Atleta: Marco B. (15 anni)",soc:"Società A",cat:"Under 15",id:2,ids:[2],io:true}
   ],
@@ -595,7 +597,14 @@ const atleta=id=>D.atleti.find(a=>a.id===+id);
 const partita=id=>D.partite.find(p=>p.id===id);
 const seduta=id=>D.allen.find(s=>s.id===id);
 D.logo=null;D.logoCol=null;
+D.linkOspiti={"Under 15":"U15-7QX2","Under 13":"U13-K4PD","Under 12":""};
+D.ospiteDaLink=(()=>{try{return new URLSearchParams(location.search).get("ospite")}catch(e){return null}})();
 const ctx=()=>D.contesti[D.contesto];
+const OSP=()=>ruolo()==="ospite";
+const ctxOspite=()=>D.contesti.findIndex(x=>x.tipo==="ospite");
+if(D.ospiteDaLink){const c=Object.keys(D.linkOspiti).find(k=>D.linkOspiti[k]&&D.linkOspiti[k]===D.ospiteDaLink);
+  if(c){const o=D.contesti[ctxOspite()];o.cat=c;o.cats=[c];o.nome="Ospite (link "+c+")";D.contesto=ctxOspite();S.onb=null;S.tab="calendario"}
+  else S.toast="Questo link ospiti non funziona più: chiedi quello nuovo alla società"}
 const tutteCats=()=>[...new Set(D.contesti.filter(x=>x.tutte).flatMap(x=>x.cats))];
 const ruolo=()=>ctx().tipo;
 const IDS=()=>ctx().ids||[ctx().id];
@@ -614,6 +623,8 @@ function cert(a){if(!a.cert)return{t:"Certificato mancante",c:"ko"};const g=tra(
 const puoGiocare=a=>cert(a).c!=="ko"&&a.tst==="ok";
 const TESS={ok:["Tesserato","p-ok","ok"],corso:["Tesseramento in corso","p-warn","warn"],no:["Non tesserato","p-ko","ko"]};
 const tessT=a=>a.tst==="ok"?"Tesserato"+(a.tes?", "+a.tes:""):TESS[a.tst][0];
+function linkOspiti(c){return "https://tankizzu.github.io/-SportManager-/demo/?ospite="+D.linkOspiti[c]}
+function testoOspiti(c){return `Per nonni, zii e amici: qui trovate il calendario delle partite e le statistiche dell'${c} di ${ctx().soc}, senza registrarvi.\n${linkOspiti(c)}\nI ragazzi compaiono solo con il numero di maglia.`}
 function nuovoCodice(){const L="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let c="FAM-";for(let i=0;i<4;i++)c+=L[Math.floor(Math.random()*L.length)];return c}
 function testoCodice(a,cod){return `Ciao! Ecco il codice per seguire ${primo(a.n)} nell'app della squadra: ${cod}\nApri ${"https://tankizzu.github.io/-SportManager-/demo/"}, entra con Google o con la tua email e scrivi il codice. Vale 14 giorni.`}
 const rateScadute=a=>[0,1].filter(i=>!a.rate[i]).length;
@@ -648,7 +659,8 @@ const ico=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 /* ================= NAVIGAZIONE ================= */
 const TABS_STAFF=[["oggi","Oggi","oggi"],["calendario","Calendario","cal"],["squadra","Squadra","team"],["altro","Altro","more"]];
 const TABS_FAM=[["home","Home","oggi"],["calendario","Calendario","cal"],["stat","Statistiche","stat"],["avvisi","Avvisi","bell"]];
-const tabs=()=>ruolo()==="fam"?TABS_FAM:TABS_STAFF;
+const TABS_OSP=[["calendario","Calendario","cal"],["ostat","Statistiche","stat"]];
+const tabs=()=>ruolo()==="fam"?TABS_FAM:OSP()?TABS_OSP:TABS_STAFF;
 function go(v,p){S.stack.push({v,p:p||{}});S.sheet=null;S.anim="in-dx";render();scrollTo(0,0)}
 function back(){S.stack.pop();S.anim="in-sx";render()}
 function tab(t){S.tab=t;S.stack=[];S.anim="in-su";render();scrollTo(0,0)}
@@ -800,21 +812,21 @@ function rigaAgenda(e,ro){
   if(e.k==="p"){const p=e.x;const st=p.ris?`<span class="pill ${p.ris[0]>p.ris[1]?"p-ok":"p-ko"}">${p.ris[0]}–${p.ris[1]}</span>`:p.annullata?'<span class="pill p-ko">Annullata</span>':(p.data<OGGI&&!ro)?'<span class="pill p-warn">Risultato?</span>':CHV;
     return `<button class="row" data-go="partita" data-id="${p.id}">${dtile(p.data,p.annullata?"x":"")}<span class="t"><b class="${p.annullata?"xed":""}">${quando(p.data)===giorno(p.data)?"Partita":quando(p.data)+", partita"}, ${p.ora}${chiE(e)}</b><span>${p.casa?"In casa":"In trasferta"} contro ${esc(p.avv)}</span></span>${st}</button>`}
   const s=e.x;const st=s.annullato?'<span class="pill p-ko">Annullato</span>':(s.pres&&!ro)?`<span class="pill p-ok">${Object.values(s.pres).filter(Boolean).length} presenti</span>`:(ro?"":CHV);
-  return `<button class="row" ${ro?"":`data-go="seduta" data-id="${s.id}"`} ${ro?'style="cursor:default"':""}>${dtile(s.data,"tr"+(s.annullato?" x":""))}<span class="t"><b class="${s.annullato?"xed":""}">${quando(s.data)===giorno(s.data)?"Allenamento":quando(s.data)+", allenamento"}, ${s.ora}${chiE(e)}</b><span>${s.annullato?esc(s.annullato):esc(s.pal)}</span></span>${st}</button>`;
+  return `<button class="row" ${ro?"":`data-go="seduta" data-id="${s.id}"`} ${ro?'style="cursor:default"':""}>${dtile(s.data,"tr"+(s.annullato?" x":""))}<span class="t"><b class="${s.annullato?"xed":""}">${quando(s.data)===giorno(s.data)?"Allenamento":quando(s.data)+", allenamento"}, ${s.ora}${chiE(e)}</b><span>${s.annullato?esc(s.annullato):OSP()?"Allenamento a porte chiuse":esc(s.pal)}</span></span>${st}</button>`;
 }
 
 /* ================= CALENDARIO (tutti) ================= */
-V.calendario=()=>{const ro=ruolo()==="fam";const [y,m]=S.mese.split("-").map(Number);
-  const cats=ro?[...new Set(SEL().map(i=>atleta(i).cat))]:mieCats();const ok=e=>(e.k==="p"?S.vedi.p:S.vedi.a);const l=agenda(cats).filter(ok);const by={};l.forEach(e=>(by[e.d]=by[e.d]||[]).push(e));
+V.calendario=()=>{const ro=ruolo()==="fam"||OSP();const [y,m]=S.mese.split("-").map(Number);
+  const cats=OSP()?ctx().cats:ro?[...new Set(SEL().map(i=>atleta(i).cat))]:mieCats();const ok=e=>(e.k==="p"?S.vedi.p:S.vedi.a);const l=agenda(cats).filter(ok);const by={};l.forEach(e=>(by[e.d]=by[e.d]||[]).push(e));
   const off=(new Date(y,m-1,1).getDay()+6)%7,giorni=new Date(y,m,0).getDate(),celle=Math.ceil((off+giorni)/7)*7;
   let g=["lun","mar","mer","gio","ven","sab","dom"].map(w=>`<div class="wd">${w}</div>`).join("");
   for(let i=0;i<celle;i++){const d=new Date(y,m-1,1-off+i),k=iso(d),es=by[k]||[];
     const lab=d.getDate()+" "+MESI[d.getMonth()]+(es.length?", "+es.map(e=>(e.k==="p"?"partita":"allenamento")+((e.x.annullato||e.x.annullata)?" annullato":"")).join(", "):"");
-    g+=`<button class="c${d.getMonth()!==m-1?" out":""}${k===OGGI?" today":""}" data-giorno="${k}" aria-label="${lab}"><span class="n">${d.getDate()}</span><span class="dots">${es.filter(e=>e.k==="p"&&!e.x.annullata).map(e=>logoAvv(e.x.avv)).slice(0,2).join("")}${es.filter(e=>!(e.k==="p"&&!e.x.annullata)).map(e=>`<i class="${e.k}${(e.x.annullato||e.x.annullata)?" x":""}${ro&&IDS().length>1&&SEL().length>1?" w"+IDS().findIndex(i=>atleta(i).cat===e.x.cat):""}"></i>`).join("")}</span></button>`}
+    g+=`<button class="c${d.getMonth()!==m-1?" out":""}${k===OGGI?" today":""}" data-giorno="${k}" aria-label="${lab}"><span class="n">${d.getDate()}</span><span class="dots">${es.filter(e=>e.k==="p"&&!e.x.annullata).map(e=>logoAvv(e.x.avv)).slice(0,2).join("")}${es.filter(e=>!(e.k==="p"&&!e.x.annullata)).map(e=>`<i class="${e.k}${(e.x.annullato||e.x.annullata)?" x":""}${ro&&!OSP()&&IDS().length>1&&SEL().length>1?" w"+IDS().findIndex(i=>atleta(i).cat===e.x.cat):""}"></i>`).join("")}</span></button>`}
   const cd=S.calDir;setTimeout(()=>{if(S.calDir===cd)S.calDir=null});
   const pr=l.filter(e=>e.d>=OGGI),pa=agenda(cats).filter(e=>e.k==="p"&&e.d<OGGI).reverse();
   return {t:"Calendario",sub:cats.join(" e "),h:`
-  ${ro?figliBar():(ctx().cats||[]).length>1?`<div class="legend tog figli">${ctx().cats.map(c=>`<button data-mia="${c}" aria-pressed="${mieCats().includes(c)}"><i style="background:${COL_CAT[c]||"var(--hero)"}"></i>${c}</button>`).join("")}</div>`:""}<div class="card calbox"><div class="mhead"><button class="ib" data-mese="-1" aria-label="Mese precedente">${ico("back")}</button><b>${MESI[m-1]} ${y}</b><button class="ib" data-mese="1" aria-label="Mese successivo">${ico("fwd")}</button></div>
+  ${OSP()?`<div class="note" style="margin:0 0 12px">Stai guardando come ospite: calendario e statistiche, senza nomi dei ragazzi.</div>`:ro?figliBar():(ctx().cats||[]).length>1?`<div class="legend tog figli">${ctx().cats.map(c=>`<button data-mia="${c}" aria-pressed="${mieCats().includes(c)}"><i style="background:${COL_CAT[c]||"var(--hero)"}"></i>${c}</button>`).join("")}</div>`:""}<div class="card calbox"><div class="mhead"><button class="ib" data-mese="-1" aria-label="Mese precedente">${ico("back")}</button><b>${MESI[m-1]} ${y}</b><button class="ib" data-mese="1" aria-label="Mese successivo">${ico("fwd")}</button></div>
   <div class="cal ${S.calDir||""}">${g}</div>
   <div class="legend tog"><button data-vedi="p" aria-pressed="${S.vedi.p}"><i class="p"></i>Partite</button><button data-vedi="a" aria-pressed="${S.vedi.a}"><i class="a"></i>Allenamenti</button><span class="small muted"><i class="x"></i>Annullato</span></div></div>
   ${acc("cal:arrivo","In arrivo",pr.length,`<div class="list">${pr.map(e=>rigaAgenda(e,ro)).join("")||'<div class="row static muted">Niente in programma.</div>'}</div>`)}
@@ -822,13 +834,13 @@ V.calendario=()=>{const ro=ruolo()==="fam";const [y,m]=S.mese.split("-").map(Num
   ${ro?'<p class="muted small">Se una partita o un allenamento viene annullato o spostato, ricevi subito un avviso.</p>':`<div class="fabspace"></div><button class="fab" data-act="aggiungi" aria-label="Aggiungi partita o allenamento">${ico("plus")}</button>`}`};
 };
 /* ================= PARTITA ================= */
-V.partita=({id})=>{const p=partita(id),ro=ruolo()==="fam",past=p.data<OGGI;
+V.partita=({id})=>{const p=partita(id),ro=ruolo()==="fam"||OSP(),past=p.data<OGGI;
   const info=`<div class="card"><p class="when ${p.annullata?"xed":""}">${quando(p.data)}, ${p.ora}</p><div class="muted">${p.casa?"In casa":"In trasferta"} contro <b style="color:var(--ink)">${esc(p.avv)}</b></div>${!past&&!p.annullata?`<div class="small" style="margin-top:6px">Ritrovo alle <b>${p.rit}</b>, ${esc(p.sede)}</div>`:""}${p.annullata?'<div class="note" style="margin:10px 0 0">Partita annullata. Tutte le famiglie sono state avvisate.</div>':""}</div>`;
   let main="";
   if(p.ris) main=riepilogo(p);
   else if(past) main=ro?'<div class="card muted">Il risultato arriverà a breve.</div>':`<div class="card"><h3 style="margin:0 0 4px">Com'è andata?</h3><p class="muted" style="margin:0">Risultato, parziali e punti dei ragazzi: le statistiche si aggiornano da sole.</p><div class="btns">${B("Inserisci risultato",`data-go="risultato" data-id="${p.id}"`)}</div></div>`;
   else if(!ro&&!p.annullata) main=p.conv.length?`<div class="card"><h3 style="margin:0">${p.conv.length} convocati</h3><p class="muted small" style="margin:4px 0 0">${p.conv.map(i=>"#"+atleta(i).m).join(", ")}</p><div class="btns">${B("Distinta gara",`data-go="distinta" data-id="${p.id}"`)}</div></div>`:`<div class="card"><h3 style="margin:0 0 4px">Chi porti?</h3><p class="muted" style="margin:0">Scegli i convocati per la distinta gara.</p><div class="btns">${B("Scegli convocati",`data-go="convoca" data-id="${p.id}"`)}</div></div>`;
-  const mioInc=ro?D.INCARICHI.filter(k=>{const n=p.inc[k[0]];return n&&IDS().some(i=>atleta(i).tutori.some(t=>t.n===n))}):[];
+  const mioInc=ro&&!OSP()?D.INCARICHI.filter(k=>{const n=p.inc[k[0]];return n&&IDS().some(i=>atleta(i).tutori.some(t=>t.n===n))}):[];
   const incBox=mioInc.length?`<div class="card hi"><b>Il tuo incarico: ${mioInc.map(k=>k[1].toLowerCase()).join(" e ")}</b><p class="muted" style="margin:4px 0 0">Presentati al tavolo 20 minuti prima della gara.</p></div>`:"";
   let extra="";
   if(!ro&&!p.annullata){
@@ -841,13 +853,13 @@ V.partita=({id})=>{const p=partita(id),ro=ruolo()==="fam",past=p.data<OGGI;
   const graf=!p.annullata&&(p.ris||!past)?`<div class="btns"><button class="btn${p.ris?" pri":""} wide" data-act="grafica" data-id="${p.id}">${ico("share")}${p.ris?"Condividi il risultato come immagine":"Immagine della partita"}</button></div>`:"";
   return {t:"Partita",sub:"contro "+p.avv,anima:!!p.ris,h:`${info}${incBox}${main}${graf}${extra}${ro||p.annullata?"":`<div class="btns"><button class="btn wide" data-act="altroPartita" data-id="${p.id}">Altre azioni</button></div>`}`};
 };
-function riepilogo(p){const w=p.ris[0]>p.ris[1];const mie=ruolo()==="fam"?IDS():[];const me=-1;
+function riepilogo(p){const w=p.ris[0]>p.ris[1];const nasc=ruolo()==="fam"||OSP();const mie=ruolo()==="fam"?IDS():[];const me=-1;
   const tab=Object.keys(p.tab).map(k=>({a:atleta(k),v:p.tab[k]})).sort((x,y)=>y.v[0]-x.v[0]);
   return `<div class="card"><div class="big ${w?"win":"loss"}">${p.ris[0]} – ${p.ris[1]}</div><div class="muted">${w?"Vinta":"Persa"}</div>
   ${p.parz?`<div class="score" style="grid-template-columns:repeat(4,1fr)">${p.parz.map((q,i)=>`<div><b style="font-size:22px">${q[0]}–${q[1]}</b><span>${i+1}° quarto</span></div>`).join("")}</div>`:""}</div>
   ${p.parz?`<h2 class="sec">Andamento</h2><div class="card">${trend(p)}<div class="legend"><span><i style="background:var(--accent)"></i>Noi</span><span><i style="background:var(--muted)"></i>${esc(p.avv)}</span></div></div>`:""}
-  <h2 class="sec">Tabellino</h2><div class="card"><table class="t"><tr><th>Giocatore</th><th class="n">Punti</th><th class="n">Falli</th></tr>${tab.map(r=>`<tr${mie.includes(r.a.id)?' style="font-weight:600"':""}><td>#${r.a.m} ${ruolo()==="fam"&&!mie.includes(r.a.id)?"":esc(r.a.n)}</td><td class="n">${r.v[0]}</td><td class="n">${r.v[1]}</td></tr>`).join("")}</table>
-  ${ruolo()==="fam"?'<p class="muted small" style="margin:8px 0 0">Gli altri ragazzi compaiono solo con il numero di maglia.</p>':""}</div>`}
+  <h2 class="sec">Tabellino</h2><div class="card"><table class="t"><tr><th>Giocatore</th><th class="n">Punti</th><th class="n">Falli</th></tr>${tab.map(r=>`<tr${mie.includes(r.a.id)?' style="font-weight:600"':""}><td>#${r.a.m} ${nasc&&!mie.includes(r.a.id)?"":esc(r.a.n)}</td><td class="n">${r.v[0]}</td><td class="n">${r.v[1]}</td></tr>`).join("")}</table>
+  ${nasc?`<p class="muted small" style="margin:8px 0 0">${OSP()?"I ragazzi":"Gli altri ragazzi"} compaiono solo con il numero di maglia.</p>`:""}</div>`}
 function trend(p){let a=[0],b=[0];p.parz.forEach(q=>{a.push(a[a.length-1]+q[0]);b.push(b[b.length-1]+q[1])});const W=320,H=150,P=24,mx=Math.max(a[4],b[4],1);
   const pt=arr=>arr.map((v,i)=>(P+i*(W-2*P)/4).toFixed(1)+","+(H-P-v/mx*(H-2*P)).toFixed(1)).join(" ");
   return `<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="Punteggio progressivo quarto per quarto"><polyline fill="none" stroke="var(--accent)" stroke-width="3" points="${pt(a)}"/><polyline fill="none" stroke="var(--muted)" stroke-width="3" stroke-dasharray="5 4" points="${pt(b)}"/>${[1,2,3,4].map(i=>`<text x="${P+i*(W-2*P)/4}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--muted)">${i}°</text>`).join("")}</svg>`}
@@ -931,7 +943,7 @@ V.categoria=({id})=>{const l=rosa(id);
   const gr=[["ko","Non possono giocare"],["warn","Da controllare"],["ok","A posto"]];
   if(!l.length) return {t:id,sub:"Nessun ragazzo",h:`<div class="card allok"><b>Ancora nessun ragazzo</b><span class="muted">Aggiungili uno alla volta con il + oppure importa un foglio di calcolo.</span><div class="btns"><button class="btn" data-act="importaRosa">Importa da foglio</button></div></div><div class="fabspace"></div><button class="fab" data-act="nuovoGioc" aria-label="Aggiungi ragazzo">${ico("plus")}</button>`};
   const nt=l.filter(a=>a.tst==="ok").length;
-  return {t:id,sub:l.length+" ragazzi",h:`<div class="list"><button class="row" data-go="tesseramento" data-id="${id}"><span class="t"><b>Tesseramento</b><span>${nt} su ${l.length} tesserati${l.length-nt?", "+(l.length-nt)+" da sistemare":""}</span></span><span class="pill ${nt===l.length?"p-ok":"p-warn"}">${nt}/${l.length}</span></button></div>${id==="Under 15"?`<div class="list"><button class="row" data-go="statistiche"><span class="t"><b>Statistiche di squadra</b><span>Partite, quarti, marcatori</span></span></button></div>`:""}
+  return {t:id,sub:l.length+" ragazzi",h:`<div class="list"><button class="row" data-go="tesseramento" data-id="${id}"><span class="t"><b>Tesseramento</b><span>${nt} su ${l.length} tesserati${l.length-nt?", "+(l.length-nt)+" da sistemare":""}</span></span><span class="pill ${nt===l.length?"p-ok":"p-warn"}">${nt}/${l.length}</span></button><button class="row" data-act="linkOspiti" data-id="${id}"><span class="t"><b>Link ospiti</b><span>${D.linkOspiti[id]?"Attivo: parenti senza codice, solo calendario e statistiche":"Disattivato"}</span></span>${CHV}</button></div>${id==="Under 15"?`<div class="list"><button class="row" data-go="statistiche"><span class="t"><b>Statistiche di squadra</b><span>Partite, quarti, marcatori</span></span></button></div>`:""}
   ${gr.map(([k,t])=>{const x=l.filter(a=>semaforo(a)===k);return x.length?acc("cat:"+id+":"+k,t,x.length,`<div class="list">${x.map(a=>`<button class="row" data-go="giocatore" data-id="${a.id}"><span class="t"><b>#${a.m} ${esc(a.n)}</b><span>${why(a)}</span></span></button>`).join("")}</div>`,k==="ko",`<span class="dot d-${k}" aria-hidden="true"></span>`):""}).join("")}
   <div class="fabspace"></div><button class="fab" data-act="nuovoGioc" aria-label="Aggiungi ragazzo">${ico("plus")}</button>`}};
 V.tesseramento=({id})=>{const l=rosa(id),gr=[["no","Non tesserati"],["corso","Pratica in corso"],["ok","Tesserati"]];
@@ -954,6 +966,14 @@ function statsHtml(evid){const s=statsSquadra();const mx=Math.max(1,...s.q.map(x
   <h2 class="sec">Media per quarto</h2><div class="card">${s.q.map(x=>`<div class="qbar"><span class="muted">${x.q}°</span><div class="tr"><i class="f" style="width:${x.f/mx*100}%"></i><i class="s" style="width:${x.s/mx*100}%"></i><small>fatti ${f1(x.f)}, subiti ${f1(x.s)}</small></div></div>`).join("")}<div class="legend"><span><i style="background:var(--ok)"></i>Fatti</span><span><i style="background:var(--warn)"></i>Subiti</span></div></div>
   <h2 class="sec">Giocatori</h2><div class="card scroll"><table class="t"><tr><th>N°</th><th class="n">Gare</th><th class="n">Punti</th><th class="n">Media</th><th class="n">Max</th><th class="n">Falli</th></tr>${s.gi.map(x=>`<tr${x.a.id===evid?' style="font-weight:600;background:var(--accent-soft)"':""}><td>#${x.a.m}</td><td class="n">${x.n}</td><td class="n">${x.pt}</td><td class="n">${f1(x.pt/x.n)}</td><td class="n">${x.mx}</td><td class="n">${x.fa}</td></tr>`).join("")}</table></div>
   <h2 class="sec">Partite</h2><div class="list">${giocate().map(p=>`<button class="row" data-go="partita" data-id="${p.id}"><span class="t"><b>${quando(p.data)}</b><span>contro ${esc(p.avv)}</span></span><span class="pill ${p.ris[0]>p.ris[1]?"p-ok":"p-ko"}">${p.ris[0]}–${p.ris[1]}</span></button>`).join("")}</div>`}
+V.ostat=()=>{const cat=ctx().cat,l=rosa(cat).slice().sort((a,b)=>a.m-b.m),sel=S.onum&&l.find(a=>a.id===S.onum)?S.onum:null;
+  const seg=`<div class="seg3" style="grid-template-columns:1fr 1fr;margin-bottom:12px"><button data-onum="0" aria-pressed="${!sel}">Squadra</button><button data-onum="${sel||l[0].id}" aria-pressed="${!!sel}">Per numero</button></div>`;
+  if(!sel)return {t:"Statistiche",sub:cat+", stagione 2026-27",anima:true,h:seg+statsHtml(null)};
+  const a=atleta(sel),st=statsGiocatore(sel),gare=giocate(cat).filter(p=>p.tab[sel]);
+  return {t:"Statistiche",sub:cat+", numero "+a.m,anima:true,h:seg+`<div class="nums" role="group" aria-label="Numero di maglia">${l.map(x=>`<button data-onum="${x.id}" aria-pressed="${x.id===sel}">${x.m}</button>`).join("")}</div>
+    <div class="score" style="grid-template-columns:repeat(3,1fr)"><div><b>${st.n}</b><span>partite</span></div><div><b>${st.n?f1(st.pt/st.n):"–"}</b><span>punti a gara</span></div><div><b>${st.mx}</b><span>massimo</span></div></div>
+    <h2 class="sec">Partita per partita</h2><div class="list">${gare.map(p=>`<button class="row" data-go="partita" data-id="${p.id}"><span class="t"><b>${quando(p.data)}</b><span>contro ${esc(p.avv)}</span></span><span class="pill p-ne">${p.tab[sel][0]} pt</span></button>`).join("")||'<div class="row static muted">Ancora nessuna partita.</div>'}</div>
+    <p class="muted small">Qui compare solo il numero di maglia, mai il nome.</p>`}};
 V.statistiche=()=>({t:"Statistiche",sub:"Under 15, stagione 2026-27",anima:true,h:statsHtml(null)});
 
 /* ================= ALTRO (staff) ================= */
@@ -1073,6 +1093,10 @@ function sheetHtml(){const s=S.sheet;if(!s)return"";let h="";
     <label class="f" for="ngt">Tesseramento</label><select class="f" id="ngt"><option value="no">Non ancora tesserato</option><option value="corso">Pratica in corso</option><option value="ok">Tesserato</option></select><label class="f" for="ngtn">Numero di tessera (se tesserato)</label><input class="f" id="ngtn" placeholder="Es. FIP 1234567">
     <h3 class="sec" style="margin:14px 0 0">Famiglia (facoltativo)</h3><label class="f" for="ngg">Genitore</label><input class="f" id="ngg" placeholder="Es. Papà di Mario"><label class="f" for="nge">Email del genitore</label><input class="f" id="nge" type="email" placeholder="Se manca, il codice va su WhatsApp"><p class="muted small">Se lo lasci vuoto, il ragazzo resta in archivio e il codice lo crei quando vuoi dalla sua scheda.</p><div class="btns"><button class="btn pri wide" data-act="nuovoGiocOk">Aggiungi</button></div>`;
   if(s.k==="codFam")h=`<h2>Aggiungi un figlio</h2><p class="muted" style="margin-top:0">Scrivi il codice che ti ha mandato la società per l'altro figlio.</p><label class="f" for="cfam2">Codice</label><input class="f" id="cfam2" value="FAM-9PL4" autocomplete="off"><div class="btns"><button class="btn pri wide" data-act="codFamOk">Aggiungi</button></div>`;
+  if(s.k==="infoOspite")h=`<h2>Accesso ospite</h2><p class="muted" style="margin-top:0">Stai guardando ${esc(ctx().cat)} di ${esc(ctx().soc)} senza registrarti.</p><div class="card"><ul class="pv"><li>Vedi calendario, risultati e statistiche.</li><li>I ragazzi compaiono solo con il numero di maglia.</li><li>Gli allenamenti non mostrano la palestra.</li><li>Convocazioni, certificati, quote e avvisi sono solo per le famiglie, con il codice famiglia.</li></ul></div><div class="btns"><button class="btn wide" data-act="esciOspite">Esci</button></div>`;
+  if(s.k==="linkOspiti"){const c=s.cat,on=!!D.linkOspiti[c];h=`<h2>Link ospiti, ${c}</h2><p class="muted" style="margin-top:0">Un solo link per tutti i parenti: niente codici personali. Chi lo apre vede calendario, risultati e statistiche per numero di maglia, mai nomi, convocazioni o documenti. Gli allenamenti non mostrano la palestra.</p>
+    ${on?`<div class="codbig" style="font-size:20px;letter-spacing:.02em;word-break:break-all">${esc(linkOspiti(c))}</div><div class="btns"><button class="btn pri" data-act="waOspiti">Manda su WhatsApp</button><button class="btn" data-copia="${esc(testoOspiti(c))}">Copia messaggio</button></div><div class="btns"><button class="btn" data-act="rigeneraOspiti">Crea un nuovo link</button><button class="btn ko" data-act="spegniOspiti">Disattiva</button></div><p class="muted small">Se il link gira dove non dovrebbe, crea un nuovo link: il vecchio smette subito di funzionare.</p>`
+    :`<div class="note">Link disattivato: nessun ospite può entrare.</div><div class="btns"><button class="btn pri wide" data-act="rigeneraOspiti">Attiva il link ospiti</button></div>`}`}
   if(s.k==="vedocat"){const c=ctx();h=`<h2>Categorie che vedi</h2><p class="muted" style="margin-top:0">La tua resta sempre. Le altre compaiono in calendario, squadra e incroci.</p><div class="list">${tutteCats().map(x=>`<label class="tick"><input type="checkbox" data-vedocat="${x}" ${c.cats.includes(x)?"checked":""} ${x===c.cat?"disabled":""}><b>${x}</b>${x===c.cat?'<span class="pill p-ok" style="margin-left:auto">La tua</span>':""}</label>`).join("")}</div>`}
   if(s.k==="comePagare"){const a=atleta(s.id),x=D.rate[s.i];h=`<h2>${x[0]}, ${x[1]} €</h2><p class="muted" style="margin-top:0">${esc(a.n.replace(/\.$/,""))}, ${a.rate[s.i]?"pagata.":"scadenza "+x[2]+"."}</p>${bonifico(a,s.i)}<p class="muted small">Puoi pagare anche di persona alla società. Il dirigente segna il pagamento quando lo riceve.</p>`}
   if(s.k==="notif"){const ok="Notification" in window,st=ok?Notification.permission:"",ios=/iPhone|iPad|iPod/.test(navigator.userAgent),home=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
@@ -1083,7 +1107,7 @@ function sheetHtml(){const s=S.sheet;if(!s)return"";let h="";
     :st==="denied"?`<div class="note">Le hai bloccate. Per riattivarle apri le impostazioni del browser o del telefono, alla voce Notifiche del sito.</div>`
     :`<div class="btns"><button class="btn pri wide" data-act="notifAttiva">Attiva le notifiche</button></div>`}<p class="muted small">Demo: arriva solo la notifica di prova. Gli avvisi veri partiranno quando l'app sarà collegata a Google.</p>`}
   if(s.k==="conferma")h=`<h2>${esc(s.titolo)}</h2><p>${esc(s.testo)}</p>${s.campo?`<label class="f" for="cfm">${esc(s.campo)}</label><input class="f" id="cfm" placeholder="${esc(s.ph||"")}">`:""}${s.scrivi?`<label class="f" for="cf">Scrivi <b>${esc(s.scrivi)}</b> per confermare</label><input class="f" id="cf"><p class="err" id="cferr" hidden>Il testo non corrisponde.</p>`:""}<div class="btns"><button class="btn" data-close="1">Indietro</button><button class="btn pri" data-act="confermaOk">${esc(s.ok)}</button></div>`;
-  if(s.k==="privOnb")h=`<h2>Privacy e sicurezza</h2><ul class="pv"><li>Usiamo nome ed email del tuo account Google.</li><li>I dati restano sull'account Google della società.</li><li>Le famiglie vedono solo il proprio ragazzo.</li><li>Ogni accesso viene approvato da un dirigente.</li></ul><p class="muted small">Dopo l'accesso trovi tutti i dettagli nelle impostazioni.</p><div class="btns"><button class="btn wide" data-close="1">Chiudi</button></div>`;
+  if(s.k==="privOnb")h=`<h2>Privacy e sicurezza</h2><ul class="pv"><li>Usiamo nome ed email del tuo account Google.</li><li>I dati restano sull'account Google della società.</li><li>Le famiglie vedono solo il proprio ragazzo.</li><li>Ogni accesso viene approvato da un dirigente.</li><li>Con il link ospiti si vedono solo calendario e statistiche, con i ragazzi indicati dal numero di maglia.</li></ul><p class="muted small">Dopo l''accesso trovi tutti i dettagli nelle impostazioni.</p><div class="btns"><button class="btn wide" data-close="1">Chiudi</button></div>`;
   if(s.k==="cat"){const usate=ctx().cats;h=`<h2>${s.nuova?"Nuova categoria":"Nome e colore"}</h2><label class="f" for="cn">Categoria</label><select class="f" id="cn">${CATEGORIE.filter(x=>!usate.includes(x)||x===s.nome).map(x=>`<option ${x===s.nome?"selected":""}>${x}</option>`).join("")}<option value="altro">Altro nome…</option></select><input class="f" id="cn2" placeholder="Per esempio Under 14 femminile" style="margin-top:8px" value="${s.nome&&!CATEGORIE.includes(s.nome)?esc(s.nome):""}">
   <label class="f">Colore della copertina</label><div class="sw">${COLORI.map(x=>`<button data-col="${x}" aria-label="Colore ${x}" aria-pressed="${x===s.col}" style="background:${x}"></button>`).join("")}</div>
   <p class="err" id="cnerr" hidden>Scegli un nome che non c'è già.</p><div class="btns"><button class="btn" data-close="1">Annulla</button><button class="btn pri" data-act="salvaCat">${s.nuova?"Crea categoria":"Salva"}</button></div>`}
@@ -1092,7 +1116,7 @@ function sheetHtml(){const s=S.sheet;if(!s)return"";let h="";
   if(s.k==="incarico"){const p=partita(s.id),nomi=[...tutoriCat(p.cat),...(D.staff[p.cat]||[]).map(x=>x.split(",")[0])];h=`<h2>${D.INCARICHI.find(k=>k[0]===s.key)[1]}</h2><p class="muted" style="margin-top:0">${quando(p.data)} contro ${esc(p.avv)}. Chi scegli riceve un avviso.</p><div class="list">${[...new Set(nomi)].map(n=>{const altro=D.INCARICHI.find(k=>k[0]!==s.key&&p.inc[k[0]]===n);return altro?`<div class="row static" style="opacity:.55"><span class="t"><b>${esc(n)}</b><span>Già ${altro[1].toLowerCase()} in questa partita</span></span></div>`:`<button class="row" data-act="assegna" data-n="${esc(n)}"><span class="t"><b>${esc(n)}</b></span>${p.inc[s.key]===n?'<span class="pill p-ok">Scelto</span>':""}</button>`}).join("")}${p.inc[s.key]?`<button class="row" data-act="assegna" data-n=""><span class="t"><b style="color:var(--ko)">Togli l'incarico</b></span></button>`:""}</div>`}
   if(s.k==="maglia"){const p=partita(s.id),r=refStato(p),cur=r.marks[s.n];h=`<h2>Chi ha fatto il ${s.n}?</h2><p class="muted" style="margin-top:0">${(()=>{const ks=Object.keys(r.marks).map(Number).filter(k=>k<s.n);const pr=ks.length?Math.max(...ks):0;const d=s.n-pr;return d===1?"Tiro libero":d===2?"Canestro da 2":d===3?"Tiro da 3":d+" punti dall'ultimo segnato"})()}</p><div class="keypad">${r.gioc.filter(i=>r.in[i]).map(i=>`<button data-refmaglia="${i}" class="${cur===i?"on":""}">${atleta(i).m}</button>`).join("")}</div>${cur?'<div class="btns"><button class="btn ko wide" data-refmaglia="0">Togli</button></div>':""}`}
   if(s.k==="notifiche")h=`<h2>Da fare</h2>${daFare().length?`<div class="ntf">${daFareHtml()}</div>`:'<p class="muted">Niente da fare. Ottimo lavoro.</p>'}`;
-  if(s.k==="giorno"){const es=agenda(ruolo()==="fam"?[...new Set(SEL().map(i=>atleta(i).cat))]:["Under 15"]).filter(e=>e.d===s.d);h=`<h2>${giorno(s.d)}</h2><div class="list">${es.map(e=>rigaAgenda(e,ruolo()==="fam")).join("")||'<div class="row static muted">Niente in programma.</div>'}</div>${ruolo()==="fam"?"":`<div class="btns"><button class="btn" data-act="aggiungi">Aggiungi in questo giorno</button></div>`}`}
+  if(s.k==="giorno"){const es=agenda(OSP()?ctx().cats:ruolo()==="fam"?[...new Set(SEL().map(i=>atleta(i).cat))]:["Under 15"]).filter(e=>e.d===s.d);h=`<h2>${giorno(s.d)}</h2><div class="list">${es.map(e=>rigaAgenda(e,ruolo()==="fam"||OSP())).join("")||'<div class="row static muted">Niente in programma.</div>'}</div>${ruolo()==="fam"?"":`<div class="btns"><button class="btn" data-act="aggiungi">Aggiungi in questo giorno</button></div>`}`}
   if(s.k==="aspetto"){const t=document.documentElement.getAttribute("data-tema")||"auto";h=`<h2>Aspetto</h2><div class="seg3">${[["auto","Automatico"],["chiaro","Chiaro"],["scuro","Scuro"]].map(x=>`<button data-temaset="${x[0]}" aria-pressed="${t===x[0]}">${x[1]}</button>`).join("")}</div><p class="muted small">Automatico segue l'impostazione del telefono.</p>`}
   if(s.k==="esercizio")h=`<h2>Aggiungi esercizio</h2><div class="list">${D.archivio.map((e,i)=>`<button class="row" data-addes="${i}"><span class="t">${esc(e)}</span></button>`).join("")}</div>`;
   return `<div class="veil" data-close="1"><div class="sheet" role="dialog" aria-modal="true">${h}</div></div>`}
@@ -1106,10 +1130,11 @@ function onbHtml(){const o=S.onb,c=o.ctx!=null?D.contesti[o.ctx]:null,fam=c&&c.t
     ${D.logo?`<img class="obrand" src="${D.logo}" alt="">`:""}<h1>Gestione Società</h1><p class="lead">Calendario, risultati e avvisi della tua squadra.</p>
     <div class="btns"><button class="btn pri wide g" data-onb="google">Continua con Google</button><button class="btn wide" data-onb="mail">Entra con un codice via email</button></div>
     <p class="muted small">Usiamo solo nome ed email del tuo account Google. Niente numero di telefono, niente pubblicità.</p>
+    <button class="lnk" data-onb="ospite">Hai il link ospiti? Guarda calendario e statistiche</button>
     <button class="lnk" data-onb="priv">Privacy e sicurezza</button>`;
   if(o.s===0&&o.mail===1)h=`<h1>Entra con l'email</h1><p class="lead">Ti mandiamo un codice di 6 cifre. Niente password da ricordare.</p><label class="f" for="em">Email</label><input class="f" id="em" type="email" value="paolo.r@esempio.it" autocomplete="email"><div class="btns"><button class="btn pri wide" data-onb="manda">Invia il codice</button></div><button class="lnk" data-onb="annullaMail">Usa Google</button>`;
   if(o.s===0&&o.mail===2)h=`<h1>Scrivi il codice</h1><p class="lead">L'abbiamo mandato a paolo.r@esempio.it. Vale 10 minuti.</p><label class="f" for="cd">Codice</label><input class="f" id="cd" inputmode="numeric" maxlength="6" value="482915" autocomplete="one-time-code"><div class="btns"><button class="btn pri wide" data-onb="google">Entra</button></div><button class="lnk" data-onb="manda">Manda un nuovo codice</button>`;
-  if(o.s===1)h=`<h1>Chi sei?</h1><p class="lead">Ciao Paolo. Scegli come usi l'app. Se hai più ruoli, li aggiungi dopo.</p><div class="list">${[[0,"Dirigente","Segui la tua categoria. Entri con il codice invito"],[1,"Allenatore","Vedi tutte le categorie. Entri con il codice invito"],[2,"Presidente","Vedi tutto. Entri con il codice invito"],[3,"Genitore","Entri con il codice famiglia che ti manda la società"],[4,"Atleta dai 14 anni","Entri con il codice che ti dà la società"]].map(x=>`<button class="row" data-scegli="${x[0]}"><span class="t"><b>${x[1]}</b><span>${x[2]}</span></span>${ico("fwd")}</button>`).join("")}</div>
+  if(o.s===1)h=`<h1>Chi sei?</h1><p class="lead">Ciao Paolo. Scegli come usi l'app. Se hai più ruoli, li aggiungi dopo.</p><div class="list">${[[0,"Dirigente","Segui la tua categoria. Entri con il codice invito"],[1,"Allenatore","Vedi tutte le categorie. Entri con il codice invito"],[2,"Presidente","Vedi tutto. Entri con il codice invito"],[4,"Genitore","Entri con il codice famiglia che ti manda la società"],[5,"Atleta dai 14 anni","Entri con il codice che ti dà la società"]].map(x=>`<button class="row" data-scegli="${x[0]}"><span class="t"><b>${x[1]}</b><span>${x[2]}</span></span>${ico("fwd")}</button>`).join("")}</div>
     <p class="muted small">Demo: ogni scelta apre l'app con quel ruolo.</p>`;
   if(o.s===2&&!fam)h=`<h1>Codice invito</h1><p class="lead">Te lo manda la società. Serve una volta sola.</p><label class="f" for="cod">Codice</label><input class="f" id="cod" value="STAFF-29QX" autocomplete="off"><div class="btns"><button class="btn pri wide" data-onb="avanti">Entra</button></div>`;
   if(o.s===2&&fam&&!o.rich)h=`<h1>Hai un codice?</h1><p class="lead">La società te lo manda per email o WhatsApp dopo aver inserito ${c.io?"il tuo nome":"tuo figlio"}. Serve una volta sola.</p><label class="f" for="cfam">Codice</label><input class="f" id="cfam" value="${c.io?"FAM-M4RB":"FAM-7K2Q"}" autocomplete="off"><div class="btns"><button class="btn pri wide" data-onb="codice">Entra</button></div><button class="lnk" data-onb="richiedi">Non hai un codice? Chiedi l'accesso</button>`;
@@ -1126,7 +1151,8 @@ function onbHtml(){const o=S.onb,c=o.ctx!=null?D.contesti[o.ctx]:null,fam=c&&c.t
     :`<h1>Tutto pronto</h1><p class="lead">${c.tipo==="dir"?"Per partire bene con la tua squadra:":"Per partire:"}</p><div class="list">${(c.tipo==="dir"?["Controlla la rosa dei ragazzi","Carica il calendario delle partite","Indica palestre e orari","Invita le famiglie con un link"]:["Controlla categorie e staff","Inserisci le quote della stagione","Carica i certificati consegnati"]).map((x,i)=>`<div class="row static"><span class="num">${i+1}</span><span class="t">${x}</span></div>`).join("")}</div><p class="muted small">Li ritrovi in Altro, alla voce "${c.tipo==="dir"?"Prepara la squadra":"Società e stagioni"}".</p><div class="btns"><button class="btn pri wide" data-onb="fine">Entra nell'app</button></div>`;
   return `<div class="demo">Demo con dati finti: niente viene salvato</div><main class="onb">${o.s&&o.s<5?`<button class="lnk back" data-onb="indietro">${ico("back")}Indietro</button>`:""}${dots}${h}</main>${sheetHtml()}${S.toast?`<div class="toast" role="status">${esc(S.toast)}</div>`:""}`}
 const ONB={google:()=>{caricamento("Accesso in corso",900,()=>{S.onb.s=1;S.onb.mail=0});return "wait"},mail:()=>{S.onb.mail=1},annullaMail:()=>{S.onb.mail=0},manda:()=>{S.onb.mail=2;toast("Codice inviato")},priv:()=>{sheet({k:"privOnb"})},avanti:()=>{S.onb.s=S.onb.s===3?5:S.onb.s+1},indietro:()=>{if(S.onb.s===2&&S.onb.inviata){S.onb.inviata=false;return}if(S.onb.s===2&&S.onb.rich){S.onb.rich=false;return}S.onb.s=S.onb.s===5?3:S.onb.s-1},invia:()=>{S.onb.inviata=true},richiedi:()=>{S.onb.rich=true},hoCodice:()=>{S.onb.rich=false;S.onb.inviata=false},codice:()=>{toast("Codice valido: segui "+(D.contesti[S.onb.ctx].io?"il tuo profilo":"Luca R."));S.onb.s=3},
-  fine:()=>{const c=S.onb.ctx;caricamento("Carico la squadra",1300,()=>{D.contesto=c;S.fsel="tutti";S.onb=null;S.stack=[];S.tab=tabs()[0][0];S.anim="in-su";toast("Benvenuto: sei "+ctx().nome.toLowerCase())});return "wait"}};
+  ospite:()=>{caricamento("Apro la squadra",900,()=>{D.contesto=ctxOspite();S.onb=null;S.stack=[];S.tab="calendario";S.anim="in-su";toast("Sei ospite: solo calendario e statistiche")});return "wait"},
+fine:()=>{const c=S.onb.ctx;caricamento("Carico la squadra",1300,()=>{D.contesto=c;S.fsel="tutti";S.onb=null;S.stack=[];S.tab=tabs()[0][0];S.anim="in-su";toast("Benvenuto: sei "+ctx().nome.toLowerCase())});return "wait"}};
 
 /* ================= DISEGNO ================= */
 const toastHtml=()=>S.toast?`<div class="toast" role="status">${/salvat|inviat|aggiunt|copiat|accettat|caricat/i.test(S.toast)?'<svg viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>':""}${esc(S.toast)}</div>`:"";
@@ -1156,11 +1182,11 @@ function render(){
   if(S.onb){$("#app").className="app onb-wrap";$("#app").innerHTML=onbHtml();syncHist();return}
   const fam=ruolo()==="fam";const T=tabs();if(!T.some(t=>t[0]===S.tab)){S.tab=T[0][0];S.stack=[]}
   const top=S.stack[S.stack.length-1];const view=top?V[top.v](top.p):V[S.tab]();
-  const nf=fam?D.avvisi.filter(x=>x.d>=OGGI&&D.prefs[x.k]&&(!x.id||IDS().includes(x.id))).length:daFare().length;
+  const nf=OSP()?0:fam?D.avvisi.filter(x=>x.d>=OGGI&&D.prefs[x.k]&&(!x.id||IDS().includes(x.id))).length:daFare().length;
   $("#app").className="app"+(fam?" fam-page":"");
   $("#app").innerHTML=`<div class="demo">Demo con dati finti: niente viene salvato</div>
   <header>${top?`<button class="ib" data-back="1" aria-label="Indietro">${ico("back")}</button>`:D.logo?`<img class="hlogo" src="${D.logo}" alt="${esc(ctx().soc)}">`:""}<h1>${esc(view.t)}${view.sub?`<small>${esc(view.sub)}</small>`:""}</h1>
-  <button class="ib" data-act="ruolo" aria-label="Cambia ruolo (solo demo)">${ico("swap")}</button>${fam?(top?"":`<button class="ib" data-go="profilo" aria-label="Profilo e impostazioni">${ico("user")}</button>`):`<button class="ib bell${nf?" suona":""}" data-act="notifiche" aria-label="Da fare: ${nf}">${ico("bell")}${nf?`<span class="badge${nf>S.ultimoNf?" batte":""}">${nf}</span>`:""}</button>`}</header>
+  <button class="ib" data-act="ruolo" aria-label="Cambia ruolo (solo demo)">${ico("swap")}</button>${OSP()?`<button class="ib" data-act="infoOspite" aria-label="Accesso ospite">${ico("user")}</button>`:fam?(top?"":`<button class="ib" data-go="profilo" aria-label="Profilo e impostazioni">${ico("user")}</button>`):`<button class="ib bell${nf?" suona":""}" data-act="notifiche" aria-label="Da fare: ${nf}">${ico("bell")}${nf?`<span class="badge${nf>S.ultimoNf?" batte":""}">${nf}</span>`:""}</button>`}</header>
   <main class="${S.anim||""}">${view.h}</main>
   <nav class="tabs${S.navVista?" vista":""}">${T.map(t=>{const b=fam&&t[0]==="avvisi"&&nf;return `<button class="${S.tab===t[0]&&!top?"on":""}${b?" suona":""}" data-tab="${t[0]}" aria-current="${S.tab===t[0]?"page":"false"}">${ico(t[2])}<span>${t[1]}</span>${b?`<span class="badge">${nf}</span>`:""}</button>`}).join("")}</nav>
   ${sheetHtml()}${toastHtml()}`;
@@ -1195,6 +1221,12 @@ const A={
   nuovo:()=>toast("Si apre un modulo breve: giorno, ora, dove"),
   notifTel:()=>sheet({k:"notif"}),
   vedoCat:()=>sheet({k:"vedocat"}),
+  infoOspite:()=>sheet({k:"infoOspite"}),
+  esciOspite:()=>{location.href=location.pathname},
+  linkOspiti:b=>sheet({k:"linkOspiti",cat:b.dataset.id}),
+  rigeneraOspiti:()=>{const c=S.sheet.cat;D.linkOspiti[c]=c.replace("Under ","U")+"-"+nuovoCodice().slice(4);log("Link ospiti "+c+" rigenerato: il vecchio non funziona più");toast("Nuovo link creato: il vecchio non funziona più");render();return false},
+  spegniOspiti:()=>{const c=S.sheet.cat;D.linkOspiti[c]="";log("Link ospiti "+c+" disattivato");S.sheet=null;toast("Link ospiti disattivato");render();return false},
+  waOspiti:()=>{const c=S.sheet.cat;window.open("https://wa.me/?text="+encodeURIComponent(testoOspiti(c)),"_blank","noopener");return false},
   logo:()=>sheet({k:"logo"}),
   togliLogo:()=>{D.logo=null;D.logoCol=null;applicaLogo();log("Logo della società tolto");S.sheet=null;toast("Logo tolto");render()},
   grafica:b=>{S.sheet={k:"grafica",id:b.dataset.id};mostraFoglio();disegnaGrafica(partita(b.dataset.id)).then(u=>{if(!S.sheet||S.sheet.k!=="grafica")return;S.sheet.img=u;const im=$("#grafimg");if(im){im.src=u;im.closest(".graf").classList.add("pronta")}});return false},
@@ -1287,14 +1319,15 @@ const A={
 };
 
 document.addEventListener("click",e=>{
-  const el=e.target.closest("[data-tab],[data-go],[data-act],[data-back],[data-filtro],[data-sqf],[data-sf],[data-ctx],[data-addes],[data-close],[data-onb],[data-scegli],[data-temaset],[data-mese],[data-vedi],[data-giorno],[data-figlio],[data-apri],[data-copia],[data-scat],[data-col],[data-mia],[data-refstep],[data-refcella],[data-refmaglia],[data-reffallo],[data-refsq]");
+  const el=e.target.closest("[data-tab],[data-go],[data-act],[data-back],[data-filtro],[data-sqf],[data-sf],[data-ctx],[data-addes],[data-close],[data-onb],[data-scegli],[data-temaset],[data-onum],[data-mese],[data-vedi],[data-giorno],[data-figlio],[data-apri],[data-copia],[data-scat],[data-col],[data-mia],[data-refstep],[data-refcella],[data-refmaglia],[data-reffallo],[data-refsq]");
   if(!el)return;const d=el.dataset;
   if(el.classList.contains("veil")){if(e.target===el)chiudiFoglio();return}
   if(d.close&&!d.go&&!d.tab&&!d.act){chiudiFoglio();return}
   if(d.close)S.sheet=null;
   if(d.onb){if(ONB[d.onb]()!=="wait")render();scrollTo(0,0);return}
   if(d.scegli!==undefined){S.onb.ctx=+d.scegli;S.onb.inviata=false;S.onb.s=2;render();return}
-    if(d.temaset){const r=document.documentElement;if(d.temaset==="auto")r.removeAttribute("data-tema");else r.setAttribute("data-tema",d.temaset);render();return}
+    if(d.onum!=null&&d.onum!==undefined&&el.dataset.onum!==undefined){S.onum=+d.onum||null;render();return}
+  if(d.temaset){const r=document.documentElement;if(d.temaset==="auto")r.removeAttribute("data-tema");else r.setAttribute("data-tema",d.temaset);render();return}
   if(d.mese){const [y,m]=S.mese.split("-").map(Number);S.mese=iso(new Date(y,m-1+(+d.mese),1)).slice(0,7);S.calDir=+d.mese>0?"vai-dx":"vai-sx";render();return}
   if(d.refsq){const r=refStato(partita(S.stack[S.stack.length-1].p.id));r.sq=d.refsq;r.aiAperto=true;render();return}
   if(d.refstep||d.refcella||d.refmaglia!==undefined||d.reffallo){const top=S.stack[S.stack.length-1],pid=(S.sheet&&S.sheet.id)||(top&&top.p.id),r=refStato(partita(pid));

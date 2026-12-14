@@ -50,6 +50,7 @@ Utenti: presidenza, dirigenti, allenatori, altre figure, genitori, atleti grandi
 | 2026-12-03 | Referto: in aggiunta alla trascrizione guidata, "prompt + incolla" con l'AI personale del dirigente, foto del solo punteggio progressivo (nessun nome). L'app controlla i conti |
 | 2026-12-03 | Notifiche: campanella ed email subito; sul telefono dopo, con Web Push (diretto o via Firebase sull'account della società). Accesso Google solo con nome ed email (nessuna verifica Google, nessun limite di utenti) |
 | 2026-12-03 | Due repo: SportManager per le prove, una repo ufficiale per le famiglie; backend di prova separato da quello con dati veri |
+| 2026-12-15 | **Accesso ospite**: un link per categoria, senza codice né account, rigenerabile e disattivabile dal dirigente. Solo calendario, risultati e statistiche per numero di maglia; niente nomi, palestra degli allenamenti, convocazioni, documenti. Il server dovrà verificare il token del link a ogni richiesta e restituire solo questi dati. Non è un link aperto a tutti perché il calendario dice dove e quando si trovano dei minori |
 | 2026-12-02 | Statistiche squadra e giocatore sul modello di "Calendari Basket 2026/27" (vinte–perse, medie, forma, quarti, marcatori, tabella giocatori) |
 
 ## 3. Architettura proposta (versione Google)

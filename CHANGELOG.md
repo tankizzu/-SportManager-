@@ -1,5 +1,14 @@
 # CHANGELOG – Gestione Società (nome provvisorio)
 
+## [0.19.0-demo] – 2026-12-15
+### Aggiunto
+- **Accesso ospite senza codice** per nonni, zii e amici: un solo link per categoria (es. `?ospite=U15-7QX2`), niente account né codici personali.
+- L'ospite vede solo **Calendario** e **Statistiche** (squadra e "Per numero": tocca un numero di maglia e vede punti e partite). Mai nomi, convocazioni, incarichi, certificati, quote o avvisi. Gli allenamenti compaiono come "a porte chiuse", senza palestra.
+- Staff: in Squadra > categoria, riga "Link ospiti" con Manda su WhatsApp, Copia messaggio, Crea un nuovo link (il vecchio smette di funzionare) e Disattiva.
+- Schermata di accesso: "Hai il link ospiti? Guarda calendario e statistiche". Link scaduto → avviso "chiedi quello nuovo alla società".
+### File
+- prototipo/index.html, demo/index.html, demo/sw.js, PROJECT_ARCHITECTURE.md, docs/PILOTA.md
+
 ## [0.18.0-demo] – 2026-12-12
 ### Cambiato
 - Scelto lo stile **B Cruscotto**, ora l'unico: pagina Oggi con blocco in alto e 4 riquadri a numeri grandi; Home delle famiglie con i riquadri certificato, quote, presenze, punti; ora grande con il giorno sopra; stati con icona e parola; testo grigio più scuro (#545458 chiaro, #AEAEB2 scuro).

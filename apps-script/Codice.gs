@@ -148,7 +148,6 @@ function confermaSicurezzaAccount() {
   if (condiviso) throw new Error('Il Foglio è condiviso (' + condiviso + '): togli la condivisione e riprova.');
   const ora = new Date().toISOString();
   PropertiesService.getScriptProperties().setProperty('SICUREZZA_CONFERMATA_IL', ora);
-  CacheService.getScriptCache().remove('societa_pronta');
   registra_('editor', 'conferma_sicurezza', 'account', 'ok');
   Logger.log('Sicurezza confermata. Da ripetere entro ' + GIORNI_CONFERMA_SICUREZZA + ' giorni.');
 }
@@ -159,7 +158,6 @@ function confermaSicurezzaAccount() {
  */
 function fermaApp() {
   PropertiesService.getScriptProperties().deleteProperty('SICUREZZA_CONFERMATA_IL');
-  CacheService.getScriptCache().remove('societa_pronta');
   registra_('editor', 'ferma_app', 'emergenza', 'ok');
   Logger.log('App ferma. Per riaprirla: confermaSicurezzaAccount.');
 }
@@ -274,6 +272,8 @@ function azioneIo_(utente) {
   return {
     profilo: { nome_visualizzato: profilo.nome_visualizzato },
     presidente: ctx.presidente,
+    // Solo al presidente: quanti giorni mancano prima che l'app si fermi per la nuova conferma di sicurezza.
+    giorni_alla_conferma_sicurezza: ctx.presidente ? giorniAllaConferma_() : undefined,
     categorie: lista
   };
 }
@@ -341,6 +341,10 @@ function azioneRuoloRevoca_(utente, dati) {
     const tolti = eliminaRighe_('ruoli', function (r) {
       return r.profilo_id === persona.id && r.ruolo === ruolo && String(r.categoria_id) === categoriaId;
     });
+    // Chi non è più dirigente da nessuna parte perde anche le "Categorie che vedi" (e i loro ok).
+    if (ruolo === 'dirigente' && !trova_('ruoli', function (r) { return r.profilo_id === persona.id && r.ruolo === 'dirigente'; }).length) {
+      eliminaRighe_('categorie_scelte', function (r) { return r.profilo_id === persona.id; });
+    }
     registra_(ctx.profiloId, 'ruolo_revoca:' + ruolo, persona.id + '@' + (categoriaId || 'tutte'), tolti ? 'ok' : 'nessuno');
     return { tolti: tolti };
   });
@@ -380,6 +384,10 @@ function azioneCategoriaConcedi_(utente, dati) {
     const ctx = contesto_(idProfilo_(utente));
     richiedi_(ctx.presidente, 'categoria_concedi');
     const persona = personaPerEmail_(email);
+    if (dati.concedi === true &&
+        !trova_('ruoli', function (r) { return r.profilo_id === persona.id && r.ruolo === 'dirigente'; }).length) {
+      throw errore_('NON_DIRIGENTE', 'Si può concedere una categoria in più solo a un dirigente.');
+    }
     const sua = function (r) { return r.profilo_id === persona.id && String(r.categoria_id) === categoriaId; };
     eliminaRighe_('categorie_scelte', sua);
     if (dati.concedi === true) {
@@ -530,12 +538,23 @@ function verificaToken_(token) {
  * GIORNI_CONFERMA_SICUREZZA giorni e il Foglio non è condiviso. Controllo in cache per 10 minuti.
  */
 function societaPronta_() {
+  // La conferma si legge sempre (fermaApp ha effetto subito); in cache solo il controllo della condivisione,
+  // legato alla data della conferma. Se il Foglio viene condiviso dopo, l'app se ne accorge entro 10 minuti.
+  const conferma = PropertiesService.getScriptProperties().getProperty('SICUREZZA_CONFERMATA_IL') || '';
+  const il = Date.parse(conferma);
+  if (isNaN(il) || Date.now() - il >= GIORNI_CONFERMA_SICUREZZA * 24 * 3600 * 1000) return false;
   const cache = CacheService.getScriptCache();
-  if (cache.get('societa_pronta') === 'si') return true;
+  const chiave = 'non_condiviso_' + conferma;
+  if (cache.get(chiave) === 'si') return true;
+  if (foglioCondiviso_()) return false;
+  cache.put(chiave, 'si', 600);
+  return true;
+}
+
+/** Giorni che mancano alla prossima conferma della sicurezza (per avvisare il presidente). */
+function giorniAllaConferma_() {
   const il = Date.parse(PropertiesService.getScriptProperties().getProperty('SICUREZZA_CONFERMATA_IL') || '');
-  const pronta = !isNaN(il) && Date.now() - il < GIORNI_CONFERMA_SICUREZZA * 24 * 3600 * 1000 && !foglioCondiviso_();
-  if (pronta) cache.put('societa_pronta', 'si', 600);
-  return pronta;
+  return isNaN(il) ? 0 : Math.max(0, Math.ceil(GIORNI_CONFERMA_SICUREZZA - (Date.now() - il) / 86400000));
 }
 
 /** Descrive come è condiviso il Foglio dei dati, o '' se è privato. */

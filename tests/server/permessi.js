@@ -95,10 +95,10 @@ verifica('con il Foglio condiviso la conferma è rifiutata', (() => { try { ctx.
 condivisione.persone = 0;
 ctx.confermaSicurezzaAccount();
 verifica('dopo la conferma l\'app parte', chiama('pres', 'io').ok === true);
-condivisione.link = true; delete cacheDati.societa_pronta;
+condivisione.link = true; Object.keys(cacheDati).forEach(k => delete cacheDati[k]);
 verifica('Foglio condiviso con link: l\'app si ferma', chiama('pres', 'io').codice === 'SOCIETA_NON_PRONTA');
 condivisione.link = false;
-proprieta.SICUREZZA_CONFERMATA_IL = new Date(Date.now() - 181 * 86400000).toISOString(); delete cacheDati.societa_pronta;
+proprieta.SICUREZZA_CONFERMATA_IL = new Date(Date.now() - 181 * 86400000).toISOString();
 verifica('conferma più vecchia di 180 giorni: l\'app si ferma', chiama('pres', 'io').codice === 'SOCIETA_NON_PRONTA');
 ctx.confermaSicurezzaAccount();
 
@@ -169,6 +169,9 @@ chiama('pres', 'categoria_concedi', { email: 'dir15@esempio.test', categoria_id:
 verifica('il presidente la concede direttamente, senza richiesta', (lista('dir15', u17).dati || []).some(a => a.anno_nascita));
 chiama('pres', 'ruolo_revoca', { email: 'dir15@esempio.test', ruolo: 'dirigente', categoria_id: u15 });
 verifica('tolto il ruolo di dirigente, le categorie scelte non valgono più', negato(lista('dir15', u17)) && negato(lista('dir15', u15)));
+verifica('tolto l\'ultimo ruolo di dirigente, i suoi ok sono cancellati', !righe('categorie_scelte').some(r => r.profilo_id === 'g_dir15'));
+verifica('non si concede una categoria a chi non è dirigente', chiama('pres', 'categoria_concedi', { email: 'gen1@esempio.test', categoria_id: u17, concedi: true }).codice === 'NON_DIRIGENTE');
+verifica('il presidente vede quanti giorni mancano alla conferma', io('pres').giorni_alla_conferma_sicurezza === 180 && io('dir17').giorni_alla_conferma_sicurezza === undefined);
 
 console.log('Sicurezza');
 verifica('token non valido rifiutato', chiama(null, 'io').codice === 'TOKEN_NON_VALIDO');
@@ -233,8 +236,9 @@ ctx.doPost({ postData: { contents: '{"token":"tok:pres:segreto@esempio.test"' } 
 verifica('richiesta rotta: nel log nessun pezzo della richiesta', !/segreto/.test(log.join('\n')));
 
 console.log('Emergenza');
+chiama('pres', 'io');
 ctx.fermaApp();
-verifica('fermaApp: l\'app si ferma subito per tutti', chiama('pres', 'io').codice === 'SOCIETA_NON_PRONTA');
+verifica('fermaApp: l\'app si ferma subito per tutti, anche con la cache piena', chiama('pres', 'io').codice === 'SOCIETA_NON_PRONTA');
 ctx.confermaSicurezzaAccount();
 verifica('dopo una nuova conferma riparte', chiama('pres', 'io').ok === true);
 

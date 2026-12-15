@@ -72,6 +72,7 @@ Indirizzo dell'app: **https://tankizzu.github.io/-Gestione-Societ-/**
    - **email e telefono di recupero della società**, non di una persona sola.
 2. Il Foglio `Gestione Società – DATI` **non deve essere condiviso** con nessuno (pulsante Condividi: solo il proprietario).
 3. In Apps Script scegli `confermaSicurezzaAccount` → **Esegui**. Se il Foglio è condiviso si rifiuta e ti dice perché.
+   La prima volta Google chiede anche il permesso di **vedere e gestire i file di Google Drive**: serve solo per controllare che il Foglio non sia condiviso. È un permesso ampio: per questo l'account della società deve contenere solo i file della società.
 4. Va ripetuta **ogni 6 mesi**: quando scade, l'app si ferma finché non la riesegui.
 5. **In caso di problemi** (account forse rubato, Foglio condiviso per errore): esegui subito `fermaApp`. L'app si ferma per tutti finché non rifai il punto 3.
 

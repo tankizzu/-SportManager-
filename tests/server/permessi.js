@@ -134,8 +134,18 @@ verifica('categoria inesistente: stessa risposta di un rifiuto', negato(lista('d
 
 console.log('Categorie che vedi');
 verifica('l\'allenatore non può sceglierne', negato(chiama('all15', 'categoria_scegli', { categoria_id: u17, vedi: true })));
-chiama('dir15', 'categoria_scegli', { categoria_id: u17, vedi: true });
-verifica('il dirigente U15 dopo la scelta vede U17 con tutti i dati', (lista('dir15', u17).dati || []).some(a => a.anno_nascita));
+const chiesta = chiama('dir15', 'categoria_scegli', { categoria_id: u17, vedi: true }).dati;
+const inAttesa = lista('dir15', u17).dati || [];
+verifica('richiesta del dirigente: in attesa, solo nomi senza dati riservati', chiesta.approvata === false && inAttesa.length === 1 && inAttesa.every(a => a.nome_breve && a.anno_nascita === undefined));
+verifica('in attesa: nell\'app compare come "in attesa"', io('dir15').categorie.some(c => c.nome === 'U17' && c.ruolo === 'dirigente_in_attesa'));
+verifica('un dirigente non si approva da solo', negato(chiama('dir15', 'categoria_concedi', { email: 'dir15@esempio.test', categoria_id: u17, concedi: true })));
+chiama('pres', 'categoria_concedi', { email: 'dir15@esempio.test', categoria_id: u17, concedi: true });
+verifica('dopo l\'ok del presidente vede U17 con tutti i dati', (lista('dir15', u17).dati || []).some(a => a.anno_nascita));
+verifica('richiederla di nuovo non toglie l\'ok', chiama('dir15', 'categoria_scegli', { categoria_id: u17, vedi: true }).dati.approvata === true);
+chiama('pres', 'categoria_concedi', { email: 'dir15@esempio.test', categoria_id: u17, concedi: false });
+verifica('il presidente toglie la categoria: niente più accesso', negato(lista('dir15', u17)));
+chiama('pres', 'categoria_concedi', { email: 'dir15@esempio.test', categoria_id: u17, concedi: true });
+verifica('il presidente la concede direttamente, senza richiesta', (lista('dir15', u17).dati || []).some(a => a.anno_nascita));
 chiama('pres', 'ruolo_revoca', { email: 'dir15@esempio.test', ruolo: 'dirigente', categoria_id: u15 });
 verifica('tolto il ruolo di dirigente, le categorie scelte non valgono più', negato(lista('dir15', u17)) && negato(lista('dir15', u15)));
 

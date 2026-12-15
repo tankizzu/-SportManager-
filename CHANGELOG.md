@@ -4,9 +4,9 @@
 ### Aggiunto
 - Fase R1 dei dati riservati: ruoli assegnati dal presidente (presidente, dirigente, allenatore; più persone per categoria), "Categorie che vedi" del dirigente, legami famiglia.
 - Controllo unico dei permessi sul server e **elenco dei campi ammessi per livello**: un dato non elencato non esce mai, nemmeno al presidente.
-- Azioni: `categoria_crea`, `ruolo_assegna`, `ruolo_revoca`, `categoria_scegli`, `atleti_categoria`. Registro delle operazioni e dei rifiuti, senza valori dei dati.
+- Azioni: `categoria_crea`, `ruolo_assegna`, `ruolo_revoca`, `categoria_scegli` (richiesta del dirigente), `categoria_concedi` (ok o concessione del presidente), `atleti_categoria`. Una categoria in più dà tutti i dati solo con l'ok del presidente; prima, solo calendario e squadra. Registro delle operazioni e dei rifiuti, senza valori dei dati.
 - `nominaPrimoPresidente` (una sola volta) e `creaDatiDiProva` (solo con AMBIENTE = prova).
-- Test dei permessi senza Google: `node tests/server/permessi.js` (61 controlli, compresa la verifica del token Google).
+- Test dei permessi senza Google: `node tests/server/permessi.js` (67 controlli, compresa la verifica del token Google).
 - Protezioni: nessuna formula entra nel Foglio (anche dal nome dell'account Google), rifiuti nel registro al massimo uno ogni 10 minuti per persona, permessi ricontrollati dentro il blocco, email del profilo aggiornata a ogni accesso, email doppie rifiutate, ultimo presidente contato per persona, categorie archiviate e ragazzi ritirati esclusi.
 - I legami famiglia (genitore → ragazzo) per ora si scrivono a mano nella scheda `legami_atleta`: l'azione arriva con i codici famiglia.
 ### Cambiato

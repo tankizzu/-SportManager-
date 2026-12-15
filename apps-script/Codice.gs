@@ -16,8 +16,9 @@ const SCHEMA = {
   profili:            ['id', 'nome_visualizzato', 'email', 'creato_il', 'ultimo_accesso'],
   // ruolo: presidente (categoria_id vuoto) | dirigente | allenatore. Li assegna solo un presidente.
   ruoli:              ['profilo_id', 'ruolo', 'categoria_id', 'assegnato_da', 'assegnato_il'],
-  // "Categorie che vedi" di un dirigente
-  categorie_scelte:   ['profilo_id', 'categoria_id', 'scelta_il'],
+  // "Categorie che vedi" di un dirigente: la chiede lui (in attesa) o la concede il presidente.
+  // Finché manca l'ok del presidente vede solo calendario e squadra (livello 1).
+  categorie_scelte:   ['profilo_id', 'categoria_id', 'scelta_il', 'approvata_da', 'approvata_il'],
   atleti:             ['id', 'categoria_id', 'nome_breve', 'numero_maglia', 'anno_nascita', 'ritirato_il'],
   // tipo: genitore | tutore | se_stesso
   legami_atleta:      ['atleta_id', 'profilo_id', 'tipo'],
@@ -61,6 +62,9 @@ const RUOLI_STAFF = {
   dirigente:  LIVELLO.PROTETTO,   // la propria e le "Categorie che vedi"
   allenatore: LIVELLO.RISERVATO   // la propria; niente codice fiscale
 };
+/** Categoria chiesta da un dirigente e non ancora approvata dal presidente. */
+const IN_ATTESA = 'dirigente_in_attesa';
+const LIVELLO_IN_ATTESA = LIVELLO.SQUADRA;
 const LEGAMI_FAMIGLIA = ['genitore', 'tutore', 'se_stesso'];
 
 /* ================= DA ESEGUIRE A MANO DALL'EDITOR ================= */
@@ -134,6 +138,7 @@ const AZIONI = {
   ruolo_assegna:     azioneRuoloAssegna_,
   ruolo_revoca:      azioneRuoloRevoca_,
   categoria_scegli:  azioneCategoriaScegli_,
+  categoria_concedi: azioneCategoriaConcedi_,
   atleti_categoria:  azioneAtletiCategoria_
 };
 
@@ -271,21 +276,49 @@ function azioneRuoloRevoca_(utente, dati) {
   });
 }
 
-/** Dirigente: aggiunge o toglie una categoria in "Categorie che vedi". dati: { categoria_id, vedi: true|false } */
+/**
+ * Dirigente: chiede o toglie una categoria in "Categorie che vedi". dati: { categoria_id, vedi: true|false }
+ * La richiesta resta in attesa (solo calendario e squadra) finché il presidente non la approva.
+ */
 function azioneCategoriaScegli_(utente, dati) {
   const ctx = contesto_(idProfilo_(utente));
   richiedi_(ctx.dirigente, 'categoria_scegli');
   // Aggiungere: solo categorie attive. Togliere: sempre.
   const categoriaId = dati.vedi === true ? categoriaEsistente_(dati.categoria_id) : testo_(dati.categoria_id, 64);
   return conBlocco_(function () {
-    eliminaRighe_('categorie_scelte', function (r) {
-      return r.profilo_id === ctx.profiloId && String(r.categoria_id) === categoriaId;
-    });
-    if (dati.vedi === true) {
+    const mia = function (r) { return r.profilo_id === ctx.profiloId && String(r.categoria_id) === categoriaId; };
+    if (dati.vedi !== true) {
+      eliminaRighe_('categorie_scelte', mia);
+    } else if (!trova_('categorie_scelte', mia).length) {
       aggiungi_('categorie_scelte', { profilo_id: ctx.profiloId, categoria_id: categoriaId, scelta_il: new Date().toISOString() });
     }
-    registra_(ctx.profiloId, dati.vedi === true ? 'categoria_scegli' : 'categoria_togli', categoriaId, 'ok');
-    return { vedi: dati.vedi === true };
+    registra_(ctx.profiloId, dati.vedi === true ? 'categoria_chiedi' : 'categoria_togli', categoriaId, 'ok');
+    const approvata = dati.vedi === true && trova_('categorie_scelte', mia).some(function (r) { return !!r.approvata_il; });
+    return { vedi: dati.vedi === true, approvata: approvata };
+  });
+}
+
+/**
+ * Presidente: concede (o toglie) a un dirigente una categoria in più, con tutti i dati.
+ * Approva anche una richiesta in attesa. dati: { email, categoria_id, concedi: true|false }
+ */
+function azioneCategoriaConcedi_(utente, dati) {
+  richiedi_(contesto_(idProfilo_(utente)).presidente, 'categoria_concedi');
+  const email = testo_(dati.email, 254).toLowerCase();
+  const categoriaId = dati.concedi === true ? categoriaEsistente_(dati.categoria_id) : testo_(dati.categoria_id, 64);
+  return conBlocco_(function () {
+    const ctx = contesto_(idProfilo_(utente));
+    richiedi_(ctx.presidente, 'categoria_concedi');
+    const persona = personaPerEmail_(email);
+    const sua = function (r) { return r.profilo_id === persona.id && String(r.categoria_id) === categoriaId; };
+    eliminaRighe_('categorie_scelte', sua);
+    if (dati.concedi === true) {
+      const ora = new Date().toISOString();
+      aggiungi_('categorie_scelte', { profilo_id: persona.id, categoria_id: categoriaId, scelta_il: ora,
+        approvata_da: ctx.profiloId, approvata_il: ora });
+    }
+    registra_(ctx.profiloId, dati.concedi === true ? 'categoria_concedi' : 'categoria_nega', persona.id + '@' + categoriaId, 'ok');
+    return { concessa: dati.concedi === true };
   });
 }
 
@@ -321,7 +354,7 @@ function contesto_(profiloId) {
     else if (RUOLI_STAFF[r.ruolo] !== undefined && r.categoria_id) {
       const id = String(r.categoria_id);
       // Se una persona ha due ruoli sulla stessa categoria, vale il più alto.
-      if (!ctx.categorie[id] || RUOLI_STAFF[r.ruolo] > RUOLI_STAFF[ctx.categorie[id]]) ctx.categorie[id] = r.ruolo;
+      if (!ctx.categorie[id] || RUOLI_STAFF[r.ruolo] > livelloRuolo_(ctx.categorie[id])) ctx.categorie[id] = r.ruolo;
       if (r.ruolo === 'dirigente') ctx.dirigente = true;
     }
   });
@@ -329,7 +362,8 @@ function contesto_(profiloId) {
   if (ctx.dirigente) {
     trova_('categorie_scelte', function (s) { return s.profilo_id === profiloId; }).forEach(function (s) {
       const id = String(s.categoria_id);
-      if (!ctx.categorie[id]) ctx.categorie[id] = 'dirigente';
+      const ruolo = s.approvata_il ? 'dirigente' : IN_ATTESA;
+      if (!ctx.categorie[id] || livelloRuolo_(ruolo) > livelloRuolo_(ctx.categorie[id])) ctx.categorie[id] = ruolo;
     });
   }
   trova_('legami_atleta', function (l) { return l.profilo_id === profiloId; }).forEach(function (l) {
@@ -337,6 +371,8 @@ function contesto_(profiloId) {
   });
   return ctx;
 }
+
+function livelloRuolo_(ruolo) { return ruolo === IN_ATTESA ? LIVELLO_IN_ATTESA : RUOLI_STAFF[ruolo]; }
 
 /** Ruolo da mostrare su una categoria, o null se la persona non la vede. */
 function ruoloSuCategoria_(ctx, categoriaId, atleti) {
@@ -356,7 +392,7 @@ function livelloSuAtleta_(ctx, atleta, famigliaInCategoria) {
   if (ctx.presidente) return RUOLI_STAFF.presidente;
   const cat = String(atleta.categoria_id);
   let liv = LIVELLO.NESSUNO;
-  if (ctx.categorie[cat]) liv = RUOLI_STAFF[ctx.categorie[cat]];
+  if (ctx.categorie[cat]) liv = livelloRuolo_(ctx.categorie[cat]);
   // Famiglia: tutti i dati del proprio ragazzo (o di sé stesso).
   if (ctx.legami[String(atleta.id)]) liv = Math.max(liv, LIVELLO.PROTETTO);
   // Famiglia: gli altri ragazzi della stessa categoria solo col numero di maglia.

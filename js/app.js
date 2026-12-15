@@ -111,7 +111,7 @@
   }
 
   // ---------- Home ----------
-  var RUOLI = { presidente: "Presidente", dirigente: "Dirigente", allenatore: "Allenatore", genitore: "Genitore", atleta: "Atleta" };
+  var RUOLI = { presidente: "Presidente", dirigente: "Dirigente", dirigente_in_attesa: "Dirigente (in attesa di ok)", allenatore: "Allenatore", genitore: "Genitore", atleta: "Atleta" };
   function caricaHome() {
     mostra("vista-carico");
     api("io")

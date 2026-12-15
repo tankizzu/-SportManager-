@@ -20,6 +20,7 @@ python3 tests/demo/t28.py                     # terminale 2
 | `t25.py`, `t26.py` | Finestre a comparsa, logo, statistiche (versioni 0.15–0.16) |
 | `t27.py` | Stile B: riquadri della pagina Oggi, Home famiglia, Aspetto |
 | `t28.py` | Accesso ospite: link, statistiche per numero, nessun nome, link dello staff |
+| `t29.py` | Calendario sul modello di Calendari Basket: elenco, rinviate, Condividi, avviso, Segna annullata, Modifica, mese, genitore e ospite (telefono e computer). Altro browser: `CHROME=/percorso python3 tests/demo/t29.py` |
 | `schermate.py` | Salva le schermate principali in /tmp |
 
 Indici dei ruoli di prova (`data-scegli` / `data-ctx`): 0 dirigente, 1 allenatore, 2 presidente, 3 ospite, 4 genitore, 5 atleta.

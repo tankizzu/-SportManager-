@@ -11,6 +11,7 @@ Fase attuale: **0 – Prototipo cliccabile con dati finti** (in corso)
 - Demo installabile (demo/, 2026-12-02): service worker e funzionamento senza rete provati in Chrome sul computer; Chrome non segnala errori di installabilità (a parte la modalità di prova). Pubblicata su GitHub Pages (repo tankizzu/-SportManager-): https://tankizzu.github.io/-SportManager-/demo/ — si apre correttamente in Chrome sul computer. Dalla 0.5.0 impaginazione per telefono, tablet e computer, provata nel browser alle tre misure (390, 820, 1440 px). **Non ancora provata su iPhone/Android.**
 
 - Demo 0.19.0 (15 dic 2026): stile B Cruscotto, codici famiglia, tesseramento, link ospiti per i parenti. Provata con clic automatici nel browser.
+- Demo 0.20.0 (15 dic 2026): Calendario rifatto sul modello di Calendari Basket (fase 1 di docs/PIANO_CALENDARIO.md, piano approvato). Provato con clic automatici nel browser, telefono e computer, tutti i ruoli. Non provato su telefono vero.
 - Piano del pilota scritto (docs/PILOTA.md) con 6 agenti in .claude/agents (code-architect, code-reviewer, security-reviewer, test-engineer, release-manager, pilot-feedback). In attesa di approvazione.
 
 ## Da fare nella fase 0

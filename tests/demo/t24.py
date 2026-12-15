@@ -29,7 +29,7 @@ with sync_playwright() as p:
     pg.click("text=#21 Mario Rossi");pg.wait_for_timeout(300);print(" giocatore:",pg.inner_text("main")[:400].replace("\n"," | "));pg.screenshot(path="/tmp/gioc.png",full_page=True)
     pg.click("[data-act=creaCod]");pg.wait_for_timeout(300);pg.fill("#cdper","Mamma di Mario");pg.click("[data-act=creaCodOk]");pg.wait_for_timeout(300);print(" crea:",pg.inner_text(".codbig"));pg.keyboard.press("Escape");pg.wait_for_timeout(300);print(" codici:",pg.locator("[data-act=rimandaCod]").count())
     # convocati
-    pg.click("nav [data-tab=calendario]");pg.click("[data-mese='1']");pg.click("[data-giorno='2026-12-06']");pg.click(".sheet [data-go=partita] >> nth=0");pg.click("text=Scegli convocati >> nth=0");pg.wait_for_timeout(200)
+    pg.click("nav [data-tab=calendario]");pg.click("[data-act=calVista][data-id=mese]");pg.click("[data-mese='1']");pg.click("[data-giorno='2026-12-06']");pg.click(".sheet .gch >> nth=0");pg.click(".sheet .gc.open [data-go=partita] >> nth=0");pg.click("text=Scegli convocati >> nth=0");pg.wait_for_timeout(200)
     print("convoca disabilitati:",pg.locator("[data-conv]:disabled").count(),pg.locator(".tick .pill").all_inner_texts())
     b.close()
 print("errors",errs)

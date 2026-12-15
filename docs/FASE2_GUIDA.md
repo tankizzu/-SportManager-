@@ -65,6 +65,19 @@ Indirizzo dell'app: **https://tankizzu.github.io/-Gestione-Societ-/**
 1. In Apps Script scegli la funzione `nominaPrimoPresidente` → **Esegui**. Funziona una volta sola: rende presidente l'account con cui hai fatto il primo accesso.
 2. Ricarica l'app: devi vedere le categorie (all'inizio nessuna).
 
+**Sicurezza dell'account (obbligatoria: senza, l'app risponde "società non pronta")**
+1. Sull'account Google della società controlla, da https://myaccount.google.com/security :
+   - **verifica in due passaggi attiva**, meglio con passkey o chiave di sicurezza;
+   - **almeno due persone della società** con un proprio metodo di accesso registrato (passkey o telefono);
+   - **email e telefono di recupero della società**, non di una persona sola.
+2. Il Foglio `Gestione Società – DATI` **non deve essere condiviso** con nessuno (pulsante Condividi: solo il proprietario).
+3. In Apps Script scegli `confermaSicurezzaAccount` → **Esegui**. Se il Foglio è condiviso si rifiuta e ti dice perché.
+4. Va ripetuta **ogni 6 mesi**: quando scade, l'app si ferma finché non la riesegui.
+5. **In caso di problemi** (account forse rubato, Foglio condiviso per errore): esegui subito `fermaApp`. L'app si ferma per tutti finché non rifai il punto 3.
+
+**Pulizia notturna (una volta sola)**
+1. Scegli `installaPuliziaNotturna` → **Esegui**. Ogni notte alle 3 cancella chi ha fatto l'accesso da più di 30 giorni senza un ruolo né un ragazzo collegato.
+
 **Solo sul server di prova: dati finti**
 1. In Apps Script: ⚙ **Impostazioni progetto** → **Proprietà dello script** → aggiungi `AMBIENTE` con valore `prova`.
 2. Scegli la funzione `creaDatiDiProva` → **Esegui**.

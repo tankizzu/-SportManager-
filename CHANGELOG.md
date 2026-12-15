@@ -1,14 +1,24 @@
 # CHANGELOG – Gestione Società (nome provvisorio)
 
+## [0.19.1-demo] – 2026-12-15
+### Cambiato
+- L'allenatore di prova segue solo le categorie assegnate dal presidente (Under 13 e Under 15) e non ha "Categorie che vedi". Testi di "Chi sei?", "Categorie che vedi" e "Privacy e sicurezza" allineati ai nuovi permessi (codice fiscale solo presidenti e dirigenti).
+### File
+- prototipo/index.html, demo/index.html, demo/sw.js
+
 ## [server 0.2.0] – 2026-12-15
 ### Aggiunto
 - Fase R1 dei dati riservati: ruoli assegnati dal presidente (presidente, dirigente, allenatore; più persone per categoria), "Categorie che vedi" del dirigente, legami famiglia.
 - Controllo unico dei permessi sul server e **elenco dei campi ammessi per livello**: un dato non elencato non esce mai, nemmeno al presidente.
 - Azioni: `categoria_crea`, `ruolo_assegna`, `ruolo_revoca`, `categoria_scegli` (richiesta del dirigente), `categoria_concedi` (ok o concessione del presidente), `atleti_categoria`. Una categoria in più dà tutti i dati solo con l'ok del presidente; prima, solo calendario e squadra. Registro delle operazioni e dei rifiuti, senza valori dei dati.
 - `nominaPrimoPresidente` (una sola volta) e `creaDatiDiProva` (solo con AMBIENTE = prova).
-- Test dei permessi senza Google: `node tests/server/permessi.js` (67 controlli, compresa la verifica del token Google).
+- Test dei permessi senza Google: `node tests/server/permessi.js` (79 controlli, compresa la verifica del token Google).
 - Protezioni: nessuna formula entra nel Foglio (anche dal nome dell'account Google), rifiuti nel registro al massimo uno ogni 10 minuti per persona, permessi ricontrollati dentro il blocco, email del profilo aggiornata a ogni accesso, email doppie rifiutate, ultimo presidente contato per persona, categorie archiviate e ragazzi ritirati esclusi.
 - I legami famiglia (genitore → ragazzo) per ora si scrivono a mano nella scheda `legami_atleta`: l'azione arriva con i codici famiglia.
+- **Sicurezza dell'account come requisito**: l'app risponde solo dopo `confermaSicurezzaAccount` (verifica in due passaggi, due persone con accesso, recupero della società; da ripetere ogni 180 giorni) e solo se il Foglio non è condiviso. `fermaApp` per le emergenze.
+- Pulizia notturna (`installaPuliziaNotturna`): chi ha fatto l'accesso da più di 30 giorni senza ruolo né ragazzo collegato viene cancellato.
+- Ogni testo scritto nel Foglio resta testo ("00" non diventa 0, niente formule).
+- Scheda `violazioni`: registro delle violazioni dei dati, compilato dal presidente.
 ### Cambiato
 - Schede `squadre` → `categorie`, `membri_squadra` → `ruoli`; nuove colonne `atleti.anno_nascita`, `atleti.ritirato_il`. Nessun server pubblicato, quindi nessun dato da spostare.
 - L'allenatore vede solo la propria categoria.

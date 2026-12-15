@@ -28,7 +28,10 @@ const SCHEMA = {
   promemoria_inviati: ['evento_id', 'inviato_da', 'inviato_il', 'destinatari'],
   consensi:           ['profilo_id', 'versione_informativa', 'accettato_il'],
   // Registro: chi ha fatto cosa. Mai il valore di un dato, solo il riferimento.
-  registro:           ['quando', 'profilo_id', 'azione', 'oggetto', 'esito']
+  registro:           ['quando', 'profilo_id', 'azione', 'oggetto', 'esito'],
+  // Registro delle violazioni dei dati (obbligatorio anche quelle non notificate). Lo compila il presidente a mano.
+  violazioni:         ['scoperta_il', 'cosa_e_successo', 'dati_coinvolti', 'quante_persone', 'rischio',
+                       'notificata_garante_il', 'famiglie_avvisate_il', 'misure_prese', 'compilato_da']
 };
 
 /* ================= LIVELLI DEI DATI E CAMPI AMMESSI ================= */
@@ -66,6 +69,11 @@ const RUOLI_STAFF = {
 const IN_ATTESA = 'dirigente_in_attesa';
 const LIVELLO_IN_ATTESA = LIVELLO.SQUADRA;
 const LEGAMI_FAMIGLIA = ['genitore', 'tutore', 'se_stesso'];
+
+/** Chi accede senza ruolo né ragazzo collegato viene cancellato dopo questi giorni (deve rifare l'accesso). */
+const GIORNI_SENZA_RUOLO = 30;
+/** Ogni quanti giorni il presidente deve riconfermare la sicurezza dell'account della società. */
+const GIORNI_CONFERMA_SICUREZZA = 180;
 
 /* ================= DA ESEGUIRE A MANO DALL'EDITOR ================= */
 
@@ -125,6 +133,64 @@ function creaDatiDiProva() {
   Logger.log('Creata la categoria "U15 prova" con 5 ragazzi finti.');
 }
 
+/**
+ * 4) REQUISITO PER PARTIRE. Prima di farlo, sull'account Google della società:
+ *    a. verifica in due passaggi attiva (meglio con passkey o chiave di sicurezza);
+ *    b. almeno due persone della società con un proprio metodo di accesso registrato (passkey o telefono);
+ *    c. email e telefono di recupero della società, non di una persona sola;
+ *    d. il Foglio dei dati non condiviso con nessuno.
+ * Google non permette allo script di controllare a, b e c: lo dichiara chi esegue questa funzione,
+ * e resta nel registro. Il punto d lo controlla il server a ogni avvio.
+ * Va ripetuta ogni GIORNI_CONFERMA_SICUREZZA giorni: fino ad allora l'app risponde "società non pronta".
+ */
+function confermaSicurezzaAccount() {
+  const condiviso = foglioCondiviso_();
+  if (condiviso) throw new Error('Il Foglio è condiviso (' + condiviso + '): togli la condivisione e riprova.');
+  const ora = new Date().toISOString();
+  PropertiesService.getScriptProperties().setProperty('SICUREZZA_CONFERMATA_IL', ora);
+  CacheService.getScriptCache().remove('societa_pronta');
+  registra_('editor', 'conferma_sicurezza', 'account', 'ok');
+  Logger.log('Sicurezza confermata. Da ripetere entro ' + GIORNI_CONFERMA_SICUREZZA + ' giorni.');
+}
+
+/**
+ * EMERGENZA: ferma subito l'app per tutti (risponde "società non pronta").
+ * Per riaprirla, dopo aver messo in sicurezza l'account, si riesegue confermaSicurezzaAccount.
+ */
+function fermaApp() {
+  PropertiesService.getScriptProperties().deleteProperty('SICUREZZA_CONFERMATA_IL');
+  CacheService.getScriptCache().remove('societa_pronta');
+  registra_('editor', 'ferma_app', 'emergenza', 'ok');
+  Logger.log('App ferma. Per riaprirla: confermaSicurezzaAccount.');
+}
+
+/**
+ * 5) Esegui UNA volta: ogni notte alle 3 cancella chi ha fatto l'accesso ma non ha ruolo né ragazzo collegato
+ * da più di GIORNI_SENZA_RUOLO giorni.
+ */
+function installaPuliziaNotturna() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'puliziaNotturna') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('puliziaNotturna').timeBased().everyDays(1).atHour(3).create();
+  Logger.log('Pulizia notturna installata.');
+}
+
+function puliziaNotturna() {
+  conBlocco_(function () {
+    const limite = Date.now() - GIORNI_SENZA_RUOLO * 24 * 3600 * 1000;
+    const conRuolo = {};
+    ['ruoli', 'legami_atleta', 'categorie_scelte'].forEach(function (t) {
+      leggiTutto_(t).forEach(function (r) { conRuolo[r.profilo_id] = true; });
+    });
+    const tolti = eliminaRighe_('profili', function (p) {
+      const creato = Date.parse(p.creato_il);
+      return !conRuolo[p.id] && !isNaN(creato) && creato < limite;
+    });
+    if (tolti) registra_('sistema', 'pulizia_profili_senza_ruolo', String(tolti), 'ok');
+  });
+}
+
 /* ================= PUNTI DI INGRESSO DELL'APP WEB ================= */
 
 /** Apri l'URL /exec nel browser: se vedi "ok" lo script è pubblicato. */
@@ -146,6 +212,10 @@ function doPost(e) {
   let utente = null;
   try {
     const req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (!societaPronta_()) {
+      return json_({ ok: false, codice: 'SOCIETA_NON_PRONTA',
+        messaggio: 'La società sta completando la configurazione di sicurezza. Riprova più tardi.' });
+    }
     utente = verificaToken_(req.token);
     if (!utente) return json_({ ok: false, codice: 'TOKEN_NON_VALIDO', messaggio: 'Accesso non valido o scaduto' });
 
@@ -455,6 +525,32 @@ function verificaToken_(token) {
   return utente;
 }
 
+/**
+ * L'app risponde solo se il presidente ha confermato la sicurezza dell'account negli ultimi
+ * GIORNI_CONFERMA_SICUREZZA giorni e il Foglio non è condiviso. Controllo in cache per 10 minuti.
+ */
+function societaPronta_() {
+  const cache = CacheService.getScriptCache();
+  if (cache.get('societa_pronta') === 'si') return true;
+  const il = Date.parse(PropertiesService.getScriptProperties().getProperty('SICUREZZA_CONFERMATA_IL') || '');
+  const pronta = !isNaN(il) && Date.now() - il < GIORNI_CONFERMA_SICUREZZA * 24 * 3600 * 1000 && !foglioCondiviso_();
+  if (pronta) cache.put('societa_pronta', 'si', 600);
+  return pronta;
+}
+
+/** Descrive come è condiviso il Foglio dei dati, o '' se è privato. */
+function foglioCondiviso_() {
+  const ss = SpreadsheetApp.getActive();
+  const file = DriveApp.getFileById(ss.getId());
+  if (file.getSharingAccess() !== DriveApp.Access.PRIVATE) return 'link aperto';
+  // Tutti gli editor e i lettori tranne l'account della società stesso (proprietario).
+  const io = String(Session.getEffectiveUser().getEmail()).toLowerCase();
+  const altri = ss.getEditors().concat(ss.getViewers()).filter(function (u) {
+    return String(u.getEmail()).toLowerCase() !== io;
+  });
+  return altri.length ? altri.length + ' persone' : '';
+}
+
 function idProfilo_(utente) { return 'g_' + utente.sub; } // prefisso: il Foglio non trasforma l'id in numero
 
 /** Scrive nel registro. Mai il valore di un dato: solo chi, cosa e il riferimento. */
@@ -485,9 +581,12 @@ function testo_(v, max) {
   if (!s || s.length > max) throw errore_('DATI_NON_VALIDI', 'Dati mancanti o non validi.');
   return s;
 }
-/** Niente formule nel Foglio: un testo che inizia con = + - @ verrebbe calcolato. Vale per OGNI scrittura. */
+/**
+ * Ogni testo scritto nel Foglio resta testo: l'apostrofo davanti impedisce che diventi una formula
+ * (= + - @), un numero ("00" → 0) o una data. Il Foglio non mostra l'apostrofo. Vale per OGNI scrittura.
+ */
 function pulisci_(v) {
-  return typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v;
+  return typeof v === 'string' && v !== '' ? "'" + v : v;
 }
 function scelta_(v, ammessi) {
   if (ammessi.indexOf(v) === -1) throw errore_('DATI_NON_VALIDI', 'Dati mancanti o non validi.');

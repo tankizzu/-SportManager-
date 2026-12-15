@@ -9,6 +9,7 @@ const vm = require('vm');
 /* ---------- Finti servizi di Google ---------- */
 function creaAmbiente() {
   const fogli = {};
+  const proprieta = { AMBIENTE: 'prova' };
   const formule = [];
   const cacheDati = {};
   function foglio(nome) {
@@ -18,7 +19,7 @@ function creaAmbiente() {
       getDataRange: () => ({ getValues: () => righe.map(r => r.slice()) }),
       getRange: (r, c, nr, nc) => ({
         setValues: v => { v.forEach((riga, i) => { righe[r - 1 + i] = righe[r - 1 + i] || []; riga.forEach((x, j) => { righe[r - 1 + i][c - 1 + j] = x; }); }); return { setFontWeight: () => {} }; },
-        setValue: x => { righe[r - 1][c - 1] = x; }
+        setValue: x => { righe[r - 1][c - 1] = typeof x === 'string' && x.startsWith("'") ? x.slice(1) : x; }
       }),
       // Come Google Fogli: "'testo" si salva come testo senza apostrofo; "=..." diventa una formula.
       appendRow: r => righe.push(r.map(v => {
@@ -30,7 +31,11 @@ function creaAmbiente() {
       setFrozenRows: () => {}
     };
   }
+  const condivisione = { link: false, persone: 0 };
   const ss = {
+    getId: () => 'foglio-dati',
+    getEditors: () => [{ getEmail: () => ctx.Session.getEffectiveUser().getEmail() }].concat(new Array(condivisione.persone).fill({ getEmail: () => 'altro@esempio.test' })),
+    getViewers: () => [],
     getSheetByName: n => fogli[n] || null,
     insertSheet: n => (fogli[n] = foglio(n)),
     getSheets: () => Object.values(fogli),
@@ -40,11 +45,13 @@ function creaAmbiente() {
   const ctx = {
     SpreadsheetApp: { getActive: () => ss },
     LockService: { getScriptLock: () => ({ waitLock: () => {}, releaseLock: () => {} }) },
-    CacheService: { getScriptCache: () => ({ get: k => (k in cacheDati ? cacheDati[k] : null), put: (k, v) => { cacheDati[k] = v; } }) },
+    CacheService: { getScriptCache: () => ({ get: k => (k in cacheDati ? cacheDati[k] : null), put: (k, v) => { cacheDati[k] = v; }, remove: k => { delete cacheDati[k]; } }) },
+    DriveApp: { Access: { PRIVATE: 'PRIVATE', ANYONE_WITH_LINK: 'LINK' }, getFileById: () => ({ getSharingAccess: () => (condivisione.link ? 'LINK' : 'PRIVATE') }) },
+    ScriptApp: { getProjectTriggers: () => [], newTrigger: () => ({ timeBased: () => ({ everyDays: () => ({ atHour: () => ({ create: () => {} }) }) }) }) },
     UrlFetchApp: { fetch: () => risposteGoogle.shift() },
     Utilities: { getUuid: (() => { let n = 0; return () => 'id' + (++n); })() },
     ContentService: { createTextOutput: t => ({ testo: t, setMimeType() { return this; } }), MimeType: { JSON: 'json' } },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k === 'AMBIENTE' ? 'prova' : null) }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k in proprieta ? proprieta[k] : null), setProperty: (k, v) => { proprieta[k] = v; }, deleteProperty: k => { delete proprieta[k]; } }) },
     Session: { getEffectiveUser: () => ({ getEmail: () => 'societa@esempio.test' }) },
     Logger: { log: () => {} },
     console: { error: m => log.push(String(m)), log: () => {} },
@@ -65,10 +72,10 @@ function creaAmbiente() {
     return { sub, email, given_name: 'Prova ' + sub, exp: Date.now() / 1000 + 3600 };
   };
   ctx.setup();
-  return { ctx, fogli, log, formule, cacheDati };
+  return { ctx, fogli, log, formule, cacheDati, proprieta, condivisione };
 }
 
-const { ctx, fogli, log, formule, cacheDati } = creaAmbiente();
+const { ctx, fogli, log, formule, cacheDati, proprieta, condivisione } = creaAmbiente();
 function chiama(chi, azione, dati) {
   const tok = chi ? 'tok:' + chi + ':' + chi + '@esempio.test' : 'nessuno';
   return JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify({ token: tok, azione, dati }) } }).testo);
@@ -80,6 +87,20 @@ function verifica(descr, cond) {
   if (cond) { ok++; console.log('  ok   ' + descr); } else { ko++; console.log('  NO   ' + descr); }
 }
 function negato(r) { return r.ok === false && r.codice === 'NEGATO' && r.dati === undefined; }
+
+console.log('Account della società sicuro come requisito');
+verifica('senza conferma della sicurezza l\'app non parte', chiama('pres', 'io').codice === 'SOCIETA_NON_PRONTA');
+condivisione.persone = 1;
+verifica('con il Foglio condiviso la conferma è rifiutata', (() => { try { ctx.confermaSicurezzaAccount(); return false; } catch (e) { return true; } })());
+condivisione.persone = 0;
+ctx.confermaSicurezzaAccount();
+verifica('dopo la conferma l\'app parte', chiama('pres', 'io').ok === true);
+condivisione.link = true; delete cacheDati.societa_pronta;
+verifica('Foglio condiviso con link: l\'app si ferma', chiama('pres', 'io').codice === 'SOCIETA_NON_PRONTA');
+condivisione.link = false;
+proprieta.SICUREZZA_CONFERMATA_IL = new Date(Date.now() - 181 * 86400000).toISOString(); delete cacheDati.societa_pronta;
+verifica('conferma più vecchia di 180 giorni: l\'app si ferma', chiama('pres', 'io').codice === 'SOCIETA_NON_PRONTA');
+ctx.confermaSicurezzaAccount();
 
 /* ---------- Persone di prova: primo accesso ---------- */
 ['pres', 'dir15', 'dir17', 'all15', 'gen1', 'ath2', 'estraneo'].forEach(p => chiama(p, 'io'));
@@ -210,6 +231,24 @@ verifica('email cambiata: il profilo si aggiorna', righe('profili').find(p => p.
 // Errore di lettura della richiesta: nel log niente pezzi della richiesta
 ctx.doPost({ postData: { contents: '{"token":"tok:pres:segreto@esempio.test"' } });
 verifica('richiesta rotta: nel log nessun pezzo della richiesta', !/segreto/.test(log.join('\n')));
+
+console.log('Emergenza');
+ctx.fermaApp();
+verifica('fermaApp: l\'app si ferma subito per tutti', chiama('pres', 'io').codice === 'SOCIETA_NON_PRONTA');
+ctx.confermaSicurezzaAccount();
+verifica('dopo una nuova conferma riparte', chiama('pres', 'io').ok === true);
+
+console.log('Pulizia e formato');
+['vecchio', 'nuovo'].forEach(p => chiama(p, 'io'));
+fogli.profili.righe.forEach(r => { if (r[0] === 'g_vecchio' || r[0] === 'g_gen1' || r[0] === 'g_dir17') r[3] = new Date(Date.now() - 40 * 86400000).toISOString(); });
+ctx.puliziaNotturna();
+const ids = righe('profili').map(p => p.id);
+verifica('pulizia: chi è entrato 40 giorni fa senza ruolo viene cancellato', ids.indexOf('g_vecchio') === -1);
+verifica('pulizia: chi è entrato da poco resta', ids.indexOf('g_nuovo') !== -1);
+verifica('pulizia: genitore collegato e dirigente restano', ids.indexOf('g_gen1') !== -1 && ids.indexOf('g_dir17') !== -1);
+verifica('pulizia: nel registro solo il numero, nessun nome', righe('registro').some(r => r.azione === 'pulizia_profili_senza_ruolo' && r.oggetto === '1'));
+ctx.aggiungi_('atleti', { id: 'a00', categoria_id: u15, nome_breve: 'Giocatore 00', numero_maglia: '00', anno_nascita: 2012 });
+verifica('ogni testo scritto con l\'apostrofo, quindi "00" resta "00"', fogli.atleti.righe[fogli.atleti.righe.length - 1][3] === '00');
 
 console.log('Verifica del token Google');
 const vero = ctx.verificaTokenVero;

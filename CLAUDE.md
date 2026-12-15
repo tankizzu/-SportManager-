@@ -7,7 +7,7 @@ Istruzioni per Claude Code. Leggile all'inizio di ogni sessione.
 PWA gratuita per società di basket giovanile, generica (nessun nome di società nel codice).
 Funzioni: calendario, allenamenti, partite, convocazioni, presenze, statistiche, tesseramento, certificati, quote, avvisi.
 Accessi:
-- **Staff:** presidente (tutto, assegna i ruoli), dirigente (la sua categoria più quelle scelte, codice fiscale compreso), allenatore (la sua categoria, senza codice fiscale). Dal server 0.2.0; il prototipo mostra ancora l'allenatore su tutte le categorie.
+- **Staff:** presidente (tutto, assegna i ruoli), dirigente (la sua categoria più quelle scelte, codice fiscale compreso), allenatore (la sua categoria, senza codice fiscale). Dal server 0.2.0 e dalla demo 0.19.1.
 - **Famiglie e atleti dai 14 anni:** solo lettura, con il codice famiglia.
 - **Ospiti:** un link per categoria; solo calendario e statistiche per numero di maglia.
 
@@ -79,7 +79,7 @@ cd prototipo && python3 -m http.server 8781    # poi http://localhost:8781/index
 python3 tests/demo/t28.py
 
 # rigenerare la demo dopo aver modificato il prototipo (aumenta la versione)
-python3 strumenti/crea_demo.py demo-0.19.1
+python3 strumenti/crea_demo.py demo-0.19.2
 ```
 
 Commit con messaggio in italiano. Push su `main`: GitHub Pages pubblica la demo in 1–2 minuti.
@@ -88,7 +88,7 @@ Commit con messaggio in italiano. Push su `main`: GitHub Pages pubblica la demo 
 
 - Stato in `D` (dati) e `S` (schermo). Viste `V.nome()` restituiscono `{t,sub,h}`. Azioni `A.nome()`. Clic gestiti con attributi `data-*` (`data-go`, `data-act`, `data-tab`…) e poi `render()`.
 - Finestre a comparsa: `sheet({k:...})`. Un'azione che cambia dati dentro una finestra chiama `render()` e restituisce `false`.
-- Contesti di prova in `D.contesti` (indici: 0 dirigente U15, 1 allenatore, 2 presidente, 3 ospite, 4 genitore, 5 atleta). `ruolo()` = `ctx().tipo`: `dir` (dirigente e allenatore; l'allenatore ha `tutte:true`), `pres`, `ospite`, `fam` (genitore e atleta).
+- Contesti di prova in `D.contesti` (indici: 0 dirigente U15, 1 allenatore, 2 presidente, 3 ospite, 4 genitore, 5 atleta). `ruolo()` = `ctx().tipo`: `dir` (dirigente e allenatore; l'allenatore ha `allenatore:true` e solo le categorie assegnate), `pres`, `ospite`, `fam` (genitore e atleta).
 - Stile unico B "Cruscotto": riquadri `.kpis/.kpi`, stati `chip()`, ora grande `.when2`. Rosso lampone `#FA2D48`, tema chiaro/scuro automatico. Bersagli di tocco almeno 44 px, testo almeno 12 px.
 
 ## Prossimi passi

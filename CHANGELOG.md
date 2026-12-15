@@ -1,5 +1,21 @@
 # CHANGELOG – Gestione Società (nome provvisorio)
 
+## [0.20.0-demo] – 2026-12-15
+### Cambiato
+- **Calendario rifatto sul modello di Calendari Basket** (fase 1 del piano in `docs/PIANO_CALENDARIO.md`). Due viste: **Elenco** (un'unica lista per giorno con la prossima partita in alto, filtri a comparsa, ricerca) e **Mese** (loghi delle categorie in ogni giorno, logo barrato se annullata o rinviata, puntini per allenamenti ed eventi; toccando un giorno si apre la finestra con le attività).
+- Le schede si aprono toccandole, con i pulsanti nell'ordine di Calendari Basket: Modifica, Condividi, Risultato e referto (Presenze per gli allenamenti), Segna annullata, Dal vivo, Mappa, Riepilogo; in più "Convocati e incarichi" porta alla scheda completa della partita.
+- **Condividi**: Messaggio (stesso testo WhatsApp di Calendari Basket), Grafica, Avviso per genitori e giocatori (partite annullate o spostate), "Prossimi 7 giorni". WhatsApp si apre senza numero.
+- **Segna annullata** chiede conferma (in SportManager l'avviso parte subito a tutte le famiglie della categoria), poi apre da sola l'avviso pronto per WhatsApp; **Modifica** con un'altra data lascia la partita anche alla data di prima, barrata, con "Nuova data", e alla nuova data scrive "Rinviata: era …".
+- Note della partita divise in "per tutti" e "solo staff". Genitori, atleti e ospiti non vedono la nota dello staff né lo storico; l'ospite non vede palestra degli allenamenti, ritrovo, eventi interni, fonte e note (neanche cercandoli), e non ha Condividi. Revisione di sicurezza e del codice fatta con gli agenti del progetto: correzioni applicate.
+### Aggiunto
+- Eventi che non sono partite (es. riunione), partite rinviate, annullate con recupero collegato, giornata, campionato e link al calendario ufficiale nei dati finti.
+- Logica di Calendari Basket (`logic.js`) inclusa nel prototipo, resa generica: nessun nome di società; l'annullo degli allenamenti nei giorni di partita è una regola per categoria.
+- Test `tests/demo/t29.py` (calendario, tutti i ruoli, telefono e computer).
+### Ancora da fare (fasi 2–3)
+- Dal vivo, statistiche dal modulo, PDF del mese, promemoria configurabili, Incroci con la logica nuova (resta quello attuale in Altro).
+### File
+- prototipo/index.html, demo/index.html, demo/sw.js, tests/demo/t23.py, tests/demo/t24.py, tests/demo/t29.py, tests/README.md, docs/PIANO_CALENDARIO.md, PROJECT_STATUS.md, PROJECT_ARCHITECTURE.md
+
 ## [0.19.0-demo] – 2026-12-15
 ### Aggiunto
 - **Accesso ospite senza codice** per nonni, zii e amici: un solo link per categoria (es. `?ospite=U15-7QX2`), niente account né codici personali.

@@ -28,7 +28,7 @@ with sync_playwright() as p:
     with pg.expect_download() as dl: pg.click("[data-act=grafCondividi]")
     print("scaricata:",dl.value.suggested_filename)
     pg.keyboard.press("Escape");pg.wait_for_timeout(300)
-    pg.click("[data-back]");pg.click("[data-back]");pg.click("nav [data-tab=calendario]");pg.click("[data-mese='1']");pg.click("[data-giorno='2026-12-06']");pg.click(".sheet [data-go=partita] >> nth=0");pg.wait_for_timeout(300)
+    pg.click("[data-back]");pg.click("[data-back]");pg.click("nav [data-tab=calendario]");pg.click("[data-act=calVista][data-id=mese]");pg.click("[data-mese='1']");pg.click("[data-giorno='2026-12-06']");pg.click(".sheet .gch >> nth=0");pg.click(".sheet .gc.open [data-go=partita] >> nth=0");pg.wait_for_timeout(300)
     pg.click("[data-act=grafica]");pg.wait_for_timeout(1200);src=pg.get_attribute("#grafimg","src");open("/tmp/graf_pre.png","wb").write(base64.b64decode(src.split(",")[1]))
     b.close()
 print("errors",errs)

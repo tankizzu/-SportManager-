@@ -150,11 +150,11 @@ function doPost(e) {
     return json_({ ok: true, dati: fn(utente, dati) });
   } catch (err) {
     if (err && err.codice) {
-      if (err.codice === 'NEGATO' && utente) registra_('g_' + utente.sub, 'negato', err.oggetto || '', 'negato');
+      if (err.codice === 'NEGATO' && utente) registraRifiuto_(utente, err.oggetto || '');
       return json_({ ok: false, codice: err.codice, messaggio: err.messaggio });
     }
     // Solo il messaggio tecnico: mai la richiesta né i dati.
-    console.error('Errore server: ' + (err && err.message));
+    console.error('Errore server: ' + (err && err.name));
     return json_({ ok: false, codice: 'ERRORE_SERVER', messaggio: 'Errore del server' });
   }
 }
@@ -172,7 +172,7 @@ function azioneIo_(utente) {
     if (i === -1) {
       const nuovo = {
         id: idProfilo,
-        nome_visualizzato: utente.given_name || utente.name || 'Utente',
+        nome_visualizzato: String(utente.given_name || utente.name || 'Utente').slice(0, 60),
         email: utente.email,
         creato_il: ora,
         ultimo_accesso: ora
@@ -182,12 +182,17 @@ function azioneIo_(utente) {
     }
     const colUltimo = SCHEMA.profili.indexOf('ultimo_accesso') + 1;
     sh.getRange(i + 2, colUltimo).setValue(ora);
+    // L'email dell'account Google può cambiare: si tiene sempre quella attuale.
+    if (String(righe[i].email) !== String(utente.email)) {
+      sh.getRange(i + 2, SCHEMA.profili.indexOf('email') + 1).setValue(pulisci_(String(utente.email)));
+    }
     return righe[i];
   });
 
   const ctx = contesto_(profilo.id);
+  const atleti = Object.keys(ctx.legami).length ? leggiTutto_('atleti') : [];
   const lista = categorieAttive_().map(function (c) {
-    const ruolo = ruoloSuCategoria_(ctx, c.id);
+    const ruolo = ruoloSuCategoria_(ctx, String(c.id), atleti);
     return ruolo ? Object.assign(filtraCampi_('categorie', c, LIVELLO.SQUADRA), { ruolo: ruolo }) : null;
   }).filter(Boolean);
 
@@ -200,11 +205,12 @@ function azioneIo_(utente) {
 
 /** Presidente: crea una categoria. */
 function azioneCategoriaCrea_(utente, dati) {
-  const ctx = contesto_(idProfilo_(utente));
-  richiedi_(ctx.presidente, 'categoria_crea');
+  richiedi_(contesto_(idProfilo_(utente)).presidente, 'categoria_crea');
   const nome = testo_(dati.nome, 40);
   const stagione = testo_(dati.stagione, 9);
   return conBlocco_(function () {
+    const ctx = contesto_(idProfilo_(utente));
+    richiedi_(ctx.presidente, 'categoria_crea');
     const societa = leggiTutto_('societa')[0];
     const nuova = { id: Utilities.getUuid(), societa_id: societa ? societa.id : '', nome: nome, stagione: stagione,
       archiviata: false, creata_da: ctx.profiloId, creata_il: new Date().toISOString() };
@@ -219,15 +225,15 @@ function azioneCategoriaCrea_(utente, dati) {
  * dati: { email, ruolo: presidente|dirigente|allenatore, categoria_id (non per presidente) }
  */
 function azioneRuoloAssegna_(utente, dati) {
-  const ctx = contesto_(idProfilo_(utente));
-  richiedi_(ctx.presidente, 'ruolo_assegna');
+  richiedi_(contesto_(idProfilo_(utente)).presidente, 'ruolo_assegna');
   const ruolo = scelta_(dati.ruolo, Object.keys(RUOLI_STAFF));
   const categoriaId = ruolo === 'presidente' ? '' : categoriaEsistente_(dati.categoria_id);
   const email = testo_(dati.email, 254).toLowerCase();
   return conBlocco_(function () {
-    const persona = trova_('profili', function (r) { return String(r.email).toLowerCase() === email; })[0];
-    // Stessa risposta se la persona non esiste: niente elenco delle email registrate.
-    if (!persona) throw errore_('PERSONA_NON_TROVATA', 'Chiedi alla persona di accedere una volta all\'app, poi riprova.');
+    // Di nuovo dentro il blocco: un presidente appena revocato non può più assegnare.
+    const ctx = contesto_(idProfilo_(utente));
+    richiedi_(ctx.presidente, 'ruolo_assegna');
+    const persona = personaPerEmail_(email);
     const gia = trova_('ruoli', function (r) {
       return r.profilo_id === persona.id && r.ruolo === ruolo && String(r.categoria_id) === categoriaId;
     });
@@ -242,17 +248,20 @@ function azioneRuoloAssegna_(utente, dati) {
 
 /** Presidente: toglie un ruolo. Non si può togliere l'ultimo presidente. */
 function azioneRuoloRevoca_(utente, dati) {
-  const ctx = contesto_(idProfilo_(utente));
-  richiedi_(ctx.presidente, 'ruolo_revoca');
+  richiedi_(contesto_(idProfilo_(utente)).presidente, 'ruolo_revoca');
   const ruolo = scelta_(dati.ruolo, Object.keys(RUOLI_STAFF));
   const categoriaId = ruolo === 'presidente' ? '' : testo_(dati.categoria_id, 64);
   const email = testo_(dati.email, 254).toLowerCase();
   return conBlocco_(function () {
-    const persona = trova_('profili', function (r) { return String(r.email).toLowerCase() === email; })[0];
-    if (!persona) throw errore_('PERSONA_NON_TROVATA', 'Persona non trovata.');
-    if (ruolo === 'presidente' &&
-        trova_('ruoli', function (r) { return r.ruolo === 'presidente'; }).length <= 1) {
-      throw errore_('ULTIMO_PRESIDENTE', 'Serve almeno un presidente: nominane un altro prima.');
+    const ctx = contesto_(idProfilo_(utente));
+    richiedi_(ctx.presidente, 'ruolo_revoca');
+    const persona = personaPerEmail_(email);
+    if (ruolo === 'presidente') {
+      // Conta le persone, non le righe: deve restare almeno un presidente diverso da chi si toglie.
+      const altri = {};
+      trova_('ruoli', function (r) { return r.ruolo === 'presidente' && r.profilo_id !== persona.id; })
+        .forEach(function (r) { altri[r.profilo_id] = true; });
+      if (!Object.keys(altri).length) throw errore_('ULTIMO_PRESIDENTE', 'Serve almeno un presidente: nominane un altro prima.');
     }
     const tolti = eliminaRighe_('ruoli', function (r) {
       return r.profilo_id === persona.id && r.ruolo === ruolo && String(r.categoria_id) === categoriaId;
@@ -266,7 +275,8 @@ function azioneRuoloRevoca_(utente, dati) {
 function azioneCategoriaScegli_(utente, dati) {
   const ctx = contesto_(idProfilo_(utente));
   richiedi_(ctx.dirigente, 'categoria_scegli');
-  const categoriaId = categoriaEsistente_(dati.categoria_id);
+  // Aggiungere: solo categorie attive. Togliere: sempre.
+  const categoriaId = dati.vedi === true ? categoriaEsistente_(dati.categoria_id) : testo_(dati.categoria_id, 64);
   return conBlocco_(function () {
     eliminaRighe_('categorie_scelte', function (r) {
       return r.profilo_id === ctx.profiloId && String(r.categoria_id) === categoriaId;
@@ -286,9 +296,13 @@ function azioneCategoriaScegli_(utente, dati) {
 function azioneAtletiCategoria_(utente, dati) {
   const ctx = contesto_(idProfilo_(utente));
   const categoriaId = testo_(dati.categoria_id, 64);
-  const atleti = trova_('atleti', function (a) { return String(a.categoria_id) === categoriaId; });
+  const attiva = categorieAttive_().some(function (c) { return String(c.id) === categoriaId; });
+  // Una categoria archiviata la vede solo il presidente.
+  const atleti = attiva || ctx.presidente
+    ? trova_('atleti', function (a) { return String(a.categoria_id) === categoriaId; }) : [];
+  const famigliaInCategoria = haLegameInCategoria_(ctx, atleti);
   const visibili = atleti.map(function (a) {
-    const liv = livelloSuAtleta_(ctx, a);
+    const liv = livelloSuAtleta_(ctx, a, famigliaInCategoria);
     return liv >= LIVELLO.PUBBLICO ? filtraCampi_('atleti', a, liv) : null;
   }).filter(Boolean);
   // Nessun permesso su nessun ragazzo della categoria = rifiuto (stessa risposta se la categoria non esiste).
@@ -325,19 +339,20 @@ function contesto_(profiloId) {
 }
 
 /** Ruolo da mostrare su una categoria, o null se la persona non la vede. */
-function ruoloSuCategoria_(ctx, categoriaId) {
+function ruoloSuCategoria_(ctx, categoriaId, atleti) {
   if (ctx.presidente) return 'presidente';
   if (ctx.categorie[categoriaId]) return ctx.categorie[categoriaId];
-  const legati = Object.keys(ctx.legami);
-  if (!legati.length) return null;
-  const mio = trova_('atleti', function (a) {
-    return String(a.categoria_id) === categoriaId && legati.indexOf(String(a.id)) !== -1;
+  const mio = atleti.filter(function (a) {
+    return String(a.categoria_id) === categoriaId && ctx.legami[String(a.id)] && !a.ritirato_il;
   })[0];
   return mio ? (ctx.legami[String(mio.id)] === 'se_stesso' ? 'atleta' : 'genitore') : null;
 }
 
-/** Livello massimo dei dati di questo ragazzo che la persona può vedere. */
-function livelloSuAtleta_(ctx, atleta) {
+/**
+ * Livello massimo dei dati di questo ragazzo che la persona può vedere.
+ * famigliaInCategoria: la persona ha un ragazzo (non ritirato) in questa categoria.
+ */
+function livelloSuAtleta_(ctx, atleta, famigliaInCategoria) {
   if (ctx.presidente) return RUOLI_STAFF.presidente;
   const cat = String(atleta.categoria_id);
   let liv = LIVELLO.NESSUNO;
@@ -345,16 +360,13 @@ function livelloSuAtleta_(ctx, atleta) {
   // Famiglia: tutti i dati del proprio ragazzo (o di sé stesso).
   if (ctx.legami[String(atleta.id)]) liv = Math.max(liv, LIVELLO.PROTETTO);
   // Famiglia: gli altri ragazzi della stessa categoria solo col numero di maglia.
-  if (liv === LIVELLO.NESSUNO && haLegameInCategoria_(ctx, cat)) liv = LIVELLO.PUBBLICO;
+  if (liv === LIVELLO.NESSUNO && famigliaInCategoria) liv = LIVELLO.PUBBLICO;
   return liv;
 }
 
-function haLegameInCategoria_(ctx, categoriaId) {
-  const legati = Object.keys(ctx.legami);
-  if (!legati.length) return false;
-  return trova_('atleti', function (a) {
-    return String(a.categoria_id) === categoriaId && legati.indexOf(String(a.id)) !== -1;
-  }).length > 0;
+/** Vero se tra questi ragazzi (di una categoria) c'è un ragazzo della persona non ritirato. */
+function haLegameInCategoria_(ctx, atletiCategoria) {
+  return atletiCategoria.some(function (a) { return ctx.legami[String(a.id)] && !a.ritirato_il; });
 }
 
 /** Tiene solo i campi ammessi fino a quel livello. Un campo non elencato in CAMPI non esce mai. */
@@ -419,6 +431,15 @@ function registra_(profiloId, azione, oggetto, esito) {
   }
 }
 
+/** Rifiuti nel registro: al massimo uno ogni 10 minuti per persona, così nessuno può riempire il Foglio. */
+function registraRifiuto_(utente, oggetto) {
+  const cache = CacheService.getScriptCache();
+  const chiave = 'neg_' + utente.sub;
+  const n = Number(cache.get(chiave) || 0);
+  cache.put(chiave, String(n + 1), 600);
+  if (n === 0) registra_(idProfilo_(utente), 'negato', oggetto, 'negato');
+}
+
 /* ================= CONTROLLO DEI DATI IN ARRIVO ================= */
 
 function errore_(codice, messaggio) { const e = new Error(codice); e.codice = codice; e.messaggio = messaggio; return e; }
@@ -426,8 +447,11 @@ function testo_(v, max) {
   if (typeof v !== 'string' && typeof v !== 'number') throw errore_('DATI_NON_VALIDI', 'Dati mancanti o non validi.');
   const s = String(v).trim();
   if (!s || s.length > max) throw errore_('DATI_NON_VALIDI', 'Dati mancanti o non validi.');
-  // Niente formule nel Foglio: un testo che inizia con = + - @ verrebbe calcolato.
-  return /^[=+\-@]/.test(s) ? "'" + s : s;
+  return s;
+}
+/** Niente formule nel Foglio: un testo che inizia con = + - @ verrebbe calcolato. Vale per OGNI scrittura. */
+function pulisci_(v) {
+  return typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v;
 }
 function scelta_(v, ammessi) {
   if (ammessi.indexOf(v) === -1) throw errore_('DATI_NON_VALIDI', 'Dati mancanti o non validi.');
@@ -435,10 +459,18 @@ function scelta_(v, ammessi) {
 }
 function categoriaEsistente_(v) {
   const id = testo_(v, 64);
-  if (!trova_('categorie', function (c) { return String(c.id) === id; }).length) {
+  if (!categorieAttive_().filter(function (c) { return String(c.id) === id; }).length) {
     throw errore_('DATI_NON_VALIDI', 'Categoria non trovata.');
   }
   return id;
+}
+/** La persona con quell'email. Se più profili hanno la stessa email, rifiuta: meglio nessuno che quello sbagliato. */
+function personaPerEmail_(email) {
+  const trovate = trova_('profili', function (r) { return String(r.email).toLowerCase() === email; });
+  if (trovate.length > 1) throw errore_('PERSONA_AMBIGUA', 'Più accessi con questa email: controlla la scheda profili.');
+  // PERSONA_NON_TROVATA lo riceve solo un presidente.
+  if (!trovate.length) throw errore_('PERSONA_NON_TROVATA', 'Chiedi alla persona di accedere una volta all\'app, poi riprova.');
+  return trovate[0];
 }
 function categorieAttive_() {
   return trova_('categorie', function (c) { return String(c.archiviata) !== 'true'; });
@@ -465,7 +497,7 @@ function leggiTutto_(nome) {
 }
 function trova_(nome, filtro) { return leggiTutto_(nome).filter(filtro); }
 function aggiungi_(nome, obj) {
-  foglio_(nome).appendRow(SCHEMA[nome].map(function (c) { return obj[c] === undefined ? '' : obj[c]; }));
+  foglio_(nome).appendRow(SCHEMA[nome].map(function (c) { return obj[c] === undefined ? '' : pulisci_(obj[c]); }));
 }
 /** Elimina le righe che rispettano il filtro (dal basso, così gli indici restano giusti). */
 function eliminaRighe_(nome, filtro) {

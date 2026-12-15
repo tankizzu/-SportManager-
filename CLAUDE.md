@@ -7,7 +7,7 @@ Istruzioni per Claude Code. Leggile all'inizio di ogni sessione.
 PWA gratuita per società di basket giovanile, generica (nessun nome di società nel codice).
 Funzioni: calendario, allenamenti, partite, convocazioni, presenze, statistiche, tesseramento, certificati, quote, avvisi.
 Accessi:
-- **Staff:** dirigente (la sua categoria più quelle scelte), allenatore e presidente (tutto).
+- **Staff:** presidente (tutto, assegna i ruoli), dirigente (la sua categoria più quelle scelte, codice fiscale compreso), allenatore (la sua categoria, senza codice fiscale). Dal server 0.2.0; il prototipo mostra ancora l'allenatore su tutte le categorie.
 - **Famiglie e atleti dai 14 anni:** solo lettura, con il codice famiglia.
 - **Ospiti:** un link per categoria; solo calendario e statistiche per numero di maglia.
 

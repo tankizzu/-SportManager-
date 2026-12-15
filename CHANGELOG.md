@@ -6,7 +6,9 @@
 - Controllo unico dei permessi sul server e **elenco dei campi ammessi per livello**: un dato non elencato non esce mai, nemmeno al presidente.
 - Azioni: `categoria_crea`, `ruolo_assegna`, `ruolo_revoca`, `categoria_scegli`, `atleti_categoria`. Registro delle operazioni e dei rifiuti, senza valori dei dati.
 - `nominaPrimoPresidente` (una sola volta) e `creaDatiDiProva` (solo con AMBIENTE = prova).
-- Test dei permessi senza Google: `node tests/server/permessi.js` (34 controlli).
+- Test dei permessi senza Google: `node tests/server/permessi.js` (61 controlli, compresa la verifica del token Google).
+- Protezioni: nessuna formula entra nel Foglio (anche dal nome dell'account Google), rifiuti nel registro al massimo uno ogni 10 minuti per persona, permessi ricontrollati dentro il blocco, email del profilo aggiornata a ogni accesso, email doppie rifiutate, ultimo presidente contato per persona, categorie archiviate e ragazzi ritirati esclusi.
+- I legami famiglia (genitore → ragazzo) per ora si scrivono a mano nella scheda `legami_atleta`: l'azione arriva con i codici famiglia.
 ### Cambiato
 - Schede `squadre` → `categorie`, `membri_squadra` → `ruoli`; nuove colonne `atleti.anno_nascita`, `atleti.ritirato_il`. Nessun server pubblicato, quindi nessun dato da spostare.
 - L'allenatore vede solo la propria categoria.
@@ -14,7 +16,7 @@
 ### Tolto
 - `creaSquadraDiProva`, che conteneva il nome di una società vera.
 ### File
-- apps-script/Codice.gs, js/app.js, tests/server/permessi.js, tests/README.md, docs/FASE1_GUIDA.md, docs/FASE2_GUIDA.md, PROJECT_ARCHITECTURE.md, PROJECT_STATUS.md, CHANGELOG.md
+- apps-script/Codice.gs, js/app.js, tests/server/permessi.js, tests/README.md, CLAUDE.md, docs/FASE1_GUIDA.md, docs/FASE2_GUIDA.md, PROJECT_ARCHITECTURE.md, PROJECT_STATUS.md, CHANGELOG.md
 
 ## [0.19.0-demo] – 2026-12-15
 ### Aggiunto

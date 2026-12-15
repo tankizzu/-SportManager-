@@ -13,6 +13,8 @@ Fase attuale: **0 – Prototipo cliccabile con dati finti** (in corso)
 - Demo 0.19.0 (15 dic 2026): stile B Cruscotto, codici famiglia, tesseramento, link ospiti per i parenti. Provata con clic automatici nel browser.
 - Piano del pilota scritto (docs/PILOTA.md) con 6 agenti in .claude/agents (code-architect, code-reviewer, security-reviewer, test-engineer, release-manager, pilot-feedback). In attesa di approvazione.
 
+- Dati riservati (15 dic 2026): piano approvato (Claude Doc "Piano dati riservati dei giocatori"), codice fiscale fuori dal pilota. Fase R1 scritta: server 0.2.0 con ruoli e permessi, provato solo con i test automatici (`node tests/server/permessi.js`), **non ancora su Google**. Prossime: R2 (Sheet per categoria, codice fiscale mascherato), R3 (modulo famiglie e conferma dei dati), R4 (cancellazione, violazioni, installazione per altre società).
+
 ## Da fare nella fase 0
 - Provare la demo installata su iPhone e Android.
 - Far provare il prototipo allo staff e alle due società.

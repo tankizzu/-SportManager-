@@ -111,7 +111,7 @@
   }
 
   // ---------- Home ----------
-  var RUOLI = { allenatore: "Allenatore", staff: "Staff", genitore: "Genitore", atleta: "Atleta" };
+  var RUOLI = { presidente: "Presidente", dirigente: "Dirigente", dirigente_in_attesa: "Dirigente (in attesa di ok)", allenatore: "Allenatore", genitore: "Genitore", atleta: "Atleta" };
   function caricaHome() {
     mostra("vista-carico");
     api("io")
@@ -119,14 +119,14 @@
         $("nome-utente").textContent = d.profilo.nome_visualizzato;
         var lista = $("lista-squadre");
         lista.textContent = "";
-        d.squadre.forEach(function (s) {
+        d.categorie.forEach(function (s) {
           var c = document.createElement("div");
           c.className = "card squadra";
           var n = document.createElement("strong"); n.textContent = s.nome;
           var r = document.createElement("span"); r.className = "ruolo"; r.textContent = RUOLI[s.ruolo] || s.ruolo;
           c.appendChild(n); c.appendChild(r); lista.appendChild(c);
         });
-        $("vuoto-squadre").hidden = d.squadre.length > 0;
+        $("vuoto-squadre").hidden = d.categorie.length > 0;
         mostra("vista-home");
       })
       .catch(function (err) {

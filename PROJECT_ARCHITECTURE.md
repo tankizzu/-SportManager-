@@ -1,6 +1,6 @@
 # PROJECT_ARCHITECTURE – Gestione Società (nome provvisorio)
 
-Ultimo aggiornamento: 2026-11-30
+Ultimo aggiornamento: 2026-12-15
 Riferimento visivo completo: Whiteboard "App società – mappa e piano" (mappa + albero dei pulsanti).
 
 ## 1. Cos'è
@@ -51,6 +51,9 @@ Utenti: presidenza, dirigenti, allenatori, altre figure, genitori, atleti grandi
 | 2026-12-03 | Notifiche: campanella ed email subito; sul telefono dopo, con Web Push (diretto o via Firebase sull'account della società). Accesso Google solo con nome ed email (nessuna verifica Google, nessun limite di utenti) |
 | 2026-12-03 | Due repo: SportManager per le prove, una repo ufficiale per le famiglie; backend di prova separato da quello con dati veri |
 | 2026-12-15 | **Accesso ospite**: un link per categoria, senza codice né account, rigenerabile e disattivabile dal dirigente. Solo calendario, risultati e statistiche per numero di maglia; niente nomi, palestra degli allenamenti, convocazioni, documenti. Il server dovrà verificare il token del link a ogni richiesta e restituire solo questi dati. Non è un link aperto a tutti perché il calendario dice dove e quando si trovano dei minori |
+| 2026-12-15 | **App per tutte le società, in futuro in abbonamento.** La responsabilità dei dati resta della società: tutti i dati stanno sul Google Drive della società o su un suo server. Nessun servizio centrale gestito da chi vende; assistenza solo con accesso temporaneo concesso dalla società e registrato |
+| 2026-12-15 | **Dati riservati a livelli** (§5.1). Ruoli assegnati solo dal presidente: categorie con uno o più dirigenti e allenatori. Presidente tutto; dirigente la propria categoria e le "Categorie che vedi", codice fiscale compreso (una categoria in più la chiede il dirigente o la concede il presidente; finché il presidente non dà l'ok, solo calendario e squadra); **allenatore solo la propria categoria, senza codice fiscale** (cambia la decisione del 2026-12-03); famiglie solo i propri dati, scadenze e calendario della categoria |
+| 2026-12-15 | Codice fiscale spento di base e **fuori dal pilota**; ogni società lo accende da sé dopo un avviso, registrato. Sempre mascherato, intero solo con "Mostra" registrato. Dati del genitore: nome, email, telefono (solo contatto, mai per l'accesso). I dati inseriti dallo staff li conferma la famiglia; in alternativa li compila la famiglia in un modulo (unico punto in cui scrive, cambia la decisione del 2026-12-02) |
 | 2026-12-02 | Statistiche squadra e giocatore sul modello di "Calendari Basket 2026/27" (vinte–perse, medie, forma, quarti, marcatori, tabella giocatori) |
 
 ## 3. Architettura proposta (versione Google)
@@ -85,9 +88,20 @@ societa · stagioni · categorie · gruppi · persone (staff) · ruoli (persona,
 
 Dati minimi: niente documenti d'identità, indirizzi, diagnosi, referti medici, altezza/peso.
 
+### 5.1 Livelli dei dati (server v0.2.0)
+| Livello | Dati | Chi |
+|---|---|---|
+| 0 Pubblico | numero di maglia, calendario partite, risultati, statistiche per numero | anche ospiti e altre famiglie della categoria |
+| 1 Squadra | nome breve, presenze, convocazioni | staff della categoria; famiglia solo il proprio ragazzo |
+| 2 Riservato | anno di nascita, tessera, scadenza certificato, nome/email/telefono dei genitori | presidente, dirigente, allenatore della categoria; famiglia solo il proprio |
+| 3 Protetto | codice fiscale (dalla fase R2, fuori dal pilota) | presidente, dirigente della categoria; famiglia solo il proprio |
+| 4 Vietato | dati sanitari, bancari delle famiglie, documenti, foto, indirizzi | nessuno senza decisione registrata |
+
+Nel server (`apps-script/Codice.gs`) il controllo è in un solo punto (`contesto_`, `livelloSuAtleta_`) e ogni risposta passa da `filtraCampi_` con l'elenco `CAMPI`: un campo non elencato non esce mai. Ruoli nella scheda `ruoli` (presidente | dirigente | allenatore), "Categorie che vedi" in `categorie_scelte` (valgono solo finché la persona è dirigente; senza `approvata_il` danno solo il livello 1), registro in `registro` (mai il valore dei dati). Piano completo: Claude Doc "Piano dati riservati dei giocatori".
+
 ## 6. Ruoli (sintesi)
 Casi previsti: più figli (stessa o diverse categorie o società), genitori separati (accesso sospendibile), ruoli multipli (dirigente e genitore), ragazzo in due categorie, 14 anni (account proprio), 18 anni (decide l'atleta), delegati, senza Google (codice via email), trasferimento (collegamento archiviato).
-Presidenti (uno o più): tutto, compresi iscrizioni, quote e documenti · Allenatore: tutte le categorie · Dirigente: la propria categoria (altre solo se scelte in "Categorie che vedi"), accetta le richieste d'accesso, carica certificati, segna i pagamenti, annulla/sposta, risultati · Genitore: sola lettura sul figlio · Atleta (≥14): sola lettura su sé stesso. Nel tabellino le famiglie vedono gli altri ragazzi solo col numero di maglia.
+Presidenti (uno o più): tutto, compresi iscrizioni, quote e documenti; assegnano i ruoli · Allenatore: la propria categoria, senza codice fiscale (dal 2026-12-15) · Dirigente: la propria categoria (altre solo se scelte in "Categorie che vedi"), accetta le richieste d'accesso, carica certificati, segna i pagamenti, annulla/sposta, risultati · Genitore: sola lettura sul figlio · Atleta (≥14): sola lettura su sé stesso. Nel tabellino le famiglie vedono gli altri ragazzi solo col numero di maglia.
 
 ## 7. Navigazione (prototipo v3, 2026-12-02)
 - Apertura: Accesso → Chi sei (Dirigente, Allenatore, Presidente, Genitore, Atleta) → Codice invito / Richiesta di accesso → Avvisi → Pronto. Il tema si sceglie nelle impostazioni.

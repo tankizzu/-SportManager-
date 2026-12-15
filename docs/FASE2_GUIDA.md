@@ -23,7 +23,7 @@ Indirizzo dell'app: **https://tankizzu.github.io/-Gestione-Societ-/**
    - "Google non ha verificato questa app" → **Avanzate** → **Vai a Gestione Società – Server (non sicuro)**.
      È normale: l'app è tua e non è pubblicata su un negozio.
    - **Consenti**.
-3. Torna al Foglio: ora ci sono le schede `societa`, `squadre`, `profili`, … con le intestazioni in grassetto.
+3. Torna al Foglio: ora ci sono le schede `societa`, `categorie`, `profili`, … con le intestazioni in grassetto.
 
 ## 3. Pubblica il server come "App web"
 1. In Apps Script, in alto a destra: **Esegui il deployment** → **Nuovo deployment**.
@@ -61,9 +61,28 @@ Indirizzo dell'app: **https://tankizzu.github.io/-Gestione-Societ-/**
 2. Devi vedere "Ciao <tuo nome>" e "Non sei ancora in nessuna squadra".
 3. Menu ⋮ → **Installa app** (o "Aggiungi a schermata Home").
 
-**Squadra di prova**
-1. In Apps Script scegli la funzione `creaSquadraDiProva` → **Esegui**.
-2. Ricarica l'app: deve comparire **U15 – Allenatore**.
+**Diventa presidente**
+1. In Apps Script scegli la funzione `nominaPrimoPresidente` → **Esegui**. Funziona una volta sola: rende presidente l'account con cui hai fatto il primo accesso.
+2. Ricarica l'app: devi vedere le categorie (all'inizio nessuna).
+
+**Sicurezza dell'account (obbligatoria: senza, l'app risponde "società non pronta")**
+1. Sull'account Google della società controlla, da https://myaccount.google.com/security :
+   - **verifica in due passaggi attiva**, meglio con passkey o chiave di sicurezza;
+   - **almeno due persone della società** con un proprio metodo di accesso registrato (passkey o telefono);
+   - **email e telefono di recupero della società**, non di una persona sola.
+2. Il Foglio `Gestione Società – DATI` **non deve essere condiviso** con nessuno (pulsante Condividi: solo il proprietario).
+3. In Apps Script scegli `confermaSicurezzaAccount` → **Esegui**. Se il Foglio è condiviso si rifiuta e ti dice perché.
+   La prima volta Google chiede anche il permesso di **vedere e gestire i file di Google Drive**: serve solo per controllare che il Foglio non sia condiviso. È un permesso ampio: per questo l'account della società deve contenere solo i file della società.
+4. Va ripetuta **ogni 6 mesi**: quando scade, l'app si ferma finché non la riesegui.
+5. **In caso di problemi** (account forse rubato, Foglio condiviso per errore): esegui subito `fermaApp`. L'app si ferma per tutti finché non rifai il punto 3.
+
+**Pulizia notturna (una volta sola)**
+1. Scegli `installaPuliziaNotturna` → **Esegui**. Ogni notte alle 3 cancella chi ha fatto l'accesso da più di 30 giorni senza un ruolo né un ragazzo collegato.
+
+**Solo sul server di prova: dati finti**
+1. In Apps Script: ⚙ **Impostazioni progetto** → **Proprietà dello script** → aggiungi `AMBIENTE` con valore `prova`.
+2. Scegli la funzione `creaDatiDiProva` → **Esegui**.
+3. Ricarica l'app: deve comparire **U15 prova – Presidente**. Sul server vero questa funzione si rifiuta di partire.
 
 **iPhone (Safari)**
 1. Apri lo stesso indirizzo → Condividi ⬆︎ → **Aggiungi alla schermata Home**.

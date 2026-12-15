@@ -23,3 +23,13 @@ python3 tests/demo/t28.py                     # terminale 2
 | `schermate.py` | Salva le schermate principali in /tmp |
 
 Indici dei ruoli di prova (`data-scegli` / `data-ctx`): 0 dirigente, 1 allenatore, 2 presidente, 3 ospite, 4 genitore, 5 atleta.
+
+## tests/server – permessi del server (Apps Script)
+
+Prova `apps-script/Codice.gs` senza Google, con un Foglio finto in memoria e solo dati finti. Serve solo Node.
+
+```bash
+node tests/server/permessi.js
+```
+
+Controlla: chi assegna i ruoli, chi vede quali categorie e quali campi (presidente, dirigente, allenatore, genitore, atleta, estraneo), "Categorie che vedi", rifiuti nel registro, nessuna email nei log, nessuna colonna non elencata nelle risposte. Non prova la verifica del token Google, che va provata sul server di prova vero.

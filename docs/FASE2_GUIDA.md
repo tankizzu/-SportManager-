@@ -23,7 +23,7 @@ Indirizzo dell'app: **https://tankizzu.github.io/-Gestione-Societ-/**
    - "Google non ha verificato questa app" → **Avanzate** → **Vai a Gestione Società – Server (non sicuro)**.
      È normale: l'app è tua e non è pubblicata su un negozio.
    - **Consenti**.
-3. Torna al Foglio: ora ci sono le schede `societa`, `squadre`, `profili`, … con le intestazioni in grassetto.
+3. Torna al Foglio: ora ci sono le schede `societa`, `categorie`, `profili`, … con le intestazioni in grassetto.
 
 ## 3. Pubblica il server come "App web"
 1. In Apps Script, in alto a destra: **Esegui il deployment** → **Nuovo deployment**.
@@ -61,9 +61,14 @@ Indirizzo dell'app: **https://tankizzu.github.io/-Gestione-Societ-/**
 2. Devi vedere "Ciao <tuo nome>" e "Non sei ancora in nessuna squadra".
 3. Menu ⋮ → **Installa app** (o "Aggiungi a schermata Home").
 
-**Squadra di prova**
-1. In Apps Script scegli la funzione `creaSquadraDiProva` → **Esegui**.
-2. Ricarica l'app: deve comparire **U15 – Allenatore**.
+**Diventa presidente**
+1. In Apps Script scegli la funzione `nominaPrimoPresidente` → **Esegui**. Funziona una volta sola: rende presidente l'account con cui hai fatto il primo accesso.
+2. Ricarica l'app: devi vedere le categorie (all'inizio nessuna).
+
+**Solo sul server di prova: dati finti**
+1. In Apps Script: ⚙ **Impostazioni progetto** → **Proprietà dello script** → aggiungi `AMBIENTE` con valore `prova`.
+2. Scegli la funzione `creaDatiDiProva` → **Esegui**.
+3. Ricarica l'app: deve comparire **U15 prova – Presidente**. Sul server vero questa funzione si rifiuta di partire.
 
 **iPhone (Safari)**
 1. Apri lo stesso indirizzo → Condividi ⬆︎ → **Aggiungi alla schermata Home**.

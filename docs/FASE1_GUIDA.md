@@ -20,7 +20,7 @@ Il nome attuale `-Gestione-Societ-` è nato dalla "à" e darebbe un indirizzo br
 1. Vai su drive.google.com → **Nuovo** → **Fogli Google** → **Foglio di lavoro vuoto**.
 2. Rinominalo: `Gestione Società – DATI`.
 3. **Non condividerlo con nessuno.** Lo leggerà solo lo script, che gira come te.
-4. Lascialo vuoto: le schede (societa, squadre, eventi, …) le crea lo script in Fase 2.
+4. Lascialo vuoto: le schede (societa, categorie, eventi, …) le crea lo script in Fase 2.
 
 ## C. Il progetto Apps Script (il "server")
 1. Dal Foglio: menu **Estensioni** → **Apps Script**.

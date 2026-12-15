@@ -1,5 +1,21 @@
 # CHANGELOG – Gestione Società (nome provvisorio)
 
+## [server 0.2.0] – 2026-12-15
+### Aggiunto
+- Fase R1 dei dati riservati: ruoli assegnati dal presidente (presidente, dirigente, allenatore; più persone per categoria), "Categorie che vedi" del dirigente, legami famiglia.
+- Controllo unico dei permessi sul server e **elenco dei campi ammessi per livello**: un dato non elencato non esce mai, nemmeno al presidente.
+- Azioni: `categoria_crea`, `ruolo_assegna`, `ruolo_revoca`, `categoria_scegli`, `atleti_categoria`. Registro delle operazioni e dei rifiuti, senza valori dei dati.
+- `nominaPrimoPresidente` (una sola volta) e `creaDatiDiProva` (solo con AMBIENTE = prova).
+- Test dei permessi senza Google: `node tests/server/permessi.js` (34 controlli).
+### Cambiato
+- Schede `squadre` → `categorie`, `membri_squadra` → `ruoli`; nuove colonne `atleti.anno_nascita`, `atleti.ritirato_il`. Nessun server pubblicato, quindi nessun dato da spostare.
+- L'allenatore vede solo la propria categoria.
+- Testi che iniziano con = + - @ salvati come testo, non come formula.
+### Tolto
+- `creaSquadraDiProva`, che conteneva il nome di una società vera.
+### File
+- apps-script/Codice.gs, js/app.js, tests/server/permessi.js, tests/README.md, docs/FASE1_GUIDA.md, docs/FASE2_GUIDA.md, PROJECT_ARCHITECTURE.md, PROJECT_STATUS.md, CHANGELOG.md
+
 ## [0.19.0-demo] – 2026-12-15
 ### Aggiunto
 - **Accesso ospite senza codice** per nonni, zii e amici: un solo link per categoria (es. `?ospite=U15-7QX2`), niente account né codici personali.

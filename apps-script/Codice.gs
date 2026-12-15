@@ -1,27 +1,67 @@
 /**
- * Gestione Società – "server" su Google Apps Script (Fase 2)
+ * Gestione Società – "server" su Google Apps Script (v0.2.0, fase R1: ruoli e permessi)
  *
  * Da incollare nel progetto Apps Script collegato al Foglio
- * "Gestione Società – DATI". Il Foglio NON va condiviso con nessuno.
+ * "Gestione Società – DATI" sull'account Google della società.
+ * Il Foglio NON va condiviso con nessuno: tutti passano dall'app.
  *
  * Unica cosa da compilare: CLIENT_ID qui sotto (è pubblico, non è un segreto).
  */
 const CLIENT_ID = 'INCOLLA_QUI_ID_CLIENT';
 
-// Schede del Foglio = tabelle (stessi nomi previsti per un futuro passaggio a Supabase)
+// Schede del Foglio = tabelle (stessi nomi previsti per un futuro passaggio a un altro database)
 const SCHEMA = {
   societa:            ['id', 'nome', 'creata_il'],
-  squadre:            ['id', 'societa_id', 'nome', 'stagione', 'archiviata'],
+  categorie:          ['id', 'societa_id', 'nome', 'stagione', 'archiviata', 'creata_da', 'creata_il'],
   profili:            ['id', 'nome_visualizzato', 'email', 'creato_il', 'ultimo_accesso'],
-  membri_squadra:     ['squadra_id', 'profilo_id', 'ruolo', 'entrato_il'],
-  atleti:             ['id', 'squadra_id', 'nome_breve', 'numero_maglia'],
+  // ruolo: presidente (categoria_id vuoto) | dirigente | allenatore. Li assegna solo un presidente.
+  ruoli:              ['profilo_id', 'ruolo', 'categoria_id', 'assegnato_da', 'assegnato_il'],
+  // "Categorie che vedi" di un dirigente
+  categorie_scelte:   ['profilo_id', 'categoria_id', 'scelta_il'],
+  atleti:             ['id', 'categoria_id', 'nome_breve', 'numero_maglia', 'anno_nascita', 'ritirato_il'],
+  // tipo: genitore | tutore | se_stesso
   legami_atleta:      ['atleta_id', 'profilo_id', 'tipo'],
-  inviti:             ['codice', 'squadra_id', 'ruolo', 'scade_il', 'usi_max', 'usi', 'creato_da', 'revocato'],
-  eventi:             ['id', 'squadra_id', 'tipo', 'inizio', 'ritrovo', 'luogo', 'avversario', 'note', 'creato_da', 'annullato'],
+  inviti:             ['codice', 'categoria_id', 'ruolo', 'scade_il', 'usi_max', 'usi', 'creato_da', 'revocato'],
+  eventi:             ['id', 'categoria_id', 'tipo', 'inizio', 'ritrovo', 'luogo', 'avversario', 'note', 'creato_da', 'annullato'],
   risposte:           ['evento_id', 'atleta_id', 'stato', 'nota', 'risposto_da', 'aggiornato_il'],
   promemoria_inviati: ['evento_id', 'inviato_da', 'inviato_il', 'destinatari'],
-  consensi:           ['profilo_id', 'versione_informativa', 'accettato_il']
+  consensi:           ['profilo_id', 'versione_informativa', 'accettato_il'],
+  // Registro: chi ha fatto cosa. Mai il valore di un dato, solo il riferimento.
+  registro:           ['quando', 'profilo_id', 'azione', 'oggetto', 'esito']
 };
+
+/* ================= LIVELLI DEI DATI E CAMPI AMMESSI ================= */
+
+/**
+ * Livelli (vedi PROJECT_ARCHITECTURE §5):
+ * 0 pubblico (anche ospiti) · 1 squadra · 2 riservato · 3 protetto (codice fiscale, dalla fase R2).
+ * Un campo che NON è in questo elenco non esce mai dal server.
+ */
+const LIVELLO = { NESSUNO: -1, PUBBLICO: 0, SQUADRA: 1, RISERVATO: 2, PROTETTO: 3 };
+
+const CAMPI = {
+  atleti: {
+    numero_maglia: LIVELLO.PUBBLICO,
+    id:            LIVELLO.SQUADRA,
+    categoria_id:  LIVELLO.SQUADRA,
+    nome_breve:    LIVELLO.SQUADRA,
+    anno_nascita:  LIVELLO.RISERVATO,
+    ritirato_il:   LIVELLO.RISERVATO
+  },
+  categorie: {
+    id:        LIVELLO.SQUADRA,
+    nome:      LIVELLO.SQUADRA,
+    stagione:  LIVELLO.SQUADRA
+  }
+};
+
+/** Ruoli dello staff e livello massimo che danno sui ragazzi della categoria. */
+const RUOLI_STAFF = {
+  presidente: LIVELLO.PROTETTO,   // tutte le categorie
+  dirigente:  LIVELLO.PROTETTO,   // la propria e le "Categorie che vedi"
+  allenatore: LIVELLO.RISERVATO   // la propria; niente codice fiscale
+};
+const LEGAMI_FAMIGLIA = ['genitore', 'tutore', 'se_stesso'];
 
 /* ================= DA ESEGUIRE A MANO DALL'EDITOR ================= */
 
@@ -41,20 +81,44 @@ function setup() {
 }
 
 /**
- * 2) SOLO PER IL TEST: dopo aver fatto il primo accesso dall'app,
- * crea "Bulldogs Rignano › U15" e ti mette come allenatore.
+ * 2) Dopo il primo accesso dall'app con l'account della società:
+ * lo rende presidente. Funziona solo se non c'è ancora nessun presidente.
+ * Gli altri ruoli (altri presidenti, dirigenti, allenatori) li assegna il presidente dall'app.
  */
-function creaSquadraDiProva() {
+function nominaPrimoPresidente() {
   const email = Session.getEffectiveUser().getEmail();
-  const profilo = trova_('profili', function (r) { return r.email === email; })[0];
-  if (!profilo) throw new Error('Prima accedi una volta dall\'app con ' + email);
+  conBlocco_(function () {
+    if (trova_('ruoli', function (r) { return r.ruolo === 'presidente'; }).length) {
+      throw new Error('C\'è già un presidente: gli altri ruoli si assegnano dall\'app.');
+    }
+    const profilo = trova_('profili', function (r) { return r.email === email; })[0];
+    if (!profilo) throw new Error('Prima accedi una volta dall\'app con ' + email);
+    aggiungi_('ruoli', { profilo_id: profilo.id, ruolo: 'presidente', categoria_id: '',
+      assegnato_da: 'editor', assegnato_il: new Date().toISOString() });
+    registra_(profilo.id, 'nomina_primo_presidente', profilo.id, 'ok');
+  });
+  Logger.log('Ora sei presidente.');
+}
+
+/**
+ * 3) SOLO SUL SERVER DI PROVA: crea una società e una categoria con ragazzi finti.
+ * Per sicurezza funziona solo se nelle Proprietà dello script c'è AMBIENTE = prova.
+ */
+function creaDatiDiProva() {
+  if (PropertiesService.getScriptProperties().getProperty('AMBIENTE') !== 'prova') {
+    throw new Error('Solo sul server di prova (Proprietà dello script: AMBIENTE = prova).');
+  }
   const ora = new Date().toISOString();
   const societaId = Utilities.getUuid();
-  const squadraId = Utilities.getUuid();
-  aggiungi_('societa', { id: societaId, nome: 'Bulldogs Rignano', creata_il: ora });
-  aggiungi_('squadre', { id: squadraId, societa_id: societaId, nome: 'U15', stagione: '2026/27', archiviata: false });
-  aggiungi_('membri_squadra', { squadra_id: squadraId, profilo_id: profilo.id, ruolo: 'allenatore', entrato_il: ora });
-  Logger.log('Creata squadra di prova U15 con te come allenatore.');
+  const categoriaId = Utilities.getUuid();
+  aggiungi_('societa', { id: societaId, nome: 'Società di prova', creata_il: ora });
+  aggiungi_('categorie', { id: categoriaId, societa_id: societaId, nome: 'U15 prova', stagione: '2026/27',
+    archiviata: false, creata_da: 'editor', creata_il: ora });
+  for (let i = 1; i <= 5; i++) {
+    aggiungi_('atleti', { id: Utilities.getUuid(), categoria_id: categoriaId, nome_breve: 'Giocatore ' + i,
+      numero_maglia: 3 + i, anno_nascita: 2012, ritirato_il: '' });
+  }
+  Logger.log('Creata la categoria "U15 prova" con 5 ragazzi finti.');
 }
 
 /* ================= PUNTI DI INGRESSO DELL'APP WEB ================= */
@@ -64,31 +128,46 @@ function doGet() {
   return json_({ ok: true, messaggio: 'Gestione Società: server attivo' });
 }
 
+const AZIONI = {
+  io:                azioneIo_,
+  categoria_crea:    azioneCategoriaCrea_,
+  ruolo_assegna:     azioneRuoloAssegna_,
+  ruolo_revoca:      azioneRuoloRevoca_,
+  categoria_scegli:  azioneCategoriaScegli_,
+  atleti_categoria:  azioneAtletiCategoria_
+};
+
 function doPost(e) {
+  let utente = null;
   try {
-    const req = JSON.parse(e.postData.contents || '{}');
-    const utente = verificaToken_(req.token);
+    const req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    utente = verificaToken_(req.token);
     if (!utente) return json_({ ok: false, codice: 'TOKEN_NON_VALIDO', messaggio: 'Accesso non valido o scaduto' });
 
-    const azioni = { io: azioneIo_ };
-    const fn = azioni[req.azione];
+    const fn = Object.prototype.hasOwnProperty.call(AZIONI, req.azione) ? AZIONI[req.azione] : null;
     if (!fn) return json_({ ok: false, codice: 'AZIONE_SCONOSCIUTA' });
-    return json_({ ok: true, dati: fn(utente, req.dati || {}) });
+    const dati = req.dati && typeof req.dati === 'object' ? req.dati : {};
+    return json_({ ok: true, dati: fn(utente, dati) });
   } catch (err) {
-    console.error(err);
+    if (err && err.codice) {
+      if (err.codice === 'NEGATO' && utente) registra_('g_' + utente.sub, 'negato', err.oggetto || '', 'negato');
+      return json_({ ok: false, codice: err.codice, messaggio: err.messaggio });
+    }
+    // Solo il messaggio tecnico: mai la richiesta né i dati.
+    console.error('Errore server: ' + (err && err.message));
     return json_({ ok: false, codice: 'ERRORE_SERVER', messaggio: 'Errore del server' });
   }
 }
 
 /* ================= AZIONI ================= */
 
-/** Restituisce il profilo (lo crea al primo accesso) e le squadre dell'utente. */
+/** Restituisce il profilo (lo crea al primo accesso) e le categorie con il proprio ruolo. */
 function azioneIo_(utente) {
   const ora = new Date().toISOString();
   const profilo = conBlocco_(function () {
     const sh = foglio_('profili');
     const righe = leggiTutto_('profili');
-    const idProfilo = 'g_' + utente.sub; // prefisso: il Foglio non trasforma l'id in numero
+    const idProfilo = idProfilo_(utente);
     const i = righe.findIndex(function (r) { return r.id === idProfilo; });
     if (i === -1) {
       const nuovo = {
@@ -106,17 +185,194 @@ function azioneIo_(utente) {
     return righe[i];
   });
 
-  const membri = trova_('membri_squadra', function (r) { return r.profilo_id === profilo.id; });
-  const squadre = leggiTutto_('squadre');
-  const lista = membri.map(function (m) {
-    const s = squadre.find(function (q) { return q.id === m.squadra_id; });
-    return s && String(s.archiviata) !== 'true' ? { id: s.id, nome: s.nome, ruolo: m.ruolo } : null;
+  const ctx = contesto_(profilo.id);
+  const lista = categorieAttive_().map(function (c) {
+    const ruolo = ruoloSuCategoria_(ctx, c.id);
+    return ruolo ? Object.assign(filtraCampi_('categorie', c, LIVELLO.SQUADRA), { ruolo: ruolo }) : null;
   }).filter(Boolean);
 
   return {
     profilo: { nome_visualizzato: profilo.nome_visualizzato },
-    squadre: lista
+    presidente: ctx.presidente,
+    categorie: lista
   };
+}
+
+/** Presidente: crea una categoria. */
+function azioneCategoriaCrea_(utente, dati) {
+  const ctx = contesto_(idProfilo_(utente));
+  richiedi_(ctx.presidente, 'categoria_crea');
+  const nome = testo_(dati.nome, 40);
+  const stagione = testo_(dati.stagione, 9);
+  return conBlocco_(function () {
+    const societa = leggiTutto_('societa')[0];
+    const nuova = { id: Utilities.getUuid(), societa_id: societa ? societa.id : '', nome: nome, stagione: stagione,
+      archiviata: false, creata_da: ctx.profiloId, creata_il: new Date().toISOString() };
+    aggiungi_('categorie', nuova);
+    registra_(ctx.profiloId, 'categoria_crea', nuova.id, 'ok');
+    return filtraCampi_('categorie', nuova, LIVELLO.SQUADRA);
+  });
+}
+
+/**
+ * Presidente: assegna un ruolo a una persona che ha già fatto il primo accesso.
+ * dati: { email, ruolo: presidente|dirigente|allenatore, categoria_id (non per presidente) }
+ */
+function azioneRuoloAssegna_(utente, dati) {
+  const ctx = contesto_(idProfilo_(utente));
+  richiedi_(ctx.presidente, 'ruolo_assegna');
+  const ruolo = scelta_(dati.ruolo, Object.keys(RUOLI_STAFF));
+  const categoriaId = ruolo === 'presidente' ? '' : categoriaEsistente_(dati.categoria_id);
+  const email = testo_(dati.email, 254).toLowerCase();
+  return conBlocco_(function () {
+    const persona = trova_('profili', function (r) { return String(r.email).toLowerCase() === email; })[0];
+    // Stessa risposta se la persona non esiste: niente elenco delle email registrate.
+    if (!persona) throw errore_('PERSONA_NON_TROVATA', 'Chiedi alla persona di accedere una volta all\'app, poi riprova.');
+    const gia = trova_('ruoli', function (r) {
+      return r.profilo_id === persona.id && r.ruolo === ruolo && String(r.categoria_id) === categoriaId;
+    });
+    if (!gia.length) {
+      aggiungi_('ruoli', { profilo_id: persona.id, ruolo: ruolo, categoria_id: categoriaId,
+        assegnato_da: ctx.profiloId, assegnato_il: new Date().toISOString() });
+      registra_(ctx.profiloId, 'ruolo_assegna:' + ruolo, persona.id + '@' + (categoriaId || 'tutte'), 'ok');
+    }
+    return { assegnato: true };
+  });
+}
+
+/** Presidente: toglie un ruolo. Non si può togliere l'ultimo presidente. */
+function azioneRuoloRevoca_(utente, dati) {
+  const ctx = contesto_(idProfilo_(utente));
+  richiedi_(ctx.presidente, 'ruolo_revoca');
+  const ruolo = scelta_(dati.ruolo, Object.keys(RUOLI_STAFF));
+  const categoriaId = ruolo === 'presidente' ? '' : testo_(dati.categoria_id, 64);
+  const email = testo_(dati.email, 254).toLowerCase();
+  return conBlocco_(function () {
+    const persona = trova_('profili', function (r) { return String(r.email).toLowerCase() === email; })[0];
+    if (!persona) throw errore_('PERSONA_NON_TROVATA', 'Persona non trovata.');
+    if (ruolo === 'presidente' &&
+        trova_('ruoli', function (r) { return r.ruolo === 'presidente'; }).length <= 1) {
+      throw errore_('ULTIMO_PRESIDENTE', 'Serve almeno un presidente: nominane un altro prima.');
+    }
+    const tolti = eliminaRighe_('ruoli', function (r) {
+      return r.profilo_id === persona.id && r.ruolo === ruolo && String(r.categoria_id) === categoriaId;
+    });
+    registra_(ctx.profiloId, 'ruolo_revoca:' + ruolo, persona.id + '@' + (categoriaId || 'tutte'), tolti ? 'ok' : 'nessuno');
+    return { tolti: tolti };
+  });
+}
+
+/** Dirigente: aggiunge o toglie una categoria in "Categorie che vedi". dati: { categoria_id, vedi: true|false } */
+function azioneCategoriaScegli_(utente, dati) {
+  const ctx = contesto_(idProfilo_(utente));
+  richiedi_(ctx.dirigente, 'categoria_scegli');
+  const categoriaId = categoriaEsistente_(dati.categoria_id);
+  return conBlocco_(function () {
+    eliminaRighe_('categorie_scelte', function (r) {
+      return r.profilo_id === ctx.profiloId && String(r.categoria_id) === categoriaId;
+    });
+    if (dati.vedi === true) {
+      aggiungi_('categorie_scelte', { profilo_id: ctx.profiloId, categoria_id: categoriaId, scelta_il: new Date().toISOString() });
+    }
+    registra_(ctx.profiloId, dati.vedi === true ? 'categoria_scegli' : 'categoria_togli', categoriaId, 'ok');
+    return { vedi: dati.vedi === true };
+  });
+}
+
+/**
+ * I ragazzi di una categoria, con i soli campi che il ruolo può vedere.
+ * Famiglie: il proprio ragazzo con i suoi dati, gli altri solo con il numero di maglia.
+ */
+function azioneAtletiCategoria_(utente, dati) {
+  const ctx = contesto_(idProfilo_(utente));
+  const categoriaId = testo_(dati.categoria_id, 64);
+  const atleti = trova_('atleti', function (a) { return String(a.categoria_id) === categoriaId; });
+  const visibili = atleti.map(function (a) {
+    const liv = livelloSuAtleta_(ctx, a);
+    return liv >= LIVELLO.PUBBLICO ? filtraCampi_('atleti', a, liv) : null;
+  }).filter(Boolean);
+  // Nessun permesso su nessun ragazzo della categoria = rifiuto (stessa risposta se la categoria non esiste).
+  richiedi_(visibili.length > 0, 'atleti_categoria:' + categoriaId);
+  return visibili;
+}
+
+/* ================= PERMESSI (unico punto di controllo) ================= */
+
+/** Ricostruisce dal Foglio chi è la persona: mai dai dati mandati dal telefono. */
+function contesto_(profiloId) {
+  const ruoli = trova_('ruoli', function (r) { return r.profilo_id === profiloId; });
+  const ctx = { profiloId: profiloId, presidente: false, dirigente: false, categorie: {}, legami: {} };
+  ruoli.forEach(function (r) {
+    if (r.ruolo === 'presidente') ctx.presidente = true;
+    else if (RUOLI_STAFF[r.ruolo] !== undefined && r.categoria_id) {
+      const id = String(r.categoria_id);
+      // Se una persona ha due ruoli sulla stessa categoria, vale il più alto.
+      if (!ctx.categorie[id] || RUOLI_STAFF[r.ruolo] > RUOLI_STAFF[ctx.categorie[id]]) ctx.categorie[id] = r.ruolo;
+      if (r.ruolo === 'dirigente') ctx.dirigente = true;
+    }
+  });
+  // "Categorie che vedi" valgono solo finché la persona è dirigente.
+  if (ctx.dirigente) {
+    trova_('categorie_scelte', function (s) { return s.profilo_id === profiloId; }).forEach(function (s) {
+      const id = String(s.categoria_id);
+      if (!ctx.categorie[id]) ctx.categorie[id] = 'dirigente';
+    });
+  }
+  trova_('legami_atleta', function (l) { return l.profilo_id === profiloId; }).forEach(function (l) {
+    if (LEGAMI_FAMIGLIA.indexOf(l.tipo) !== -1) ctx.legami[String(l.atleta_id)] = l.tipo;
+  });
+  return ctx;
+}
+
+/** Ruolo da mostrare su una categoria, o null se la persona non la vede. */
+function ruoloSuCategoria_(ctx, categoriaId) {
+  if (ctx.presidente) return 'presidente';
+  if (ctx.categorie[categoriaId]) return ctx.categorie[categoriaId];
+  const legati = Object.keys(ctx.legami);
+  if (!legati.length) return null;
+  const mio = trova_('atleti', function (a) {
+    return String(a.categoria_id) === categoriaId && legati.indexOf(String(a.id)) !== -1;
+  })[0];
+  return mio ? (ctx.legami[String(mio.id)] === 'se_stesso' ? 'atleta' : 'genitore') : null;
+}
+
+/** Livello massimo dei dati di questo ragazzo che la persona può vedere. */
+function livelloSuAtleta_(ctx, atleta) {
+  if (ctx.presidente) return RUOLI_STAFF.presidente;
+  const cat = String(atleta.categoria_id);
+  let liv = LIVELLO.NESSUNO;
+  if (ctx.categorie[cat]) liv = RUOLI_STAFF[ctx.categorie[cat]];
+  // Famiglia: tutti i dati del proprio ragazzo (o di sé stesso).
+  if (ctx.legami[String(atleta.id)]) liv = Math.max(liv, LIVELLO.PROTETTO);
+  // Famiglia: gli altri ragazzi della stessa categoria solo col numero di maglia.
+  if (liv === LIVELLO.NESSUNO && haLegameInCategoria_(ctx, cat)) liv = LIVELLO.PUBBLICO;
+  return liv;
+}
+
+function haLegameInCategoria_(ctx, categoriaId) {
+  const legati = Object.keys(ctx.legami);
+  if (!legati.length) return false;
+  return trova_('atleti', function (a) {
+    return String(a.categoria_id) === categoriaId && legati.indexOf(String(a.id)) !== -1;
+  }).length > 0;
+}
+
+/** Tiene solo i campi ammessi fino a quel livello. Un campo non elencato in CAMPI non esce mai. */
+function filtraCampi_(tabella, riga, livello) {
+  const ammessi = CAMPI[tabella] || {};
+  const out = {};
+  Object.keys(ammessi).forEach(function (c) {
+    if (ammessi[c] <= livello && riga[c] !== undefined) out[c] = riga[c];
+  });
+  return out;
+}
+
+function richiedi_(condizione, oggetto) {
+  if (!condizione) {
+    const e = errore_('NEGATO', 'Non hai il permesso per questa operazione.');
+    e.oggetto = oggetto;
+    throw e;
+  }
 }
 
 /* ================= SICUREZZA ================= */
@@ -151,6 +407,43 @@ function verificaToken_(token) {
   return utente;
 }
 
+function idProfilo_(utente) { return 'g_' + utente.sub; } // prefisso: il Foglio non trasforma l'id in numero
+
+/** Scrive nel registro. Mai il valore di un dato: solo chi, cosa e il riferimento. */
+function registra_(profiloId, azione, oggetto, esito) {
+  try {
+    aggiungi_('registro', { quando: new Date().toISOString(), profilo_id: profiloId, azione: azione,
+      oggetto: String(oggetto).slice(0, 200), esito: esito });
+  } catch (e) {
+    console.error('Registro non scritto: ' + e.message);
+  }
+}
+
+/* ================= CONTROLLO DEI DATI IN ARRIVO ================= */
+
+function errore_(codice, messaggio) { const e = new Error(codice); e.codice = codice; e.messaggio = messaggio; return e; }
+function testo_(v, max) {
+  if (typeof v !== 'string' && typeof v !== 'number') throw errore_('DATI_NON_VALIDI', 'Dati mancanti o non validi.');
+  const s = String(v).trim();
+  if (!s || s.length > max) throw errore_('DATI_NON_VALIDI', 'Dati mancanti o non validi.');
+  // Niente formule nel Foglio: un testo che inizia con = + - @ verrebbe calcolato.
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+function scelta_(v, ammessi) {
+  if (ammessi.indexOf(v) === -1) throw errore_('DATI_NON_VALIDI', 'Dati mancanti o non validi.');
+  return v;
+}
+function categoriaEsistente_(v) {
+  const id = testo_(v, 64);
+  if (!trova_('categorie', function (c) { return String(c.id) === id; }).length) {
+    throw errore_('DATI_NON_VALIDI', 'Categoria non trovata.');
+  }
+  return id;
+}
+function categorieAttive_() {
+  return trova_('categorie', function (c) { return String(c.archiviata) !== 'true'; });
+}
+
 /* ================= FUNZIONI DI SERVIZIO ================= */
 
 function json_(obj) {
@@ -173,6 +466,16 @@ function leggiTutto_(nome) {
 function trova_(nome, filtro) { return leggiTutto_(nome).filter(filtro); }
 function aggiungi_(nome, obj) {
   foglio_(nome).appendRow(SCHEMA[nome].map(function (c) { return obj[c] === undefined ? '' : obj[c]; }));
+}
+/** Elimina le righe che rispettano il filtro (dal basso, così gli indici restano giusti). */
+function eliminaRighe_(nome, filtro) {
+  const sh = foglio_(nome);
+  const righe = leggiTutto_(nome);
+  let tolte = 0;
+  for (let i = righe.length - 1; i >= 0; i--) {
+    if (filtro(righe[i])) { sh.deleteRow(i + 2); tolte++; }
+  }
+  return tolte;
 }
 function conBlocco_(fn) {
   const lock = LockService.getScriptLock();
